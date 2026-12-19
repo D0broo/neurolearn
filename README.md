@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://dildou.maluta896.workers.dev/">
+<a href="https://neurolearn.maluta896.workers.dev/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
     <img src="docs/assets/banner-light.svg" width="840" alt="NeuroLearn">
@@ -9,9 +9,9 @@
 
 **Interactive university mathematics in eight languages**
 
-[![Topics: 16](https://img.shields.io/badge/topics-16-286674?style=flat-square&labelColor=475968)](https://dildou.maluta896.workers.dev/map) [![Lessons: 55](https://img.shields.io/badge/lessons-55-286674?style=flat-square&labelColor=475968)](#course) [![Worked examples: 165](https://img.shields.io/badge/worked%20examples-165-286674?style=flat-square&labelColor=475968)](docs/guide.md#inside-a-lesson) [![Practice problems: 279](https://img.shields.io/badge/practice%20problems-279-286674?style=flat-square&labelColor=475968)](docs/guide.md#inside-a-lesson)
+[![Topics: 16](https://img.shields.io/badge/topics-16-286674?style=flat-square&labelColor=475968)](https://neurolearn.maluta896.workers.dev/map) [![Lessons: 55](https://img.shields.io/badge/lessons-55-286674?style=flat-square&labelColor=475968)](#course) [![Worked examples: 165](https://img.shields.io/badge/worked%20examples-165-286674?style=flat-square&labelColor=475968)](docs/guide.md#inside-a-lesson) [![Practice problems: 279](https://img.shields.io/badge/practice%20problems-279-286674?style=flat-square&labelColor=475968)](docs/guide.md#inside-a-lesson)
 
-[**Open NeuroLearn**](https://dildou.maluta896.workers.dev/) &nbsp; / &nbsp; [Knowledge map](https://dildou.maluta896.workers.dev/map) &nbsp; / &nbsp; [Laboratory](https://dildou.maluta896.workers.dev/lab) &nbsp; / &nbsp; [Українською](docs/uk.md) &nbsp; / &nbsp; [По-русски](docs/ru.md)
+[**Open NeuroLearn**](https://neurolearn.maluta896.workers.dev/) &nbsp; / &nbsp; [Knowledge map](https://neurolearn.maluta896.workers.dev/map) &nbsp; / &nbsp; [Laboratory](https://neurolearn.maluta896.workers.dev/lab) &nbsp; / &nbsp; [Українською](docs/uk.md) &nbsp; / &nbsp; [По-русски](docs/ru.md)
 
 <img src="docs/assets/divider.svg" width="720" alt="">
 
@@ -21,27 +21,27 @@ NeuroLearn is a browser-based course in calculus, linear algebra, analytic geome
 
 <div align="center">
 
-<a href="https://dildou.maluta896.workers.dev/lab">
+<a href="https://neurolearn.maluta896.workers.dev/lab">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/laboratory-still.webp">
     <img src="docs/assets/laboratory.webp" width="896" alt="A plane moves through a rotating hyperboloid. The orange ellipse shrinks at the waist and grows again on the other side.">
   </picture>
 </a>
 
-<sub><b><a href="https://dildou.maluta896.workers.dev/lab">Try it in the laboratory</a></b> · Move the horizontal plane through the hyperboloid. Where is the orange ellipse smallest?</sub>
+<sub><b><a href="https://neurolearn.maluta896.workers.dev/lab">Try it in the laboratory</a></b> · Move the horizontal plane through the hyperboloid. Where is the orange ellipse smallest?</sub>
 
 </div>
 
 ## Explore NeuroLearn
 
-| [01　Choose a subject](https://dildou.maluta896.workers.dev/) | [02　Find a topic](https://dildou.maluta896.workers.dev/algebra) |
+| [01　Choose a subject](https://neurolearn.maluta896.workers.dev/) | [02　Find a topic](https://neurolearn.maluta896.workers.dev/algebra) |
 | :--- | :--- |
-| [![Three subject areas on the interactive brain](docs/assets/brain.webp)](https://dildou.maluta896.workers.dev/) | [![The algebra puzzle sphere and its seven topics](docs/assets/topics.webp)](https://dildou.maluta896.workers.dev/algebra) |
+| [![Three subject areas on the interactive brain](docs/assets/brain.webp)](https://neurolearn.maluta896.workers.dev/) | [![The algebra puzzle sphere and its seven topics](docs/assets/topics.webp)](https://neurolearn.maluta896.workers.dev/algebra) |
 | Choose one of three regions on the brain, or use the course index to jump to a lesson. | Rotate the puzzle sphere. Select a piece or its label to open the lessons for that topic. |
 
-| [03　Trace a learning path](https://dildou.maluta896.workers.dev/map?topic=integrals) | [04　Work through a lesson](https://dildou.maluta896.workers.dev/analysis/limits/function) |
+| [03　Trace a learning path](https://neurolearn.maluta896.workers.dev/map?topic=integrals) | [04　Work through a lesson](https://neurolearn.maluta896.workers.dev/analysis/limits/function) |
 | :--- | :--- |
-| [![The recommended route from functions to integrals](docs/assets/path.webp)](https://dildou.maluta896.workers.dev/map?topic=integrals) | [![The four parts of the lesson on the limit of a function](docs/assets/lesson.webp)](https://dildou.maluta896.workers.dev/analysis/limits/function) |
+| [![The recommended route from functions to integrals](docs/assets/path.webp)](https://neurolearn.maluta896.workers.dev/map?topic=integrals) | [![The four parts of the lesson on the limit of a function](docs/assets/lesson.webp)](https://neurolearn.maluta896.workers.dev/analysis/limits/function) |
 | The knowledge map highlights prerequisites. Follow the path from functions to integrals. | Check the prerequisites, read the theory, follow three worked examples and try the exercises before revealing the solutions. |
 
 ## Course
@@ -50,12 +50,12 @@ Each lesson includes an interactive model. Try one from each subject.
 
 | Subject | Topics | Lessons | Try an experiment |
 | :--- | ---: | ---: | :--- |
-| [Calculus](https://dildou.maluta896.workers.dev/analysis) | 4 | 21 | [Drag B toward A](https://dildou.maluta896.workers.dev/analysis/derivatives/derivative#lab) and watch a secant approach the tangent. |
-| [Linear algebra & analytic geometry](https://dildou.maluta896.workers.dev/algebra) | 7 | 20 | [Change the coefficients](https://dildou.maluta896.workers.dev/algebra/curves/surfaces#3d) and compare cross sections of different surfaces. |
-| [Functional analysis](https://dildou.maluta896.workers.dev/functional) | 5 | 14 | [Change the sign of *q*](https://dildou.maluta896.workers.dev/functional/mappings/contraction#lab) and see how the iterates approach a fixed point. |
+| [Calculus](https://neurolearn.maluta896.workers.dev/analysis) | 4 | 21 | [Drag B toward A](https://neurolearn.maluta896.workers.dev/analysis/derivatives/derivative#lab) and watch a secant approach the tangent. |
+| [Linear algebra & analytic geometry](https://neurolearn.maluta896.workers.dev/algebra) | 7 | 20 | [Change the coefficients](https://neurolearn.maluta896.workers.dev/algebra/curves/surfaces#3d) and compare cross sections of different surfaces. |
+| [Functional analysis](https://neurolearn.maluta896.workers.dev/functional) | 5 | 14 | [Change the sign of *q*](https://neurolearn.maluta896.workers.dev/functional/mappings/contraction#lab) and see how the iterates approach a fixed point. |
 
 - **Study with the books.** Search with <kbd>Ctrl</kbd> + <kbd>K</kbd> or follow a lesson reference to a page in one of six Ukrainian PDFs.
-- **Build your own examples.** The [laboratory](https://dildou.maluta896.workers.dev/lab) accepts equations, functions, matrices, integrals and vectors. Save an experiment in your browser and reopen it later.
+- **Build your own examples.** The [laboratory](https://neurolearn.maluta896.workers.dev/lab) accepts equations, functions, matrices, integrals and vectors. Save an experiment in your browser and reopen it later.
 - **Choose how to study.** Choose Ukrainian, Russian, English, German, French, Spanish, Simplified Chinese or Italian, use the lesson list in place of the graph, or adjust motion, sound and graphics in **Атмосфера**.
 
 [Course guide](docs/guide.md) · [Book index](docs/guide.md#course-materials) · [Developer guide](docs/development.md)

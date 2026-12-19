@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://dildou.maluta896.workers.dev/">
+<a href="https://neurolearn.maluta896.workers.dev/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
     <img src="assets/banner-light.svg" width="840" alt="NeuroLearn">
@@ -9,7 +9,7 @@
 
 **Інтерактивний курс вищої математики українською та російською мовами**
 
-[**Відкрити курс**](https://dildou.maluta896.workers.dev/) · [Карта знань](https://dildou.maluta896.workers.dev/map) · [Лабораторія](https://dildou.maluta896.workers.dev/lab) · [English](../README.md) · [По-русски](ru.md)
+[**Відкрити курс**](https://neurolearn.maluta896.workers.dev/) · [Карта знань](https://neurolearn.maluta896.workers.dev/map) · [Лабораторія](https://neurolearn.maluta896.workers.dev/lab) · [English](../README.md) · [По-русски](ru.md)
 
 <img src="assets/divider.svg" width="720" alt="">
 
@@ -21,15 +21,15 @@
 
 ## З чого почати
 
-[![Шлях від функцій до інтегралів на карті знань](assets/path.webp)](https://dildou.maluta896.workers.dev/map?topic=integrals)
+[![Шлях від функцій до інтегралів на карті знань](assets/path.webp)](https://neurolearn.maluta896.workers.dev/map?topic=integrals)
 
-Хочеш розібратися з інтегралами? [Відкрий маршрут на карті](https://dildou.maluta896.workers.dev/map?topic=integrals). Підсвічений шлях веде від функцій через границі та похідні до інтегралів. Повторно натисни на тему, щоб побачити номери уроків. Можна відкрити будь-який із них.
+Хочеш розібратися з інтегралами? [Відкрий маршрут на карті](https://neurolearn.maluta896.workers.dev/map?topic=integrals). Підсвічений шлях веде від функцій через границі та похідні до інтегралів. Повторно натисни на тему, щоб побачити номери уроків. Можна відкрити будь-який із них.
 
 ## Як проходити урок
 
-[![Урок «Границя функції» з чотирма частинами нейрона](assets/lesson.webp)](https://dildou.maluta896.workers.dev/analysis/limits/function)
+[![Урок «Границя функції» з чотирма частинами нейрона](assets/lesson.webp)](https://neurolearn.maluta896.workers.dev/analysis/limits/function)
 
-Відкрий [«Границю функції»](https://dildou.maluta896.workers.dev/analysis/limits/function) і вибери частину нейрона. На телефоні над текстом є чотири вкладки.
+Відкрий [«Границю функції»](https://neurolearn.maluta896.workers.dev/analysis/limits/function) і вибери частину нейрона. На телефоні над текстом є чотири вкладки.
 
 1. **Передумови** — пригадай поняття, які знадобляться.
 2. **Теорія** — прочитай означення й розгорни пояснення.
@@ -40,11 +40,11 @@
 
 | Розділ | Що спробувати |
 | --- | --- |
-| [Вища математика](https://dildou.maluta896.workers.dev/analysis) · 21 урок | [Наближай точку B до A](https://dildou.maluta896.workers.dev/analysis/derivatives/derivative#lab). Як змінюється нахил січної? |
-| [Лінійна алгебра та аналітична геометрія](https://dildou.maluta896.workers.dev/algebra) · 20 уроків | [Поверни гіперболоїд](https://dildou.maluta896.workers.dev/algebra/curves/surfaces#3d) і переміщуй площину перерізу. За якої висоти площа еліпса найменша? |
-| [Функціональний аналіз](https://dildou.maluta896.workers.dev/functional) · 14 уроків | [Зміни знак параметра *q*](https://dildou.maluta896.workers.dev/functional/mappings/contraction#lab). З якого боку ітерації наближаються до нерухомої точки? |
+| [Вища математика](https://neurolearn.maluta896.workers.dev/analysis) · 21 урок | [Наближай точку B до A](https://neurolearn.maluta896.workers.dev/analysis/derivatives/derivative#lab). Як змінюється нахил січної? |
+| [Лінійна алгебра та аналітична геометрія](https://neurolearn.maluta896.workers.dev/algebra) · 20 уроків | [Поверни гіперболоїд](https://neurolearn.maluta896.workers.dev/algebra/curves/surfaces#3d) і переміщуй площину перерізу. За якої висоти площа еліпса найменша? |
+| [Функціональний аналіз](https://neurolearn.maluta896.workers.dev/functional) · 14 уроків | [Зміни знак параметра *q*](https://neurolearn.maluta896.workers.dev/functional/mappings/contraction#lab). З якого боку ітерації наближаються до нерухомої точки? |
 
-У [лабораторії](https://dildou.maluta896.workers.dev/lab) можна ввести власне рівняння поверхні, дослідити функцію, матрицю, інтеграл або вектори. Натисни **Зберегти**, щоб повернутися до моделі через **Мої досліди** в тому самому браузері.
+У [лабораторії](https://neurolearn.maluta896.workers.dev/lab) можна ввести власне рівняння поверхні, дослідити функцію, матрицю, інтеграл або вектори. Натисни **Зберегти**, щоб повернутися до моделі через **Мої досліди** в тому самому браузері.
 
 ## Книги й налаштування
 

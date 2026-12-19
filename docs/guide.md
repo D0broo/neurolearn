@@ -4,8 +4,8 @@
 
 ## Your first lesson
 
-1. [Open the limits topic](https://dildou.maluta896.workers.dev/analysis/limits). Choose **UA** for Ukrainian or **RU** for Russian. On a phone, open the menu beside search.
-2. Choose the first neuron or open the [limit of a function](https://dildou.maluta896.workers.dev/analysis/limits/function) directly. You can switch to the list view to find a lesson by name.
+1. [Open the limits topic](https://neurolearn.maluta896.workers.dev/analysis/limits). Choose **UA** for Ukrainian or **RU** for Russian. On a phone, open the menu beside search.
+2. Choose the first neuron or open the [limit of a function](https://neurolearn.maluta896.workers.dev/analysis/limits/function) directly. You can switch to the list view to find a lesson by name.
 3. Read the definition, follow one worked example and try a practice problem before revealing the solution. The lesson also has a visualization beside its title.
 
 ## Inside a lesson
@@ -23,16 +23,16 @@ While a lesson is open, each example keeps its own step. Switching the language 
 
 ## Knowledge map
 
-[Open the map](https://dildou.maluta896.workers.dev/map) to see all 16 topics. Select a topic once to highlight its prerequisites and again to see the numbered lessons. Choose a number to open that lesson or **До уроків / К урокам** to see the whole topic. The route is a suggestion. You can start anywhere.
+[Open the map](https://neurolearn.maluta896.workers.dev/map) to see all 16 topics. Select a topic once to highlight its prerequisites and again to see the numbered lessons. Choose a number to open that lesson or **До уроків / К урокам** to see the whole topic. The route is a suggestion. You can start anywhere.
 
-- [Road to integrals](https://dildou.maluta896.workers.dev/map?topic=integrals) connects functions, limits and derivatives.
-- [Road to conics](https://dildou.maluta896.workers.dev/map?topic=curves) connects matrices, systems, vectors and geometry.
+- [Road to integrals](https://neurolearn.maluta896.workers.dev/map?topic=integrals) connects functions, limits and derivatives.
+- [Road to conics](https://neurolearn.maluta896.workers.dev/map?topic=curves) connects matrices, systems, vectors and geometry.
 
 Drag to pan. Zoom with the wheel, pinch gesture or **+** and **−** controls. With the map focused, use the arrow keys to pan, <kbd>Home</kbd> to fit the network, and <kbd>Esc</kbd> to clear the route and then return. The zoom range is 54% to 550%.
 
 ## Laboratory
 
-[Open the laboratory](https://dildou.maluta896.workers.dev/lab) to experiment independently of a lesson. Start from a preset or edit the input. Use **Зберегти / Сохранить** to keep the current experiment and the folder button to reopen it. Saved experiments live in this browser on this device.
+[Open the laboratory](https://neurolearn.maluta896.workers.dev/lab) to experiment independently of a lesson. Start from a preset or edit the input. Use **Зберегти / Сохранить** to keep the current experiment and the folder button to reopen it. Saved experiments live in this browser on this device.
 
 | Workspace | An experiment to try |
 | --- | --- |
@@ -48,24 +48,24 @@ Each of the 55 lessons has its own model. A direct link opens it with its initia
 
 | Open a model | What to look for |
 | --- | --- |
-| [Tangent and secant](https://dildou.maluta896.workers.dev/analysis/derivatives/derivative#lab) | Move A along the parabola, then move B toward A. |
-| [Matrix rank](https://dildou.maluta896.workers.dev/algebra/matrices/rank#lab) | Switch between ranks 2 and 1. When do the column vectors lie on a single line? |
-| [Midpoint sums](https://dildou.maluta896.workers.dev/analysis/integrals/trig#lab) | Compare the sum of the rectangles with the difference of antiderivative values. |
-| [Quadratic forms](https://dildou.maluta896.workers.dev/algebra/eigen/forms#lab) | Blue and orange distinguish signs. The plot scales heights by 1/7 on a disk of radius 2. Calculations use the original coefficients. |
-| [Conic reduction](https://dildou.maluta896.workers.dev/algebra/curves/conic-reduction#lab) | Rotate and translate the axes to put the equation in canonical form. |
-| [Principal axes](https://dildou.maluta896.workers.dev/algebra/eigen/principal-axes#lab) | Compare the quadric in its original and principal coordinates. |
+| [Tangent and secant](https://neurolearn.maluta896.workers.dev/analysis/derivatives/derivative#lab) | Move A along the parabola, then move B toward A. |
+| [Matrix rank](https://neurolearn.maluta896.workers.dev/algebra/matrices/rank#lab) | Switch between ranks 2 and 1. When do the column vectors lie on a single line? |
+| [Midpoint sums](https://neurolearn.maluta896.workers.dev/analysis/integrals/trig#lab) | Compare the sum of the rectangles with the difference of antiderivative values. |
+| [Quadratic forms](https://neurolearn.maluta896.workers.dev/algebra/eigen/forms#lab) | Blue and orange distinguish signs. The plot scales heights by 1/7 on a disk of radius 2. Calculations use the original coefficients. |
+| [Conic reduction](https://neurolearn.maluta896.workers.dev/algebra/curves/conic-reduction#lab) | Rotate and translate the axes to put the equation in canonical form. |
+| [Principal axes](https://neurolearn.maluta896.workers.dev/algebra/eigen/principal-axes#lab) | Compare the quadric in its original and principal coordinates. |
 
 Play varies a parameter or rotates the camera. Focus the plot to use arrow keys, **+**, **−** and <kbd>Home</kbd>. The frame button restores the view. Reset restores the parameters too. Changing language keeps both.
 
 ### Interactive surfaces
 
-Open [quadric surfaces](https://dildou.maluta896.workers.dev/algebra/curves/surfaces#3d) directly or open the 3D view from a worked example to reuse its parameters. Select a surface by name or diagram, then change the coefficients in steps of 0.1. A cylinder does not use *c*. Move the plane *z = h* to see the section and its dimensions.
+Open [quadric surfaces](https://neurolearn.maluta896.workers.dev/algebra/curves/surfaces#3d) directly or open the 3D view from a worked example to reuse its parameters. Select a surface by name or diagram, then change the coefficients in steps of 0.1. A cylinder does not use *c*. Move the plane *z = h* to see the section and its dimensions.
 
 Drag to orbit or focus the plot and use the arrow keys. Zoom with the wheel or **+** and **−**. The camera controls also provide automatic rotation, a top view and reset. Dashed lines indicate hidden parts of the section.
 
 ### Functional analysis
 
-The lower brain region opens [functional analysis](https://dildou.maluta896.workers.dev/functional). The 14 lessons follow the workbook chapters in order. Try the [contraction experiment](https://dildou.maluta896.workers.dev/functional/mappings/contraction#lab) to trace successive iterates or the [Lebesgue integral](https://dildou.maluta896.workers.dev/functional/measure/lebesgue#lab) to compare a signed integral with the L¹ norm.
+The lower brain region opens [functional analysis](https://neurolearn.maluta896.workers.dev/functional). The 14 lessons follow the workbook chapters in order. Try the [contraction experiment](https://neurolearn.maluta896.workers.dev/functional/mappings/contraction#lab) to trace successive iterates or the [Lebesgue integral](https://neurolearn.maluta896.workers.dev/functional/measure/lebesgue#lab) to compare a signed integral with the L¹ norm.
 
 Search for **№ 355** to find the page where that exercise starts. Pages 65–67 of the workbook contain hints for selected exercises. The workbook has 358 numbered exercises. The three worked examples and five self-checks in each functional analysis lesson are separate from those exercises.
 

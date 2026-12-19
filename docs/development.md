@@ -67,4 +67,4 @@ The sixth spatial model uses a dedicated [quadric surface viewer](../src/lesson/
 
 ## Deployment
 
-Publish the contents of `dist/`. Serve real assets directly and fall back to `index.html` for application routes. Verify a direct visit and reload at [a nested lesson](https://dildou.maluta896.workers.dev/analysis/limits/function) and [a 3D model](https://dildou.maluta896.workers.dev/algebra/curves/surfaces#3d). The GitHub repository is connected to Cloudflare Workers Builds on `main`.
+Publish the contents of `dist/`. Serve real assets directly and fall back to `index.html` for application routes. Verify a direct visit and reload at [a nested lesson](https://neurolearn.maluta896.workers.dev/analysis/limits/function) and [a 3D model](https://neurolearn.maluta896.workers.dev/algebra/curves/surfaces#3d). The GitHub repository is connected to Cloudflare Workers Builds on `main`.

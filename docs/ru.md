@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://dildou.maluta896.workers.dev/">
+<a href="https://neurolearn.maluta896.workers.dev/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
     <img src="assets/banner-light.svg" width="840" alt="NeuroLearn">
@@ -9,7 +9,7 @@
 
 **Интерактивный курс высшей математики на русском и украинском языках**
 
-[**Открыть курс**](https://dildou.maluta896.workers.dev/) · [Карта знаний](https://dildou.maluta896.workers.dev/map) · [Лаборатория](https://dildou.maluta896.workers.dev/lab) · [Українською](uk.md) · [English](../README.md)
+[**Открыть курс**](https://neurolearn.maluta896.workers.dev/) · [Карта знаний](https://neurolearn.maluta896.workers.dev/map) · [Лаборатория](https://neurolearn.maluta896.workers.dev/lab) · [Українською](uk.md) · [English](../README.md)
 
 <img src="assets/divider.svg" width="720" alt="">
 
@@ -21,15 +21,15 @@
 
 ## С чего начать
 
-[![Путь от функций до интегралов на карте знаний](assets/path-ru.webp)](https://dildou.maluta896.workers.dev/map?topic=integrals)
+[![Путь от функций до интегралов на карте знаний](assets/path-ru.webp)](https://neurolearn.maluta896.workers.dev/map?topic=integrals)
 
-Хочешь разобраться с интегралами? [Открой маршрут на карте](https://dildou.maluta896.workers.dev/map?topic=integrals). Подсвеченный путь ведёт от функций через пределы и производные к интегралам. Нажми на тему ещё раз, чтобы увидеть номера уроков. Можно открыть любой из них.
+Хочешь разобраться с интегралами? [Открой маршрут на карте](https://neurolearn.maluta896.workers.dev/map?topic=integrals). Подсвеченный путь ведёт от функций через пределы и производные к интегралам. Нажми на тему ещё раз, чтобы увидеть номера уроков. Можно открыть любой из них.
 
 ## Как проходить урок
 
-[![Урок о пределе функции с четырьмя частями нейрона](assets/lesson-ru.webp)](https://dildou.maluta896.workers.dev/analysis/limits/function)
+[![Урок о пределе функции с четырьмя частями нейрона](assets/lesson-ru.webp)](https://neurolearn.maluta896.workers.dev/analysis/limits/function)
 
-Открой [«Предел функции»](https://dildou.maluta896.workers.dev/analysis/limits/function) и выбери часть нейрона. На телефоне над текстом есть четыре вкладки.
+Открой [«Предел функции»](https://neurolearn.maluta896.workers.dev/analysis/limits/function) и выбери часть нейрона. На телефоне над текстом есть четыре вкладки.
 
 1. **Пререквизиты** — вспомни понятия, которые понадобятся в уроке.
 2. **Теория** — прочитай определение и раскрой пояснение.
@@ -40,11 +40,11 @@
 
 | Раздел | Что попробовать |
 | --- | --- |
-| [Высшая математика](https://dildou.maluta896.workers.dev/analysis) · 21 урок | [Приближай точку B к A](https://dildou.maluta896.workers.dev/analysis/derivatives/derivative#lab). Как меняется наклон секущей? |
-| [Линейная алгебра и аналитическая геометрия](https://dildou.maluta896.workers.dev/algebra) · 20 уроков | [Поверни гиперболоид](https://dildou.maluta896.workers.dev/algebra/curves/surfaces#3d) и перемещай плоскость сечения. При какой высоте площадь эллипса минимальна? |
-| [Функциональный анализ](https://dildou.maluta896.workers.dev/functional) · 14 уроков | [Измени знак параметра *q*](https://dildou.maluta896.workers.dev/functional/mappings/contraction#lab). С какой стороны итерации приближаются к неподвижной точке? |
+| [Высшая математика](https://neurolearn.maluta896.workers.dev/analysis) · 21 урок | [Приближай точку B к A](https://neurolearn.maluta896.workers.dev/analysis/derivatives/derivative#lab). Как меняется наклон секущей? |
+| [Линейная алгебра и аналитическая геометрия](https://neurolearn.maluta896.workers.dev/algebra) · 20 уроков | [Поверни гиперболоид](https://neurolearn.maluta896.workers.dev/algebra/curves/surfaces#3d) и перемещай плоскость сечения. При какой высоте площадь эллипса минимальна? |
+| [Функциональный анализ](https://neurolearn.maluta896.workers.dev/functional) · 14 уроков | [Измени знак параметра *q*](https://neurolearn.maluta896.workers.dev/functional/mappings/contraction#lab). С какой стороны итерации приближаются к неподвижной точке? |
 
-В [лаборатории](https://dildou.maluta896.workers.dev/lab) можно ввести своё уравнение поверхности, исследовать функцию, матрицу, интеграл или векторы. Нажми **Сохранить**, чтобы вернуться к модели через **Мои опыты** в том же браузере.
+В [лаборатории](https://neurolearn.maluta896.workers.dev/lab) можно ввести своё уравнение поверхности, исследовать функцию, матрицу, интеграл или векторы. Нажми **Сохранить**, чтобы вернуться к модели через **Мои опыты** в том же браузере.
 
 ## Книги и настройки
 
