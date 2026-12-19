@@ -41,6 +41,63 @@ test("spring grid reacts and the spherical puzzle responds to dragging", async (
     "true",
   );
 });
+test.describe("touch background", () => {
+  test.use({
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "no-preference",
+  });
+
+  test("holding and rotating vectors leaves the background alone", async ({
+    page,
+  }) => {
+    await page.goto("/lab");
+    await expect(page.locator("#boot")).toHaveCount(0, { timeout: 12000 });
+    await page.locator(".benchTabs button").last().tap();
+    const model = page.locator(".benchDrawing canvas");
+    await expect(model).toBeVisible();
+    const box = (await model.boundingBox())!;
+    const x = box.x + box.width / 2,
+      y = box.y + box.height / 3;
+    const background = () =>
+      page.evaluate(() => {
+        const grid = document.querySelector<HTMLCanvasElement>(".drift")!;
+        const pixels = grid
+          .getContext("2d")!
+          .getImageData(0, 0, grid.width, grid.height);
+        return {
+          gridVisible: pixels.data.some(Boolean),
+          terrain:
+            document.querySelector<HTMLElement>(".terrain")!.style.translate,
+        };
+      });
+    const view = () => model.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+    const initial = await background();
+    expect(initial.gridVisible).toBe(false);
+    await page.locator(".benchHead h1").tap();
+    await page.waitForTimeout(100);
+    expect(await background()).toEqual(initial);
+    const before = await view();
+    const session = await page.context().newCDPSession(page);
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x, y }],
+    });
+    await page.waitForTimeout(650);
+    expect(await background()).toEqual(initial);
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: x + 65, y: y + 45 }],
+    });
+    await expect.poll(async () => (await view()) !== before).toBe(true);
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    expect(await background()).toEqual(initial);
+  });
+});
+
 for (const width of [390, 1366]) {
   test(
     "voxel picking and preserving solution at " + width,

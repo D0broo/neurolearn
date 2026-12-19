@@ -128,10 +128,10 @@ export function Drift() {
       if (awake) frame = requestAnimationFrame(tick);
     }
     function wake(e: PointerEvent) {
-      if (m.matches) return;
+      if (e.pointerType !== "mouse" || m.matches) return;
       if (
         (e.target as Element)?.closest?.(
-          "button,a,header,input,dialog,.study,.cell,.globe,.specimen[data-hit],.sculpture[data-touching=true] canvas,summary,aside",
+          "button,a,header,input,dialog,.study,.cell,.globe,.benchStage,.netFrame,.specimen[data-hit],.sculpture[data-touching=true] canvas,summary,aside",
         )
       ) {
         if (!held) life = 0;
@@ -147,11 +147,11 @@ export function Drift() {
       }
       if (!frame) frame = requestAnimationFrame(tick);
     }
-    function end() {
-      held = false;
+    function end(e: PointerEvent) {
+      if (e.pointerType === "mouse") held = false;
     }
     function cancel() {
-      end();
+      held = false;
       life = 0;
       cancelAnimationFrame(frame);
       frame = 0;

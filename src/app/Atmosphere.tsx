@@ -191,7 +191,13 @@ export function Atmosphere() {
       draw();
     }
     function move(e: PointerEvent) {
-      if (reduce.matches || !effects || useApp.getState().panel) return;
+      if (
+        e.pointerType !== "mouse" ||
+        reduce.matches ||
+        !effects ||
+        useApp.getState().panel
+      )
+        return;
       if (mx >= 0) {
         windX = Math.max(-40, Math.min(40, windX + e.clientX - mx));
         windY = Math.max(-40, Math.min(40, windY + e.clientY - my));
