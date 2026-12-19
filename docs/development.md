@@ -42,13 +42,13 @@ To run a targeted browser test, use `npm run e2e -- tests/laboratory.spec.ts`. F
 
 1. Use [the limits topic](../content/analysis/limits/topic.json) as a schema example. Vite discovers `content/<subject>/<topic>/topic.json` at build time. Register the topic in [catalog.json](../content/catalog.json) to set its label and order.
 2. Use unique URL-safe topic slugs and lesson IDs. Add the topic’s direct prerequisites and positions for both orientations in [paths.ts](../src/knowledge/paths.ts). Keep the graph acyclic. Check the symbol order and available puzzle pieces in [Topics](../src/brain/Topics.tsx).
-3. Write text fields in the order `Russian|Ukrainian`. Keep formula fields as raw TeX. Lines beginning with `$` in `theory` and `proof` are standalone formulas. Include a goal, prerequisites, a common error in `caution` and the expandable explanation’s `detailTitle`.
+3. Write text fields in the order `Russian|Ukrainian`. For the other six languages, use the Russian phrase as the key in each [translation file](../src/i18n/locales). Keep formula fields as raw TeX. Lines beginning with `$` in `theory` and `proof` are standalone formulas. Include a goal, prerequisites, a common error in `caution` and the expandable explanation’s `detailTitle`.
 4. For the main example, each step contains a title, formula and reason. Add two more entries in `examples` with a goal, problem, hint, working pairs and answer. Each practice entry holds a reference or question, a TeX problem, a solution and an explanation. Keep printed exercise numbers distinct from self-checks written for the site.
-5. Add the model and book destinations described below. Run the checks, open the lesson in both languages and refresh the course totals in the [overview](../README.md) and localized guides.
+5. Add the model and book destinations described below. Run the checks, open the lesson in all eight languages and refresh the course totals in the [overview](../README.md) and localized guides.
 
 ### Lesson models
 
-[The lesson registry](../src/lesson/labs/index.ts) maps lesson IDs to fields, presets and scenes. Keep the fields and labels bilingual and register any new subject modules there. The registry covers 49 planar models and five spatial models. Append `#lab` to open one directly.
+[The lesson registry](../src/lesson/labs/index.ts) maps lesson IDs to fields, presets and scenes. Translate field names and labels using the same format as lesson text. Register new subject modules here. The registry covers 49 planar models and five spatial models. Append `#lab` to open one directly.
 
 The sixth spatial model uses a dedicated [quadric surface viewer](../src/lesson/surfaces/SurfaceLab.tsx) and the fragment `#3d`. It uses an orthographic camera and finite parametric patches that expand to include the chosen height. It computes the section curves analytically and stops drawing when idle.
 

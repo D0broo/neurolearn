@@ -7,7 +7,7 @@
   </picture>
 </a>
 
-**Інтерактивний курс вищої математики українською та російською мовами**
+**Інтерактивний курс вищої математики вісьмома мовами**
 
 [**Відкрити курс**](https://neurolearn.maluta896.workers.dev/) · [Карта знань](https://neurolearn.maluta896.workers.dev/map) · [Лабораторія](https://neurolearn.maluta896.workers.dev/lab) · [English](../README.md) · [По-русски](ru.md)
 
@@ -17,17 +17,17 @@
 
 У NeuroLearn 16 тем і 55 уроків. Кожен урок має інтерактивну модель, три розібрані приклади та завдання для самоперевірки. Загалом у курсі 165 прикладів і 279 завдань.
 
-Щоб перейти на українську, вибери **UA** у верхній панелі. На телефоні перемикач мови є в меню поруч із пошуком.
+Натисни на прапорець угорі сторінки й вибери **Українська**. На телефоні спочатку відкрий меню поруч із пошуком.
 
 ## З чого почати
 
-[![Шлях від функцій до інтегралів на карті знань](assets/path.webp)](https://neurolearn.maluta896.workers.dev/map?topic=integrals)
+[![Шлях від функцій до інтегралів на карті знань](assets/path-uk.webp)](https://neurolearn.maluta896.workers.dev/map?topic=integrals)
 
 Хочеш розібратися з інтегралами? [Відкрий маршрут на карті](https://neurolearn.maluta896.workers.dev/map?topic=integrals). Підсвічений шлях веде від функцій через границі та похідні до інтегралів. Повторно натисни на тему, щоб побачити номери уроків. Можна відкрити будь-який із них.
 
 ## Як проходити урок
 
-[![Урок «Границя функції» з чотирма частинами нейрона](assets/lesson.webp)](https://neurolearn.maluta896.workers.dev/analysis/limits/function)
+[![Урок «Границя функції» з чотирма частинами нейрона](assets/lesson-uk.webp)](https://neurolearn.maluta896.workers.dev/analysis/limits/function)
 
 Відкрий [«Границю функції»](https://neurolearn.maluta896.workers.dev/analysis/limits/function) і вибери частину нейрона. На телефоні над текстом є чотири вкладки.
 

@@ -1,10 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="148" viewBox="0 0 840 148" role="img" aria-label="NeuroLearn">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="126" viewBox="0 0 840 126" color="#5ecdd3" role="img" aria-label="NeuroLearn">
   <title>NeuroLearn</title>
   <style>
     .ink { fill: #e6edf3 }
     .accent { fill: #6edbdc }
     .signal { fill: #aefbff }
+    .spark { stroke: none }
     @media (prefers-reduced-motion: no-preference) {
+      .spark { stroke: #c1ffff; stroke-dasharray: 10 205; animation: travel 5s linear infinite }
+      @keyframes travel { to { stroke-dashoffset: -215 } }
       .signal { animation: pulse 4s ease-in-out infinite both }
       .second { animation-delay: .22s }
       .third { animation-delay: .44s }
@@ -16,7 +19,38 @@
       <rect width="9" height="9" fill="white"/>
     </pattern>
     <mask id="grid"><path fill="url(#pixels)" d="M0 0h90v80H0z"/></mask>
+    <linearGradient id="fade">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".22" stop-color="white" stop-opacity=".78"/>
+      <stop offset=".5" stop-color="white"/>
+      <stop offset=".78" stop-color="white" stop-opacity=".74"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="shores"><rect width="164" height="126" fill="url(#fade)"/></mask>
   </defs>
+  <g transform="scale(.88 1)" mask="url(#shores)" fill="none">
+    <g stroke="currentColor" stroke-width="0.75" opacity=".36">
+      <path d="M0 31C56 94 88 -3 167 61M0 38C57 89 88 10 167 62M0 45C58 84 88 23 167 63M0 52C59 79 88 36 167 64M0 59C60 74 88 49 167 65M0 66C61 69 88 62 167 66M0 73C62 64 88 75 167 67M0 80C63 59 88 88 167 68M0 87C64 54 88 101 167 69M0 94C65 49 88 114 167 70M0 101C66 44 88 127 167 71"/>
+    </g>
+    <path id="tracea" class="orbit" d="M0 77 C48 108 74 19 121 52 S154 68 170 64" stroke="currentColor" stroke-width="1.4"/>
+    <use href="#tracea" class="spark" stroke-width="2.5"/>
+    <g fill="currentColor">
+      <path d="M26 79h4v4h-4zM68 52h5v5h-5zM119 50h4v4h-4z"/>
+      <path opacity=".52" d="M37 34h3v3h-3zM96 83h4v4h-4zM57 99h2v2h-2z"/>
+    </g>
+  </g>
+  <g transform="translate(840 126) rotate(180) scale(.88 1)" mask="url(#shores)" fill="none">
+    <g stroke="currentColor" stroke-width="0.75" opacity=".36">
+      <path d="M0 31C56 94 88 -3 167 61M0 38C57 89 88 10 167 62M0 45C58 84 88 23 167 63M0 52C59 79 88 36 167 64M0 59C60 74 88 49 167 65M0 66C61 69 88 62 167 66M0 73C62 64 88 75 167 67M0 80C63 59 88 88 167 68M0 87C64 54 88 101 167 69M0 94C65 49 88 114 167 70M0 101C66 44 88 127 167 71"/>
+    </g>
+    <path id="traceb" class="orbit" d="M0 77 C48 108 74 19 121 52 S154 68 170 64" stroke="currentColor" stroke-width="1.4"/>
+    <use href="#traceb" class="spark" stroke-width="2.5"/>
+    <g fill="currentColor">
+      <path d="M26 79h4v4h-4zM68 52h5v5h-5zM119 50h4v4h-4z"/>
+      <path opacity=".52" d="M37 34h3v3h-3zM96 83h4v4h-4zM57 99h2v2h-2z"/>
+    </g>
+  </g>
+  <g transform="translate(84 3.8) scale(.8)">
   <g transform="translate(97 34)" mask="url(#grid)">
     <path class="ink" d="M20 0h20v70H30v10H20V70H10V60H0V20H10V10H20ZM20 20v10h10V20ZM10 40v10h10V40Z" fill-rule="evenodd"/>
     <path class="accent" d="M50 0h20v10h10v10h10v40H80v10H70v10H60V70H50ZM60 20v10h10V20ZM70 40v10h10V40Z" fill-rule="evenodd"/>
@@ -35,5 +69,6 @@
     <g class="accent" transform="translate(30)">
       <path d="M0 0h1v6h4v1H0Z M7 2h3v1h1v2H7v1h4v1H7V6H6V3h1ZM7 3v1h3V3Z M13 2h3v1h1v4h-4V6h-1V5h1V4h3V3h-3ZM13 5v1h3V5Z M18 2h1v1h1V2h2v1h1v1h-1V3h-2v1h-1v3h-1Z M24 2h1v1h1V2h2v1h1v4h-1V3h-2v1h-1v3h-1Z"/>
     </g>
+  </g>
   </g>
 </svg>

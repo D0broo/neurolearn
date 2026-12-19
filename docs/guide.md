@@ -4,7 +4,7 @@
 
 ## Your first lesson
 
-1. [Open the limits topic](https://neurolearn.maluta896.workers.dev/analysis/limits). Choose **UA** for Ukrainian or **RU** for Russian. On a phone, open the menu beside search.
+1. [Open the limits topic](https://neurolearn.maluta896.workers.dev/analysis/limits). Select the flag in the header and choose your language. On a phone, open the menu beside Search first.
 2. Choose the first neuron or open the [limit of a function](https://neurolearn.maluta896.workers.dev/analysis/limits/function) directly. You can switch to the list view to find a lesson by name.
 3. Read the definition, follow one worked example and try a practice problem before revealing the solution. The lesson also has a visualization beside its title.
 
@@ -71,7 +71,7 @@ Search for **№ 355** to find the page where that exercise starts. Pages 65–6
 
 ## Course materials
 
-Open **Зміст → Матеріали** or **Оглавление → Материалы**, or use the book button on a lesson map. Lesson references lead to the relevant theory, examples and exercises. <kbd>Ctrl</kbd> + <kbd>K</kbd> searches lesson text, formulas and the bilingual chapter index.
+Open **Зміст → Матеріали** or **Оглавление → Материалы**, or use the book button on a lesson map. Lesson references lead to the relevant theory, examples and exercises. <kbd>Ctrl</kbd> + <kbd>K</kbd> searches lesson text, formulas and the chapter index.
 
 The six original books are in Ukrainian. The reader loads a book when you open it. Select a chapter in the sidebar or follow its exercise and answer links. On a phone the top left button opens the sidebar. Arrow keys turn pages, the page field jumps to a PDF sheet and the percentage resets zoom. The PDF link opens the browser viewer.
 

@@ -7,58 +7,80 @@
   </picture>
 </a>
 
-**Interactive university mathematics in eight languages**
+**Interactive math in eight languages**
 
-[![Topics: 16](https://img.shields.io/badge/topics-16-286674?style=flat-square&labelColor=475968)](https://neurolearn.maluta896.workers.dev/map) [![Lessons: 55](https://img.shields.io/badge/lessons-55-286674?style=flat-square&labelColor=475968)](#course) [![Worked examples: 165](https://img.shields.io/badge/worked%20examples-165-286674?style=flat-square&labelColor=475968)](docs/guide.md#inside-a-lesson) [![Practice problems: 279](https://img.shields.io/badge/practice%20problems-279-286674?style=flat-square&labelColor=475968)](docs/guide.md#inside-a-lesson)
-
-[**Open NeuroLearn**](https://neurolearn.maluta896.workers.dev/) &nbsp; / &nbsp; [Knowledge map](https://neurolearn.maluta896.workers.dev/map) &nbsp; / &nbsp; [Laboratory](https://neurolearn.maluta896.workers.dev/lab) &nbsp; / &nbsp; [Українською](docs/uk.md) &nbsp; / &nbsp; [По-русски](docs/ru.md)
-
-<img src="docs/assets/divider.svg" width="720" alt="">
-
-</div>
-
-NeuroLearn is a browser-based course in calculus, linear algebra, analytic geometry and functional analysis. Choose a topic on the map, open a neuron to study a lesson, then change the numbers in an interactive model to see what the equations mean.
-
-<div align="center">
+[**Open NeuroLearn →**](https://neurolearn.maluta896.workers.dev/) &nbsp; · &nbsp; [Knowledge map](https://neurolearn.maluta896.workers.dev/map) &nbsp; · &nbsp; [Laboratory](https://neurolearn.maluta896.workers.dev/lab) &nbsp; · &nbsp; [Українською](docs/uk.md) &nbsp; · &nbsp; [По-русски](docs/ru.md)
 
 <a href="https://neurolearn.maluta896.workers.dev/lab">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/laboratory-still.webp">
-    <img src="docs/assets/laboratory.webp" width="896" alt="A plane moves through a rotating hyperboloid. The orange ellipse shrinks at the waist and grows again on the other side.">
+    <img src="docs/assets/laboratory.webp" width="896" alt="A plane cuts through a rotating hyperboloid. The orange ellipse shrinks at the waist and grows again on the other side.">
   </picture>
 </a>
 
-<sub><b><a href="https://neurolearn.maluta896.workers.dev/lab">Try it in the laboratory</a></b> · Move the horizontal plane through the hyperboloid. Where is the orange ellipse smallest?</sub>
+<sub>Where is the orange ellipse smallest? &nbsp; <b><a href="https://neurolearn.maluta896.workers.dev/lab">Move the plane →</a></b></sub>
 
 </div>
 
 ## Explore NeuroLearn
 
-| [01　Choose a subject](https://neurolearn.maluta896.workers.dev/) | [02　Find a topic](https://neurolearn.maluta896.workers.dev/algebra) |
-| :--- | :--- |
-| [![Three subject areas on the interactive brain](docs/assets/brain.webp)](https://neurolearn.maluta896.workers.dev/) | [![The algebra puzzle sphere and its seven topics](docs/assets/topics.webp)](https://neurolearn.maluta896.workers.dev/algebra) |
-| Choose one of three regions on the brain, or use the course index to jump to a lesson. | Rotate the puzzle sphere. Select a piece or its label to open the lessons for that topic. |
+Study calculus, linear algebra, analytic geometry and functional analysis in your browser. Each neuron opens a lesson with theory, three worked examples, an interactive model and exercises with solutions.
 
-| [03　Trace a learning path](https://neurolearn.maluta896.workers.dev/map?topic=integrals) | [04　Work through a lesson](https://neurolearn.maluta896.workers.dev/analysis/limits/function) |
-| :--- | :--- |
-| [![The recommended route from functions to integrals](docs/assets/path.webp)](https://neurolearn.maluta896.workers.dev/map?topic=integrals) | [![The four parts of the lesson on the limit of a function](docs/assets/lesson.webp)](https://neurolearn.maluta896.workers.dev/analysis/limits/function) |
-| The knowledge map highlights prerequisites. Follow the path from functions to integrals. | Check the prerequisites, read the theory, follow three worked examples and try the exercises before revealing the solutions. |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://neurolearn.maluta896.workers.dev/"><img src="docs/assets/brain.webp" alt="Three subject areas on the interactive brain"><br><b>01　Subjects</b></a><br>
+      <sub>Choose a region of the brain or jump to a lesson from the index.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://neurolearn.maluta896.workers.dev/algebra"><img src="docs/assets/topics.webp" alt="Seven topics on the algebra puzzle sphere"><br><b>02　Topics</b></a><br>
+      <sub>Rotate the sphere and select a puzzle piece or its label.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://neurolearn.maluta896.workers.dev/analysis/limits/function"><img src="docs/assets/lesson.webp" alt="Four parts of the lesson on the limit of a function"><br><b>03　Lessons</b></a><br>
+      <sub>Study the limit of a function, then try a problem on your own.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://neurolearn.maluta896.workers.dev/map?topic=integrals"><img src="docs/assets/path.webp" alt="The highlighted route through functions, limits and derivatives to integrals"><br><b>04　Study paths</b></a><br>
+      <sub>Select integrals to see which topics to study first.</sub>
+    </td>
+  </tr>
+</table>
+
+Prefer a list? Switch views on the lesson map. Open **Atmosphere** to adjust motion, graphics and sound.
 
 ## Course
 
-Each lesson includes an interactive model. Try one from each subject.
+**16** topics &nbsp; · &nbsp; **55** lessons &nbsp; · &nbsp; **165** worked examples &nbsp; · &nbsp; **279** practice problems
 
-| Subject | Topics | Lessons | Try an experiment |
-| :--- | ---: | ---: | :--- |
-| [Calculus](https://neurolearn.maluta896.workers.dev/analysis) | 4 | 21 | [Drag B toward A](https://neurolearn.maluta896.workers.dev/analysis/derivatives/derivative#lab) and watch a secant approach the tangent. |
-| [Linear algebra & analytic geometry](https://neurolearn.maluta896.workers.dev/algebra) | 7 | 20 | [Change the coefficients](https://neurolearn.maluta896.workers.dev/algebra/curves/surfaces#3d) and compare cross sections of different surfaces. |
-| [Functional analysis](https://neurolearn.maluta896.workers.dev/functional) | 5 | 14 | [Change the sign of *q*](https://neurolearn.maluta896.workers.dev/functional/mappings/contraction#lab) and see how the iterates approach a fixed point. |
+| Subject | Lessons | Try an experiment |
+| :--- | ---: | :--- |
+| [Calculus](https://neurolearn.maluta896.workers.dev/analysis) | 21 | [Drag B toward A](https://neurolearn.maluta896.workers.dev/analysis/derivatives/derivative#lab) and watch a secant approach the tangent. |
+| [Linear algebra & analytic geometry](https://neurolearn.maluta896.workers.dev/algebra) | 20 | [Change the coefficients](https://neurolearn.maluta896.workers.dev/algebra/curves/surfaces#3d) and compare cross sections of different surfaces. |
+| [Functional analysis](https://neurolearn.maluta896.workers.dev/functional) | 14 | [Change the sign of *q*](https://neurolearn.maluta896.workers.dev/functional/mappings/contraction#lab) and see how the iterates approach a fixed point. |
 
-- **Study with the books.** Search with <kbd>Ctrl</kbd> + <kbd>K</kbd> or follow a lesson reference to a page in one of six Ukrainian PDFs.
-- **Build your own examples.** The [laboratory](https://neurolearn.maluta896.workers.dev/lab) accepts equations, functions, matrices, integrals and vectors. Save an experiment in your browser and reopen it later.
-- **Choose how to study.** Choose Ukrainian, Russian, English, German, French, Spanish, Simplified Chinese or Italian, use the lesson list in place of the graph, or adjust motion, sound and graphics in **Атмосфера**.
+Use <kbd>Ctrl</kbd> + <kbd>K</kbd> to search lessons and the [six Ukrainian textbooks](docs/guide.md#course-materials). In the [laboratory](https://neurolearn.maluta896.workers.dev/lab), you can enter your own equations, functions, matrices, integrals and vectors, then save experiments in your browser.
 
-[Course guide](docs/guide.md) · [Book index](docs/guide.md#course-materials) · [Developer guide](docs/development.md)
+## Languages
+
+Select the flag in the header to switch languages. On a phone, open the menu beside Search first. NeuroLearn remembers your choice in this browser.
+
+<p align="center">
+  <a href="https://neurolearn.maluta896.workers.dev/analysis/limits"><img src="docs/assets/language-menu.webp" width="65%" alt="The language menu on the limits lesson map in light mode"></a>
+  <a href="https://neurolearn.maluta896.workers.dev/analysis/limits"><img src="docs/assets/language-mobile.webp" width="33.5%" alt="The same eight languages in the mobile menu in dark mode"></a>
+</p>
+
+<div align="center">
+
+Русский · Українська · English · Deutsch · Français · Español · 简体中文 · Italiano
+
+<img src="docs/assets/divider.svg" width="720" alt="">
+
+[Course guide](docs/guide.md) &nbsp; · &nbsp; [Book index](docs/guide.md#course-materials) &nbsp; · &nbsp; [Developer guide](docs/development.md)
+
+</div>
 
 ## Run locally
 
