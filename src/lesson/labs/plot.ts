@@ -298,7 +298,7 @@ export class Plot {
   finish() {
     const { ctx: c, w, h } = this;
     c.font =
-      (w < 440 ? 11 : 13) + 'px "Minecraft Rus","NeuroMath UA",monospace';
+      (w < 440 ? 11 : 13) + 'px "Minecraft Rus","NeuroLearn UA",monospace';
     c.textBaseline = "middle";
     c.textAlign = "center";
     const taken: number[][] = [];

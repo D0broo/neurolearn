@@ -18,6 +18,7 @@ import "./styles/keys.css";
 import "./styles/scroll.css";
 import "./styles/atmosphere.css";
 import "./styles/responsive.css";
+import "./navigation/language.css";
 import { listen } from "./app/sound";
 const Laboratory = lazy(() => import("./laboratory/Laboratory"));
 const Knowledge = lazy(() => import("./knowledge/Knowledge"));

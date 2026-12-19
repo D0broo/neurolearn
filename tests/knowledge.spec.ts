@@ -60,7 +60,8 @@ test("select a subject, follow the chain, zoom from lessons and open an individu
   await p.locator("[data-id=derivatives] .synapse").click();
   await p.locator("[data-id=derivatives] .synapse").click();
   await expect(p.locator(".netWorld")).toHaveAttribute("data-detail", "true");
-  await p.locator(".lang [lang=uk]").click();
+  await p.locator(".localeToggle:visible").last().click();
+  await p.locator(".localeMenu:visible button[lang=" + ("uk") + "]").click();
   await expect(p.locator(".netPath button").last()).toHaveText("Похідна");
   await p.locator("[data-id=derivatives] .satellite").first().click();
   await expect(p).toHaveURL("/analysis/derivatives/derivative");

@@ -1,8 +1,8 @@
-# Developing NeuroMath
+# Developing NeuroLearn
 
 [Overview](../README.md) · [Course guide](guide.md) · [Test suites](../tests)
 
-NeuroMath is a client-side React and TypeScript application built with Vite. The repository contains the course, interactive models, fonts and books. A local checkout needs no backend or database.
+NeuroLearn is a client-side React and TypeScript application built with Vite. The repository contains the course, interactive models, fonts and books. A local checkout needs no backend or database.
 
 ## Local development
 
@@ -36,7 +36,7 @@ To run a targeted browser test, use `npm run e2e -- tests/laboratory.spec.ts`. F
 - [MapNeuron](../src/graph/MapNeuron.tsx) moves voxels within 40 local units of the pointer. Branches inherit the phase of their fork, then follow the same path back. [Dive](../src/graph/Dive.ts) animates the approach to the selected neuron.
 - [Neuron](../src/graph/Neuron.tsx) uses a spatial grid for local highlights. [The lesson cache](../src/graph/lessonNeuron.ts) keeps up to three models and prepares nearby lessons in small batches. Both renderers use [voxel geometry](../src/graph/voxels.ts) and [cached layers](../src/graph/surface.ts). [Impulse](../src/lesson/Impulse.ts) connects a selected part with its heading. [ChapterFlight](../src/lesson/ChapterFlight.ts) reuses puzzle and mist textures for directional lesson transitions.
 - [Atmosphere](../src/app/Atmosphere.tsx), [Drift](../src/app/Drift.tsx), [PixelReveal](../src/app/PixelReveal.tsx) and [Selection](../src/app/Selection.tsx) handle the scenery, spring grid, transitions and text selection. [LiquidKey](../src/app/LiquidKey.tsx) animates buttons while their spring points move. Shared [styles](../src/styles) include responsive layouts and scroll containment.
-- Language, atmosphere and saved experiments use the browser storage keys `language`, `neuromath.atmosphere` and `neuromath.lab.v1`. Respect [motion preferences](../src/app/preferences.ts) when adding effects.
+- Language, atmosphere and saved experiments use the browser storage keys `language`, `neurolearn.atmosphere` and `neurolearn.lab.v1`. Respect [motion preferences](../src/app/preferences.ts) when adding effects.
 
 ## Adding course content
 

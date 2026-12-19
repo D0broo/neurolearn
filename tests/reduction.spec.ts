@@ -158,7 +158,8 @@ test("both third lessons have working examples, references, practice and labs on
     await expect(page.locator(".labResult")).toContainText(
       topic === "curves" ? "Канонічний" : "Двопорожнинний",
     );
-    await page.locator(".quadLang [lang=ru]").click();
+    await page.locator(".quadHead .localeToggle:visible").last().click();
+    await page.locator(".localeMenu:visible button[lang=" + ("ru") + "]").click();
     await expect(page.locator(".labResult")).toContainText(
       topic === "curves" ? "Канонический" : "Двуполостный",
     );

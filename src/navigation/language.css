@@ -1,0 +1,171 @@
+.localePicker {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.localeFlag {
+  width: 25px;
+  height: 25px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  outline: 1px solid #14334126;
+  box-shadow: 0 2px 4px #12304421;
+}
+body #root .localeToggle {
+  min-width: 90px;
+  height: 46px;
+  gap: 8px;
+  font-size: 14px;
+  justify-content: center;
+  padding-inline: 12px 9px;
+  & img {
+    width: 22px;
+    height: 22px;
+  }
+  & .lucide {
+    width: 15px;
+    color: var(--brand-accent);
+    transition: rotate 180ms ease;
+  }
+  &[aria-expanded="true"] .lucide {
+    rotate: 180deg;
+  }
+}
+.localeMenu {
+  --paper: #f8fcff;
+  --wash: #e5f2f7;
+  --chosen: #d4ebf1;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(276px, calc(100vw - 16px));
+  padding: 9px;
+  color: var(--brand-ink);
+  background: linear-gradient(165deg, var(--paper) 65%, var(--wash));
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+  clip-path: polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  overscroll-behavior: contain;
+  overflow: auto;
+  scrollbar-width: thin;
+  font: 15px/1.3 var(--mono);
+  text-align: left;
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-theme="night"] .localeMenu {
+  --paper: #102238;
+  --wash: #19354b;
+  --chosen: #1c4858;
+}
+.localeMenu::backdrop {
+  background: linear-gradient(150deg, #20466100 25%, #20466121);
+  pointer-events: none;
+}
+.localeHead {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding: 7px 12px 12px;
+  color: var(--brand-accent);
+  font-size: 12px;
+  text-transform: uppercase;
+  & i {
+    height: 1px;
+    flex: 1;
+    background: var(--line);
+    position:relative;
+  }
+  & i::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: -2px;
+    width: 5px;
+    height: 5px;
+    background: currentColor;
+  }
+}
+body #root .localeMenu .localeRow {
+  display: grid;
+  grid-template-columns: 26px 1fr 24px;
+  align-items: center;
+  justify-content: start;
+  width: 100%;
+  min-height: 45px;
+  height: auto;
+  gap: 13px;
+  padding: 9px 12px;
+  color: var(--brand-ink);
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  clip-path: var(--key-cut);
+  font: 15px/1.3 var(--mono);
+  text-align: left;
+  text-transform: none;
+  & > small, & > svg {
+    justify-self: center;
+    color: var(--muted);
+    font: 11px var(--mono);
+  }
+  & > svg {
+    color: var(--brand-accent);
+  }
+  &:hover, &:focus-visible {
+    color: var(--brand-accent);
+    background: var(--wash);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: -2px;
+  }
+  &[aria-checked="true"] {
+    color: var(--brand-accent);
+    background: var(--chosen);
+    box-shadow: inset 3px 0 var(--brand-accent);
+  }
+}
+[data-motion="on"] .localeMenu:popover-open {
+  animation: showLocales 165ms ease-out;
+  transform-origin: top right;
+  &[data-side="above"] { transform-origin: bottom right; }
+  & .waiting { animation: spin 1s linear infinite; }
+  & .localeRow span { transition: translate 140ms ease-out; }
+  & .localeRow:hover span { translate: 3px 0; }
+}
+@keyframes showLocales {
+  from { opacity: 0; transform: scale(.96); }
+}
+body #root .mobileNav .localeToggle {
+  width: 100%;
+  font-size: 16px;
+  height: 52px;
+  padding-inline: 15px;
+  gap: 13px;
+  justify-content: start;
+  & .lucide { margin-left: auto; }
+}
+body #root .mobileNav .localePicker {
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+@media(max-width: 740px) {
+  body #root .quadHead .localeToggle {
+    min-width: 54px;
+    gap: 4px;
+    height: 40px;
+    padding-inline: 9px;
+    & span { display: none; }
+  }
+  .localeMenu { width: min(318px, calc(100vw - 24px)); }
+}
+@media(max-width: 355px) {
+  header[data-compact="true"] .mast .brand { font-size: 14px; }
+  header[data-compact="true"] .mast .brand svg { width: 24px; }
+}
+:lang(zh) {
+  --mono: "Math Symbols","Minecraft Rus","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+}

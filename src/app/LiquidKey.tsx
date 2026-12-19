@@ -3,7 +3,7 @@ import {
   useId,
   useLayoutEffect,
   useRef,
-  type ComponentPropsWithoutRef,
+  type ComponentPropsWithRef,
 } from "react";
 
 const clamp = (v: number, lo: number, hi: number) =>
@@ -318,7 +318,7 @@ export function LiquidKey({
   children,
   className = "",
   ...props
-}: ComponentPropsWithoutRef<"button">) {
+}: ComponentPropsWithRef<"button">) {
   return (
     <button {...props} className={"liquidKey " + className}>
       {children}

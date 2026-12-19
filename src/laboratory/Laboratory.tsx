@@ -610,11 +610,11 @@ function Dialog({
     </dialog>
   );
 }
-const storage = "neuromath.lab.v1";
+const storage = "neurolearn.lab.v1";
 type Entry = { date: number; s: Experiment };
 function load(): Entry[] {
   try {
-    const list = JSON.parse(localStorage.getItem(storage) ?? "[]");
+    const list = JSON.parse(localStorage.getItem(storage) ?? localStorage.getItem("neuromath.lab.v1") ?? "[]");
     return Array.isArray(list)
       ? list.filter((e) => Number.isInteger(e?.s?.tab) && tabs[e.s.tab])
       : [];

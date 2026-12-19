@@ -21,7 +21,8 @@ for (const section of ["algebra", "analysis", "functional"]) {
     );
     for (const lang of ["uk", "ru"]) {
       await page.setViewportSize({ width: 1280, height: 800 });
-      await page.locator("button[lang=" + lang + "]").click();
+      await page.locator(".localeToggle:visible").last().click();
+      await page.locator(".localeMenu:visible button[lang=" + (lang) + "]").click();
       for (const [width, height] of [
         [2203, 1273],
         [2560, 1273],

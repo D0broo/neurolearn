@@ -103,7 +103,6 @@ header.scrolled {
   gap: 12px;
 }
 .navbtn,
-.lang,
 .dismiss,
 .shortcut,
 .frostAction {
@@ -166,27 +165,6 @@ kbd {
 }
 .contentsBtn:hover .indexMark rect:nth-child(odd) {
   transform: rotate(45deg) scale(0.7);
-}
-.lang {
-  position: relative;
-  isolation: isolate;
-  gap: 0;
-  padding: 4px;
-  --step: 40px;
-}
-.lang button {
-  transition: color 0.18s 0.03s;
-  width: var(--step);
-  height: 100%;
-  font: 500 12px var(--mono);
-  justify-content: center;
-  color: #344c69;
-}
-.lang button[aria-pressed="true"] {
-  color: white;
-}
-.lang button[aria-pressed="false"]:hover {
-  color: var(--brand-accent);
 }
 dialog {
   padding: 0;
@@ -627,17 +605,6 @@ dialog[open] {
   .headActions {
     gap: 5px;
   }
-  .lang {
-    --step: 32px;
-    padding: 3px;
-    height: 38px;
-  }
-  .lang button {
-    font-size: 11px;
-  }
-  .lang:before {
-    inset: 3px auto 3px 3px;
-  }
   .navbtn,
   .navbtn.search {
     height: 38px;
@@ -693,9 +660,6 @@ dialog[open] {
   .navbtn,
   .navbtn.search {
     width: 34px;
-  }
-  .lang {
-    --step: 29px;
   }
 }
 @media (max-width: 365px) {

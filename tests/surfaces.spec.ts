@@ -117,7 +117,8 @@ test("3D lesson rotates and changes scale, equation, language and section", asyn
   expect(await delta(p, sphere)).toBeGreaterThan(2);
   await expect(p.locator(".quadTitle span")).toHaveText("Эллипсоид");
   await expect(p.locator(".quadFormula annotation")).toContainText("4^2");
-  await p.locator(".quadLang button[lang=uk]").click();
+  await p.locator(".quadHead .localeToggle:visible").last().click();
+  await p.locator(".localeMenu:visible button[lang=" + ("uk") + "]").click();
   await expect(p.locator(".sliceReadout")).toContainText("Еліпс");
   const h = p.locator('[data-variable="h"] input[type=number]');
   await h.fill("-5");

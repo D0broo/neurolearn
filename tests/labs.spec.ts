@@ -130,7 +130,8 @@ test("a graph can be changed by dragging, a preset, a number or playback without
   await expect(h).toHaveValue("0");
   await expect(p.locator(".labResult annotation")).toContainText("=0");
   await p.locator(".labSlider input[type=number]").last().fill("1");
-  await p.locator(".quadLang [lang=uk]").click();
+  await p.locator(".quadHead .localeToggle:visible").last().click();
+  await p.locator(".localeMenu:visible button[lang=" + ("uk") + "]").click();
   await expect(p.locator(".labResult")).toContainText("Нахил січної");
   await expect(h).toHaveValue("1");
   await p.locator(".labFooter button").first().click();

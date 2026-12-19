@@ -32,7 +32,8 @@ test("rank keeps separate example steps through language and practice changes", 
   await expect(steps).toHaveCount(1);
   await tabs.nth(2).click();
   await expect(steps).toHaveCount(0);
-  await page.getByText("UA", { exact: true }).click();
+  await page.locator(".localeToggle:visible").last().click();
+  await page.locator(".localeMenu:visible button[lang=" + ("uk") + "]").click();
   await tabs.nth(1).click();
   await expect(steps).toHaveCount(1);
   await expect(steps).toContainText("Усуваємо залежний рядок");

@@ -1,3 +1,4 @@
+import { LanguagePicker } from "./LanguagePicker";
 import { useLayoutEffect, useMemo } from "react";
 import { Settings } from "../app/Settings";
 import { useMedia } from "../app/useMedia";
@@ -27,7 +28,6 @@ import {
   Network,
   Menu,
   House,
-  Languages,
   FlaskConical,
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -56,7 +56,7 @@ function IndexMark() {
   );
 }
 function NavigationLinks({ mobile = false }: { mobile?: boolean }) {
-  const { path, lang } = useApp();
+  const { path } = useApp();
   const t = useText();
   const settings = t("Настройки атмосферы|Налаштування атмосфери");
   return (
@@ -110,30 +110,7 @@ function NavigationLinks({ mobile = false }: { mobile?: boolean }) {
         <Settings2 />
         {mobile && <span>{settings}</span>}
       </LiquidKey>
-      <div
-        className="lang"
-        role="group"
-        aria-label={t("Язык|Мова")}
-        data-lang={lang}
-      >
-        {mobile && (
-          <span>
-            <Languages />
-            {t("Язык|Мова")}
-          </span>
-        )}
-        {(["ru", "uk"] as const).map((l) => (
-          <LiquidKey
-            key={l}
-            lang={l}
-            title={l === "uk" ? "Українська" : "Русский"}
-            aria-pressed={lang === l}
-            onClick={() => useApp.setState({ lang: l })}
-          >
-            {l === "uk" ? "UA" : "RU"}
-          </LiquidKey>
-        ))}
-      </div>
+      <LanguagePicker mobile={mobile} />
     </>
   );
 }
@@ -179,7 +156,7 @@ export function Header() {
           : path === "/map"
             ? "Карта знаний|Карта знань"
             : lesson?.title || topic?.title || section?.title || "Мозг|Мозок",
-      ) + " · NeuroMath";
+      ) + " · NeuroLearn";
   }, [lang, path]);
   const parent =
     path === "/lab"
@@ -195,7 +172,7 @@ export function Header() {
     <header ref={bar} data-compact={compact}>
       <div className="wrap mast">
         <button
-          aria-label="NeuroMath"
+          aria-label="NeuroLearn"
           className="brand"
           onClick={() => go("/")}
         >
@@ -226,7 +203,7 @@ export function Header() {
             )}
           </svg>
           <span>
-            Neuro<span>Math</span>
+            Neuro<span>Learn</span>
           </span>
         </button>
         {path === "/" ? (
@@ -382,7 +359,7 @@ function Contents() {
 }
 const clean = (s: string) =>
   s
-    .toLowerCase()
+    .toLowerCase().normalize("NFD").replace(/[\u0300-\u0308]/g,"")
     .replace(/[’‘ʼ`']/g, "")
     .replaceAll("∞", "infty")
     .replaceAll("→", "to")
@@ -390,15 +367,15 @@ const clean = (s: string) =>
     .replaceAll("δ", "delta")
     .replaceAll("tg", "tan")
     .replace(/frac|left|right|[\s\\{}_^/()]/g, "");
-const index = sections
+const buildIndex = (t: (value: string) => string) => sections
   .flatMap((s) => [
     { path: s.path, title: s.title, body: "" },
     ...s.entries.flatMap(([p, title]) => [
-      { path: p, title, body: topics[p]?.title || "" },
+      { path: p, title, body: t(topics[p]?.title || "") },
       ...(topics[p]?.lessons ?? []).map((l) => ({
         path: p + "/" + l.id,
         title: l.title,
-        body: JSON.stringify(l),
+        body: JSON.stringify(l, (_, value) => typeof value === "string" && /[а-яёіїєґ]/i.test(value) ? value + " " + t(value) : value),
       })),
     ]),
   ])
@@ -407,17 +384,17 @@ const index = sections
       books[id].chapters.map((ch) => ({
         path: "pdf:" + id + ":" + ch.page,
         title: ch.title,
-        body: books[id].title,
+        body: t(books[id].title),
       })),
     ),
   )
   .map(({ path, title, body }) => ({
     path,
     title,
-    names: title
+    names: (t(title) + "|" + title)
       .split("|")
       .map((part) => clean(part.replace(/^\d+(?:\.\d+)*\s*·\s*/, ""))),
-    tokens: clean(title + " " + body),
+    tokens: clean(t(title) + " " + title + " " + body),
   }));
 function follow(path: string) {
   if (path.startsWith("pdf:")) {
@@ -431,6 +408,7 @@ function SearchPanel() {
   const [cursor, point] = useState(0);
   const list = useRef<HTMLDivElement>(null);
   const current = useApp((s) => s.url);
+  const index = useMemo(() => buildIndex(t), [t]);
   const results = useMemo(() => {
     const term = clean(q);
     const matches = index
@@ -468,14 +446,14 @@ function SearchPanel() {
       if (match !== -1) matches.splice(match, 1);
       matches.unshift({
         path,
-        title: `Упражнение № ${exercise.number} · с. ${exercise.page}|Вправа № ${exercise.number} · с. ${exercise.page}`,
+        title: t("Упражнение|Вправа")+" № "+exercise.number+" · "+t("с. ") + exercise.page,
         depth: 1,
         disabled: false,
         relevance: 3,
       });
     }
     return matches;
-  }, [q, current]);
+  }, [q, current, index, t]);
   const usable = results.filter((x) => !x.disabled).length;
   function move(delta: number) {
     if (!usable) return;
@@ -673,7 +651,7 @@ export function Drawer() {
           <div className="inside">
             <div className="drawerHead">
               <div>
-                <small>NeuroMath　/　{t("1 курс")}</small>
+                <small>NeuroLearn　/　{t("1 курс")}</small>
                 <h2 id="drawerTitle">
                   {mode === "navigation"
                     ? t("Меню")

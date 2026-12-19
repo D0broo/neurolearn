@@ -17,10 +17,10 @@ const defaults: Options = {
   effects: 75,
   lastEffects: 75,
 };
-const key = "neuromath.atmosphere";
+const key = "neurolearn.atmosphere";
 function read(): Options {
   try {
-    const p = JSON.parse(localStorage.getItem(key) ?? "{}");
+    const p = JSON.parse(localStorage.getItem(key) ?? localStorage.getItem("neuromath.atmosphere") ?? "{}");
     return {
       night: p.night === true,
       sound: p.sound === true,

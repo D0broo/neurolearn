@@ -31,7 +31,8 @@ test("a lesson opens original exercises, solutions and the scanned spread on dem
   });
   await page.goto("/analysis/limits/sequences");
   await page.locator("#boot").waitFor({ state: "detached" });
-  await page.getByText("UA", { exact: true }).click();
+  await page.locator(".localeToggle:visible").last().click();
+  await page.locator(".localeMenu:visible button[lang=" + ("uk") + "]").click();
   await page.locator(".pin3").click();
   const links = page.locator(".readingLink:visible");
   expect(requests).toHaveLength(0);

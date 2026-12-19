@@ -3,7 +3,7 @@
 <a href="https://dildou.maluta896.workers.dev/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-    <img src="assets/banner-light.svg" width="840" alt="NeuroMath">
+    <img src="assets/banner-light.svg" width="840" alt="NeuroLearn">
   </picture>
 </a>
 
@@ -15,7 +15,7 @@
 
 </div>
 
-В NeuroMath 16 тем и 55 уроков. В каждом уроке есть интерактивная модель, три разобранных примера и задачи для самопроверки. Всего в курсе 165 примеров и 279 задач.
+В NeuroLearn 16 тем и 55 уроков. В каждом уроке есть интерактивная модель, три разобранных примера и задачи для самопроверки. Всего в курсе 165 примеров и 279 задач.
 
 Чтобы перейти на русский, выбери **RU** на верхней панели. На телефоне переключатель языка находится в меню рядом с поиском.
 

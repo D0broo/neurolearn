@@ -1,5 +1,5 @@
 :root {
-  --mono: "Math Symbols", "Minecraft Rus", "NeuroMath UA", monospace;
+  --mono: "Math Symbols", "Minecraft Rus", "NeuroLearn UA", monospace;
   --brand-ink: #253746;
   --brand-accent: #356776;
   --brand-light: #578997;
@@ -20,8 +20,8 @@
   font-weight: 100 900;
 }
 @font-face {
-  font-family: "NeuroMath UA";
-  src: url("/NeuroMath-UA.woff") format("woff");
+  font-family: "NeuroLearn UA";
+  src: url("/NeuroLearn-UA.woff") format("woff");
   font-display: swap;
   font-weight: 100 900;
 }

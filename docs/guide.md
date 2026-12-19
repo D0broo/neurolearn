@@ -1,4 +1,4 @@
-# Studying with NeuroMath
+# Studying with NeuroLearn
 
 [Overview](../README.md) · [Українською](uk.md) · [По-русски](ru.md) · [Developer guide](development.md)
 

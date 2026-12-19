@@ -40,7 +40,7 @@ test("the infinity trace waits for fonts and only plays on document load", async
       .map((f) => f.family.replaceAll('"', "")),
   );
   expect(fonts).toEqual(
-    expect.arrayContaining(["Minecraft Rus", "NeuroMath UA"]),
+    expect.arrayContaining(["Minecraft Rus", "NeuroLearn UA"]),
   );
   await page.locator(".caption").first().click();
   await expect(page.locator(".anatomy")).toBeVisible();
@@ -94,7 +94,8 @@ test("captions clear the neuron cores on wide and narrow screens in both languag
   await expect(page.locator("#boot")).toHaveCount(0);
   for (const lang of ["RU", "UA"]) {
     await page.setViewportSize({ width: 1280, height: 820 });
-    await page.getByText(lang, { exact: true }).click();
+    await page.locator(".localeToggle:visible").last().click();
+    await page.locator(".localeMenu:visible button[lang=" + (lang === "UA" ? "uk" : "ru") + "]").click();
     for (const width of [1920, 1440, 1024, 961, 740, 540, 390, 320]) {
       await page.setViewportSize({ width, height: 820 });
       await expect(page.locator(".field")).toHaveClass(

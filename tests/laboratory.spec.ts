@@ -179,7 +179,8 @@ test("all tools support both languages, presets, compact displays and full scree
   await p.setViewportSize({ width: 390, height: 844 });
   await open(p);
   await p.locator(".burgerKey").click();
-  await p.locator(".lang [lang=uk]").click();
+  await p.locator(".localeToggle:visible").last().click();
+  await p.locator(".localeMenu:visible button[lang=" + ("uk") + "]").click();
   await p.keyboard.press("Escape");
   await expect(p.locator(".benchHead h1")).toHaveText("Лабораторія");
   for (const tab of [0, 1, 2, 3, 4]) {

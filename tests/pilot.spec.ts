@@ -11,7 +11,8 @@ for (const width of [360, 1366]) {
     await p.setViewportSize({ width, height: 850 });
     const chooseLanguage = async (language: string) => {
       if (width === 360) await p.locator(".burgerKey").click();
-      await p.getByText(language, { exact: true }).click();
+      await p.locator(".localeToggle:visible").last().click();
+      await p.locator(".localeMenu:visible button[lang=" + (language === "UA" ? "uk" : "ru") + "]").click();
       if (width === 360) await p.locator(".navigation .dismiss").click();
     };
     await p.emulateMedia({

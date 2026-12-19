@@ -1,14 +1,15 @@
+import { initialLanguage, languages } from "./i18n/language";
 import { quietMotion } from "./app/preferences";
 const cover = document.getElementById("boot")!;
 const bar = cover.querySelector<HTMLElement>(".bootStatus")!;
 const count = bar.querySelector("b")!;
 const label = bar.querySelector("span")!;
-const uk = localStorage.getItem("language") === "uk";
+const [, , loading, error, again] = languages[initialLanguage];
 const reduced = quietMotion();
-document.documentElement.lang = uk ? "uk" : "ru";
+document.documentElement.lang = initialLanguage;
 bar.setAttribute(
   "aria-label",
-  (label.textContent = uk ? "Завантаження" : "Загрузка"),
+  (label.textContent = loading),
 );
 const canvas = cover.querySelector("canvas")!;
 const c = canvas.getContext("2d")!;
@@ -212,16 +213,16 @@ function fail() {
   cancelAnimationFrame(frame);
   if (!count.isConnected) return;
   bar.removeAttribute("role");
-  label.textContent = uk ? "Помилка завантаження" : "Ошибка загрузки";
+  label.textContent = error;
   const retry = document.createElement("button");
-  retry.textContent = uk ? "Повторити" : "Повторить";
+  retry.textContent = again;
   retry.onclick = () => location.reload();
   count.replaceWith(retry);
 }
 present(last);
 const fontRequests = Promise.allSettled([
-  document.fonts.load('16px "Minecraft Rus"', "NeuroMath Пределы"),
-  document.fonts.load('16px "NeuroMath UA"', "ҐґЄєІіЇї"),
+  document.fonts.load('16px "Minecraft Rus"', "NeuroLearn Пределы"),
+  document.fonts.load('16px "NeuroLearn UA"', "ҐґЄєІіЇї"),
 ]);
 // font-display: swap will apply late fonts without blocking a ready scene.
 const fonts = Promise.race([

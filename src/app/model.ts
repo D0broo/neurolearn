@@ -1,3 +1,4 @@
+import { initialLanguage, loadLanguage } from "../i18n/language";
 import { create } from "zustand";
 import catalog from "../../content/catalog.json";
 import type { BookId } from "../sources/books";
@@ -90,10 +91,10 @@ const labHash = () => ["#lab", "#3d"].includes(location.hash);
 function initialPanel(): Panel {
   return route().state === "LESSON_OVERLAY" && labHash() ? "surface" : null;
 }
-const lang = localStorage.getItem("language") === "uk" ? "uk" : "ru";
+const locale = await loadLanguage(initialLanguage);
 export const useApp = create(() => ({
   ...route(),
-  lang: lang as "uk" | "ru",
+  ...locale,
   panel: initialPanel(),
   surfaceExample: -1,
 }));
@@ -105,8 +106,7 @@ export const useReading = create<{
   heading?: string;
 }>(() => ({ book: "analysis", page: 1 }));
 export function useText() {
-  const lang = useApp((s) => s.lang);
-  return (v: string) => v.split("|")[lang === "uk" ? 1 : 0] ?? v;
+  return useApp((s) => s.text);
 }
 export function panel(value: Panel) {
   if (useApp.getState().panel === "surface" && labHash()) {

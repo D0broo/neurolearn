@@ -85,30 +85,8 @@ body #root .mobileNav > button {
     transform: rotate(45deg);
   }
 }
-body .mobileNav .lang {
-  display: flex;
-  width: 100%;
-  height: auto;
-  gap: 6px;
-  padding: 14px 0 0 14px;
-  margin-top: 6px;
-  border-top: 1px solid var(--line);
-  & > span {
-    display: flex;
-    gap: 13px;
-    align-items: center;
-    margin-right: auto;
-    font-size: 15px;
-    color: var(--ink);
-  }
-  & button {
-    width: 54px;
-    height: 46px;
-  }
-}
 @media (min-width: 741px) and (max-width: 1250px) {
-  body .mast .headActions .navbtn,
-  body .mast .lang button {
+  body .mast .headActions .navbtn {
     min-width: 44px;
     min-height: 44px;
   }

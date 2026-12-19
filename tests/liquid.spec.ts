@@ -69,7 +69,8 @@ test("liquid buttons keep touch navigation usable on small screens", async ({
   await page.locator(".walk .primary").tap();
   await expect(page.locator(".walk .hint")).toBeVisible();
   await page.locator(".burgerKey").tap();
-  await page.getByText("UA", { exact: true }).tap();
+  await page.locator(".localeToggle:visible").last().tap();
+  await page.locator(".localeMenu:visible button[lang=" + ("uk") + "]").tap();
   await close.tap();
   await expect(page.locator(".pin2")).toContainText("Розбір задачі");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
@@ -96,14 +97,15 @@ test("selected keys and lesson rows match both logo colours", async ({
       await expect(key).toHaveCSS("color", "rgb(255, 255, 255)");
     }
   }
-  await expect(selected).toHaveCount(2);
+  await expect(selected).toHaveCount(1);
   await checkKeys();
   await page.locator(".hold").click();
-  await expect(selected).toHaveCount(3);
-  await checkKeys();
-  await page.locator(".lang button").last().click();
-  await page.locator(".switch button").last().click();
   await expect(selected).toHaveCount(2);
+  await checkKeys();
+  await page.locator(".localeToggle:visible").last().click();
+  await page.locator(".localeMenu:visible button[lang=" + ("uk") + "]").click();
+  await page.locator(".switch button").last().click();
+  await expect(selected).toHaveCount(1);
   await checkKeys();
   const row = page.locator(".mapList button").first();
   await row.hover();

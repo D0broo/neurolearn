@@ -185,7 +185,6 @@ body .mast .navbtn {
 .navbtn.contentsBtn .indexMark rect:nth-child(2n) {
   fill: var(--brand-accent);
 }
-body .lang,
 body .controls .switch,
 body .reader .chapterNav {
   background: none;
@@ -195,13 +194,6 @@ body .reader .chapterNav {
   clip-path: none;
   gap: 5px;
   backdrop-filter: none;
-}
-body .lang {
-  height: 46px;
-  gap: 3px;
-}
-body .lang button {
-  font-size: 13px;
 }
 body .navbtn.contentsBtn .indexMark {
   width: 19px;
@@ -353,7 +345,6 @@ body .sub .lessonNum {
   }
 }
 @media (max-width: 740px) {
-  body .lang,
   body .mast .navbtn {
     height: 39px;
   }
@@ -420,9 +411,6 @@ body .sub .lessonNum {
   }
   body .mast .trailBack {
     padding-inline: 2px;
-  }
-  body .lang button {
-    font-size: 12px;
   }
   body .reader .pin .pinFace {
     padding-inline: 6px;

@@ -97,7 +97,7 @@ export default function Library() {
         <div className="shelfBrand">
           <LibraryBig />
           <div>
-            <small>NeuroMath / 0{bookIds.length} PDF</small>
+            <small>NeuroLearn / 0{bookIds.length} PDF</small>
             <h2 id="drawerTitle">{t("Материалы|Матеріали")}</h2>
           </div>
         </div>

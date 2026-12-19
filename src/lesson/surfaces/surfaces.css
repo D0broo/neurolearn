@@ -56,10 +56,6 @@ dialog.surface {
   inset: auto;
   width: 40px;
 }
-.quadLang {
-  display: flex;
-  gap: 4px;
-}
 .quadStage {
   position: relative;
   display: grid;
@@ -410,7 +406,6 @@ dialog.surface {
   .quadControlHead strong {
     font-size: 16px;
   }
-  .quadLang .liquidKey,
   .quadHead .dismiss {
     min-width: 31px;
     width: 34px;

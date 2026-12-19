@@ -177,7 +177,8 @@ test.describe("mobile", () => {
     await page.goto("/analysis/limits");
     await expect(page.locator(".signal")).toBeHidden();
     await page.locator(".burgerKey").tap();
-    await page.getByText("UA", { exact: true }).click();
+    await page.locator(".localeToggle:visible").last().click();
+    await page.locator(".localeMenu:visible button[lang=" + ("uk") + "]").click();
     await page.locator(".navigation .dismiss").tap();
     const cells = page.locator(".cell");
     for (const [i, l] of data.lessons.entries()) {

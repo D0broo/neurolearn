@@ -398,7 +398,7 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
   }, [active, quiet]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (e.key === "Escape" && !panel && open) {
+      if (e.key === "Escape" && !panel && open && !(e.target instanceof Element && e.target.closest("[popover]"))) {
         e.preventDefault();
         select(-1);
       }
@@ -453,7 +453,7 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
             ].includes(l.id) ? (
               <>
                 <Box />
-                3D-модель
+                {t("3D-модель")}
               </>
             ) : (
               <>
@@ -615,7 +615,7 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
                         {ref.includes("|")
                           ? t("Самопроверка|Самоперевірка")
                           : (ref.startsWith("№")
-                              ? "Дубовик–Юрик"
+                              ? t("Дубовик–Юрик")
                               : "MATinTU.Pr2") +
                             " · " +
                             ref}

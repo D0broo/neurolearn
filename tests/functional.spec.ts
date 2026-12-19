@@ -73,7 +73,8 @@ test.describe("compact site", () => {
     await expect(p.locator(".labResult annotation")).toContainText("=0");
     await p.locator(".labPresets button").nth(1).click();
     await expect(p.locator(".labResult annotation")).toContainText("=14");
-    await p.locator(".quadLang [lang=uk]").click();
+    await p.locator(".quadHead .localeToggle:visible").last().click();
+    await p.locator(".localeMenu:visible button[lang=" + ("uk") + "]").click();
     await p.keyboard.press("Escape");
     await expect(p.locator(".lessonTitle h1")).toHaveText("Інтеграл Лебега");
     await p.locator(".pin3").click();

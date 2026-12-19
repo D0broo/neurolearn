@@ -105,7 +105,8 @@ test("layers move in both views, navigation works with Ukrainian and keyboard se
   const mountain = await transform();
   await expect.poll(transform).not.toEqual(mountain);
   await page.locator(".burgerKey").click();
-  await page.getByText("UA", { exact: true }).click();
+  await page.locator(".localeToggle:visible").last().click();
+  await page.locator(".localeMenu:visible button[lang=" + ("uk") + "]").click();
   await page.locator(".contentsBtn").click();
   const areas = page.locator(".disciplines button");
   await expect(areas).toHaveCount(3);
