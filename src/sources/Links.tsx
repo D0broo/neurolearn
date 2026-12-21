@@ -6,6 +6,7 @@ import {
   FileCheck2,
 } from "lucide-react";
 import { read, useApp, useText } from "../app/model";
+import { chapterInfo } from "../school/books";
 import { books, courseBooks, chapterAt, spread, type BookId } from "./books";
 
 type Link = {
@@ -70,7 +71,33 @@ export function Sources({
   const l = lesson!,
     r = l.refs,
     links: Link[] = [];
-  if (lecture === "functional") {
+  if (l.school) {
+    const { book, page, printed, keyPage, title, practice, task } = chapterInfo(
+      l.school.chapter,
+    );
+    links.push({
+      book,
+      page,
+      printed,
+      name: l.school.chapter + " · " + t(title),
+    });
+    if (part === 3)
+      links.push(
+        {
+          book,
+          page: page + practice - printed,
+          printed: practice,
+          name: t("Практика") + " · № " + task,
+        },
+        {
+          book: "schoolAnswers",
+          page: keyPage,
+          printed: keyPage + 551,
+          answer: true,
+          name: t("Ответы к заданиям") + " · № " + task,
+        },
+      );
+  } else if (lecture === "functional") {
     const ch = chapterAt(lecture, r.lecture);
     links.push({
       book: lecture,
@@ -142,7 +169,7 @@ export function Sources({
       );
     }
   }
-  if (!supplement && lecture !== "functional") {
+  if (!l.school && !supplement && lecture !== "functional") {
     const pages = part === 1 ? (r.reading ?? []) : part === 3 ? r.extra : [];
     for (const printed of pages) {
       const chapter = t(printedChapter(printed).title);
@@ -181,17 +208,20 @@ export function Sources({
       <small>
         <LibraryBig />
         {t(
-          lecture === "functional"
-            ? "Сборник упражнений · укр.|Збірник вправ · укр."
-            : [
-                "",
-                "Полная теория|Повна теорія",
-                "Разборы в практикуме|Розбори у практикумі",
-                "Задачи и ответы|Задачі й відповіді",
-              ][part],
+          l.school
+            ? "Сборники на украинском языке"
+            : lecture === "functional"
+              ? "Сборник упражнений · укр.|Збірник вправ · укр."
+              : [
+                  "",
+                  "Полная теория|Повна теорія",
+                  "Разборы в практикуме|Розбори у практикумі",
+                  "Задачи и ответы|Задачі й відповіді",
+                ][part],
         )}{" "}
         · PDF
       </small>
+
       {links.map(({ book, page, printed, name, answer, answerOf }) => (
         <button
           type="button"

@@ -1,0 +1,482 @@
+header[data-level="true"] .modeBar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--surface, #f8fbff) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--surface, white) 72%, transparent);
+  border-radius: 8px;
+  box-shadow: 0 7px 20px #1238530c;
+  backdrop-filter: blur(14px);
+}
+header[data-level="true"] .modeBar {
+  flex: none;
+  gap: 4px;
+}
+#root .modeBar button {
+  min-height: 39px;
+  justify-content: center;
+  font-size: 12px;
+  padding: 6px 12px;
+  gap: 8px;
+  white-space: nowrap;
+}
+#root .modeBar .lucide {
+  width: 16px;
+  height: 16px;
+}
+body #root .modeBar .liquidKey[aria-pressed="false"]:not(:hover) .liquidSkin {
+  opacity: 0;
+}
+body #root .modeBar .liquidKey[aria-pressed="false"] {
+  color: var(--muted);
+}
+#root .modeBar button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.atlas[data-school] .sculpture {
+  top: 49.5%;
+  width: min(61vw, 83svh);
+}
+.atlas[data-school] .touchSignals > :is(rect, path) {
+  display: none;
+}
+.atlas[data-school] .touchBrain button {
+  height: 100%;
+  width: 50%;
+  position: static;
+}
+.atlas[data-school] .zones .zone {
+  width: 21vw;
+  top: 40%;
+  max-width: 370px;
+}
+.atlas[data-school] .zones .zone0 {
+  left: 6%;
+}
+.atlas[data-school] .zones .zone1 {
+  right: 5%;
+}
+.atlas[data-school] .zone0 .lead {
+  width: calc(23vw - 110px);
+  left: 133px;
+  top: 14px;
+}
+.atlas[data-school] .zone1 .lead {
+  width: 7.4vw;
+  top: 14px;
+  transform: scaleX(-1);
+}
+.atlas[data-school] .zone strong {
+  font-size: clamp(25px, 2.65vw, 43px);
+  margin-top: 14px;
+  line-height: 1.22;
+}
+
+.atlas[data-school] .zone small {
+  font: 11px var(--mono);
+  max-width: 100%;
+}
+.subjectNote {
+  display: block;
+  font: clamp(11px, 0.99vw, 14px)/1.6 var(--mono);
+  margin-top: 12px;
+  letter-spacing: -0.025em;
+  color: var(--muted);
+  max-width: 23em;
+}
+.subjectNote i {
+  display: inline-block;
+  background: var(--brand-accent);
+  height: 4px;
+  width: 4px;
+  margin: 0 2px 0.16em;
+  opacity: 0.7;
+}
+[data-theme="night"] .subjectNote {
+  text-shadow: none;
+}
+#root .schoolDock {
+  bottom: 6svh;
+  padding: 5px;
+}
+#root .schoolDock .primary {
+  padding: 13px 22px;
+  min-height: 52px;
+  font-size: 15px;
+  gap: 13px;
+  --key-pad: 9px;
+}
+#root .schoolDock .lucide {
+  width: 18px;
+  height: 18px;
+}
+#root .schoolDock .lucide:last-of-type {
+  width: 15px;
+  height: 15px;
+}
+dialog.schoolMenu {
+  width: min(590px, 94vw);
+}
+.schoolMenu .drawerHead {
+  padding-bottom: 16px;
+}
+.courseList {
+  padding: 0 var(--pad) var(--pad);
+  display: grid;
+  gap: 16px;
+}
+.courseList label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: var(--raised, white);
+  color: var(--muted);
+  clip-path: var(--key-cut);
+}
+.courseList input {
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: 16px var(--mono);
+  min-width: 0;
+  flex: 1;
+}
+.courseList button {
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 4px;
+  color: var(--ink);
+  font: 14px/1.4 var(--mono);
+}
+.courseList .listTitle {
+  font-size: 18px;
+  color: var(--brand-accent);
+}
+.courseList button:hover {
+  color: var(--brand-accent);
+  background: var(--brand-mist);
+}
+.courseList button svg {
+  margin-left: auto;
+  width: 16px;
+  flex: none;
+}
+.courseList .listTitle small {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.courseList p {
+  color: var(--muted);
+  font: 13px/1.5 var(--mono);
+  margin: 0;
+}
+@media (min-width: 741px) and (max-width: 1360px) {
+  header[data-level="true"] .mast .navbtn span,
+  header[data-level="true"] .mast .navbtn kbd {
+    display: none;
+  }
+  header[data-level="true"] .mast .navbtn {
+    width: 44px;
+    padding-inline: 0;
+    justify-content: center;
+  }
+  header[data-level="true"] .mast .localeToggle span {
+    display: inline;
+  }
+}
+@media (min-width: 741px) and (max-width: 966px) {
+  .atlas[data-school] .zones .zone0 {
+    left: 3.5%;
+  }
+  .atlas[data-school] .zones .zone1 {
+    right: 2.5%;
+  }
+  .atlas[data-school] .zones .zone {
+    width: 22vw;
+  }
+  .atlas[data-school] .zones .zone strong {
+    font-size: 20px;
+  }
+  .atlas[data-school] .zones .zone0 .lead {
+    width: 8vw;
+    left: 112px;
+  }
+  #root header .modeBar button {
+    font-size: 11px;
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  #root .modeBar .lucide {
+    display: none;
+  }
+  #root header[data-level="true"] .headActions {
+    gap: 4px;
+  }
+  #root header[data-level="true"] .mast .navbtn {
+    width: 39px;
+    min-width: 39px;
+  }
+  #root header[data-level="true"] .mast {
+    gap: 10px;
+  }
+  #root header[data-level="true"] .mast .brand {
+    font-size: 17px;
+  }
+}
+@media (max-width: 740px), (max-height: 510px) and (max-width: 960px) {
+  #root header[data-level="true"] .modeBar {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    gap: 4px;
+    padding: 3px;
+  }
+  #root header[data-level="true"] .modeBar button {
+    min-height: 36px;
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+  #root header[data-level="true"] .modeBar svg.lucide {
+    display: block;
+  }
+
+  .atlas[data-school] .atlasUi {
+    min-height: 597px;
+  }
+  .atlas[data-school] .sculpture {
+    top: 42%;
+    width: min(105vw, 52svh);
+    min-width: 310px;
+  }
+  .atlas[data-school] .atlasUi .zones {
+    display: grid;
+    position: absolute;
+    left: 50%;
+    top: auto;
+    bottom: clamp(94px, 13svh, 155px);
+    grid-template-columns: 1fr;
+    gap: 10px;
+    max-width: 455px;
+    transform: translateX(-50%);
+    width: 90%;
+  }
+  .atlas[data-school] .atlasUi .zones .zone {
+    position: static;
+    display: grid;
+    grid-template-columns: 119px auto 18px;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 5px 0;
+    max-width: none;
+  }
+  .atlas[data-school] .zones .zone strong {
+    font-size: clamp(15px, 4vw, 20px);
+    line-height: 1.4;
+    text-align: left;
+    margin: 0;
+  }
+  .atlas[data-school] .zones .zone .lead,
+  .atlas[data-school] .zone .subjectNote,
+  .atlas[data-school] .zone strong svg {
+    display: none;
+  }
+  .atlas[data-school] .zones .zone small {
+    font-size: 9px;
+    min-height: 38px;
+    justify-content: center;
+  }
+  .atlas[data-school] .zones .zone::after {
+    content: "↗";
+    font: 18px system-ui;
+  }
+  #root .schoolDock {
+    bottom: 3.8svh;
+  }
+  #root .schoolDock .primary {
+    font-size: 14px;
+    min-height: 46px;
+  }
+  .atlas:not([data-school]):not(.insideArea) .sculpture {
+    top: 31%;
+    width: min(93vw, 49svh);
+  }
+}
+@media (max-width: 380px) {
+  .atlas[data-school] .atlasUi .zones .zone {
+    grid-template-columns: 104px 1fr 17px;
+    gap: 8px;
+  }
+  .atlas[data-school] .zones .zone small {
+    font-size: 8px;
+  }
+}
+@media (max-height: 720px) and (min-width: 741px) {
+  .atlas[data-school] .sculpture {
+    width: min(61vw, 74svh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+}
+.atlas[data-school] .zone small {
+  white-space: nowrap;
+}
+.atlas[data-school] .zone0 .lead {
+  left: 154px;
+  width: calc(22vw - 116px);
+}
+
+@media (min-width: 741px) and (max-width: 1080px) {
+  .atlas[data-school] .zones .zone0 .lead {
+    left: 144px;
+    width: calc(22vw - 105px);
+  }
+}
+@media (max-width: 740px) {
+  .atlas[data-school] .atlasUi .zones .zone {
+    grid-template-columns: 52px minmax(0, 1fr) 16px;
+    gap: 14px;
+    min-height: 54px;
+    padding: 7px 0;
+    align-items: center;
+  }
+  .atlas[data-school] .zones .zone small {
+    font-size: 12px;
+    padding-inline: 6px;
+    min-height: 39px;
+  }
+  .atlas[data-school] .zones .zone small .pillLabel,
+  .atlas[data-school] .zones .zone small i {
+    display: none;
+  }
+  .atlas[data-school] .zones .zone strong {
+    font-size: clamp(15px, 4.85vw, 20px);
+  }
+  .atlas[data-school] .atlasUi .zones {
+    bottom: clamp(89px, 12.75svh, 130px);
+    gap: 4px;
+  }
+  .atlas[data-school] .atlasUi .zones .zone:first-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .atlas[data-school] .atlasUi .zones .zone::after {
+    font-size: 19px;
+  }
+  .atlas[data-school] .sculpture {
+    top: 41%;
+    width: min(108vw, 51svh);
+    min-width: 285px;
+  }
+
+  .atlas:not([data-school]) .zone small {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 740px) and (max-height: 720px) {
+  .atlas[data-school] .sculpture {
+    width: min(97vw, 46svh);
+  }
+  .atlas[data-school] .atlasUi .zones {
+    bottom: 84px;
+  }
+  .atlas[data-school] .atlasUi .zones .zone {
+    min-height: 44px;
+    padding: 4px 0;
+  }
+  .atlas[data-school] .zones .zone strong {
+    font-size: 15px;
+  }
+}
+@media (min-width: 741px) and (max-height: 560px) {
+  #root header[data-level="true"] .modeBar {
+    position: static;
+    transform: none;
+  }
+
+  #root .schoolDock {
+    bottom: 12px;
+  }
+}
+
+.courseList .lessonHit {
+  padding-left: 24px;
+  color: var(--muted);
+}
+.courseList {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: 65dvh;
+}
+.courseList button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.atlas[data-school] .zone strong {
+  overflow-wrap: anywhere;
+}
+
+.scanIssue {
+  margin: auto;
+  padding: 26px;
+  max-width: 42em;
+  font: 18px/1.55 var(--mono);
+  color: var(--ink);
+}
+
+.sourceNote {
+  font: 14px/1.4 system-ui;
+  color: var(--muted);
+}
+
+.sky:has(.branchNav) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.sky .branchNav {
+  display: flex;
+  position: relative;
+  overflow: auto;
+  gap: 7px;
+  overscroll-behavior: contain;
+  padding-block: 5px;
+  margin: 0 auto;
+  max-width: 94vw;
+  scrollbar-width: thin;
+}
+.sky .branchNav .liquidKey {
+  white-space: nowrap;
+  flex: 0 0 auto;
+  font-size: 13px;
+  min-height: 39px;
+  padding: 8px 16px;
+}
+@media (max-width: 640px) {
+  .sky .branchNav .liquidKey {
+    min-height: 35px;
+    font-size: 12px;
+    padding-inline: 11px;
+  }
+}
+
+@media (max-width: 740px) {
+  #root header[data-lab="true"] {
+    position: relative;
+    top: auto;
+    margin-bottom: 60px;
+  }
+  #root header[data-lab="true"] .modeBar {
+    max-width: 96vw;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 380px) {
+  #root header[data-lab="true"] .modeBar svg.lucide {
+    display: none;
+  }
+}

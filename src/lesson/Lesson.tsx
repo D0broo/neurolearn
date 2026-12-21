@@ -1,4 +1,6 @@
 import { useQuietMotion } from "../app/preferences";
+import { PracticeCheck, PracticeMeter } from "../school/PracticeCheck";
+import { examples, practiceSteps } from "../school/course";
 import { Sources } from "../sources/Links";
 import { LiquidKey, LiquidSurface } from "../app/LiquidKey";
 import { viewReady } from "../app/ready";
@@ -16,7 +18,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import katex from "katex";
+
 import {
   Box,
   ChartSpline,
@@ -25,20 +27,10 @@ import {
   RotateCcw,
   ChevronDown,
 } from "lucide-react";
-import { type Lesson, openSurface, useApp, useText } from "../app/model";
-const Formula = memo(function Formula({ value }: { value: string }) {
-  return (
-    <div
-      className="formula"
-      dangerouslySetInnerHTML={{
-        __html: katex.renderToString(value, {
-          displayMode: true,
-          throwOnError: true,
-        }),
-      }}
-    />
-  );
-});
+import { type Lesson, go, openSurface, useApp, useText } from "../app/model";
+import { BookExample, TheoryPages } from "../school/BookStudy";
+import { Formula } from "./Formula";
+
 function Copy({ lines }: { lines: string[] }) {
   const t = useText();
   return lines.map((x, i) =>
@@ -198,6 +190,7 @@ function Walk({ l }: { l: Lesson }) {
         </div>
         <p>{t(task.goal)}</p>
         <Formula value={task.problem} />
+
         {l.id === "surfaces" && (
           <LiquidKey
             className="showSurface"
@@ -355,6 +348,7 @@ function StructureIcon({ part }: { part: number }) {
 export function Reader({ turn }: { turn: (path: string) => void }) {
   const { lesson, topic, url } = useApp(),
     t = useText(),
+    geometry = url.startsWith("/school/geometry/"),
     l = lesson!,
     list = topic!.lessons,
     i = list.indexOf(l),
@@ -363,6 +357,7 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
   const [active, mark] = useState(-1);
   const quiet = useQuietMotion();
   const [visited, visit] = useState<number[]>([]);
+  const [solved, markSolved] = useState<number[]>([]);
   const panel = useApp((state) => state.panel);
   const open = active >= 0;
   const reader = useRef<HTMLDivElement>(null);
@@ -398,7 +393,12 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
   }, [active, quiet]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (e.key === "Escape" && !panel && open && !(e.target instanceof Element && e.target.closest("[popover]"))) {
+      if (
+        e.key === "Escape" &&
+        !panel &&
+        open &&
+        !(e.target instanceof Element && e.target.closest("[popover]"))
+      ) {
         e.preventDefault();
         select(-1);
       }
@@ -429,9 +429,11 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
             <small>
               {t("Урок")} 0{i + 1} / 0{list.length}　·　
               {t(
-                url.startsWith("/functional/")
-                  ? "Глава|Розділ"
-                  : "Лекция|Лекція",
+                l.school
+                  ? "Тема"
+                  : url.startsWith("/functional/")
+                    ? "Глава|Розділ"
+                    : "Лекция|Лекція",
               )}{" "}
               {l.lecture}
             </small>
@@ -439,11 +441,16 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
           </div>
           <LiquidKey
             className="showSurface primary"
-            title={t("Открыть визуализацию|Відкрити візуалізацію")}
+            title={t(
+              geometry
+                ? "3D-модель"
+                : "Открыть визуализацию|Відкрити візуалізацію",
+            )}
             aria-haspopup="dialog"
             onClick={() => openSurface()}
           >
-            {[
+            {geometry ||
+            [
               "surfaces",
               "forms",
               "plane",
@@ -554,7 +561,16 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
             <section hidden={active !== 0}>
               {heading(0)}
               <p>{t(l.base)}</p>
-              {i > 0 ? (
+              {l.prerequisite && <Formula value={l.prerequisite.identity} />}
+              {l.prerequisite && !i ? (
+                <LiquidKey
+                  className="link"
+                  onClick={() => go(l.prerequisite!.path)}
+                >
+                  {t(l.prerequisite.title)}
+                  <KeyIcon name="arrow" />
+                </LiquidKey>
+              ) : i > 0 ? (
                 <LiquidKey
                   className="link"
                   onClick={() => turn(url + "/" + list[i - 1].id)}
@@ -587,10 +603,19 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
                     <p>{t(l.caution)}</p>
                   </div>
                   {l.id === "function" && <Diagram />}
-                  <More label={l.detailTitle}>
-                    <Copy lines={l.proof} />
-                  </More>
-                  <Sources part={1} />
+                  {l.school ? (
+                    <TheoryPages
+                      unit={l.school}
+                      active={active === 1 && !panel}
+                    />
+                  ) : (
+                    <>
+                      <More label={l.detailTitle}>
+                        <Copy lines={l.proof} />
+                      </More>
+                      <Sources part={1} />
+                    </>
+                  )}
                 </>
               )}
             </section>
@@ -598,8 +623,17 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
               {heading(2)}
               {visited.includes(2) && (
                 <>
-                  <Walk l={l} />
-                  <Sources part={2} />
+                  {l.school ? (
+                    <BookExample
+                      unit={l.school}
+                      active={active === 2 && !panel}
+                    />
+                  ) : (
+                    <>
+                      <Walk l={l} />
+                      <Sources part={2} />
+                    </>
+                  )}
                 </>
               )}
             </section>
@@ -607,12 +641,15 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
               {heading(3)}
               {visited.includes(3) && (
                 <>
+                  {l.school && (
+                    <PracticeMeter done={solved} total={l.practice.length} />
+                  )}
                   {l.practice.map(([ref, f, a, why], j) => (
                     <div key={j} className="practice">
                       <small>
                         {String(j + 1).padStart(2, "0")} /{" "}
                         {String(l.practice.length).padStart(2, "0")}　·　
-                        {ref.includes("|")
+                        {l.school || ref.includes("|")
                           ? t("Самопроверка|Самоперевірка")
                           : (ref.startsWith("№")
                               ? t("Дубовик–Юрик")
@@ -621,16 +658,45 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
                             ref}
                       </small>
                       <p>
-                        {ref.includes("|")
+                        {l.school || ref.includes("|")
                           ? t(ref)
                           : l.id === "sides"
                             ? t(l.goal)
                             : t("Вычисли предел|Обчисли границю")}
                       </p>
                       <Formula value={f} />
+                      {l.school && (
+                        <PracticeCheck
+                          unit={l.school}
+                          index={j}
+                          onSolved={() =>
+                            markSolved((current) =>
+                              current.includes(j) ? current : [...current, j],
+                            )
+                          }
+                        />
+                      )}
                       <More label="Показать решение|Показати розв’язання">
                         <p>{t(why)}</p>
+                        {l.school &&
+                          practiceSteps(l.school, j).map((step, i) => (
+                            <Formula key={i} value={step} />
+                          ))}
                         <Formula value={a} />
+                        {l.school && (
+                          <LiquidKey
+                            className="showSurface"
+                            aria-haspopup="dialog"
+                            onClick={() => openSurface(examples.length + j)}
+                          >
+                            {geometry ? <Box /> : <ChartSpline />}
+                            {t(
+                              geometry
+                                ? "3D-модель"
+                                : "Визуализация|Візуалізація",
+                            )}
+                          </LiquidKey>
+                        )}
                       </More>
                     </div>
                   ))}

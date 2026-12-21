@@ -14,9 +14,20 @@ import {
 } from "lucide-react";
 import { panel, read, useReading, useText } from "../app/model";
 import { LiquidKey } from "../app/LiquidKey";
-import { bookIds, books, chapterAt, pageLabel, type BookId } from "./books";
+import { schoolBookIds } from "../school/books";
+import {
+  volume,
+  bookIds as studentIds,
+  books,
+  chapterAt,
+  pageLabel,
+  type BookId,
+} from "./books";
 import "./library.css";
 const shortTitle: Record<BookId, string> = {
+  schoolAlgebra: "Алгебра",
+  schoolGeometry: "Геометрия",
+  schoolAnswers: "Ответы к заданиям",
   functional: "Функциональный анализ · Сборник|Функціональний аналіз · Збірник",
   analysis: "Анализ · Лекции|Аналіз · Лекції",
   calculus: "Анализ · Практикум|Аналіз · Практикум",
@@ -29,6 +40,9 @@ const Page = lazy(() => import("./Page"));
 export default function Library() {
   const { book, page, answerOf, heading } = useReading(),
     t = useText();
+  const bookIds: BookId[] = book.startsWith("school")
+    ? schoolBookIds
+    : studentIds;
   const selected = books[book],
     current = chapterAt(book, answerOf ?? page);
   const [zoom, setZoom] = useState(1),
@@ -36,8 +50,9 @@ export default function Library() {
     [filter, query] = useState("");
   const close = useRef<HTMLButtonElement>(null);
   const toc = useRef<HTMLDivElement>(null);
-  const source = "/sources/" + book + ".pdf#page=" + page;
-  const scan = book === "problems";
+  const { url, index } = volume(book, page);
+  const source = url + "#page=" + index;
+  const scan = book === "problems" || book.startsWith("school");
   const jump = (n: number, forChapter?: number) => {
     if (Number.isInteger(n) && n >= 1 && n <= selected.pages) {
       read(book, n, forChapter);
@@ -73,7 +88,7 @@ export default function Library() {
     return () => window.removeEventListener("keydown", key);
   }, [book, page, sidebar]);
   const chapters = selected.chapters.filter((c) =>
-    c.title
+    t(c.title)
       .toLowerCase()
       .replace(/[’‘ʼ']/g, "")
       .includes(
@@ -220,7 +235,16 @@ export default function Library() {
             <div className="pdfFrame">{t("Загрузка…|Завантаження…")}</div>
           }
         >
-          <Page key={book} book={book} page={page} zoom={zoom} />
+          {(book === "schoolAlgebra" && page === 218) ||
+          (book === "schoolGeometry" && page === 58) ? (
+            <p className="scanIssue">
+              {t(
+                "Страница повреждена в исходном файле. Перейди к соседней странице или вернись к упражнениям урока.",
+              )}
+            </p>
+          ) : (
+            <Page key={url} book={book} page={page} zoom={zoom} />
+          )}
         </Suspense>
         <div className="pageTools">
           <div>

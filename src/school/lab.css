@@ -1,0 +1,673 @@
+dialog.schoolExperiment,
+.independentLab {
+  outline: none;
+  width: min(1280px, 96vw);
+  max-height: 94dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  --stroke: #176886;
+  --warm: #c25a34;
+  --mist: #d3eff6;
+  --paper: #f7fbff;
+  --edge: #c1d7df;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.45 var(--mono);
+}
+[data-theme="night"] :is(dialog.schoolExperiment, .independentLab) {
+  --stroke: #78ddeb;
+  --warm: #ffbd87;
+  --paper: #091b2d;
+  --mist: #153f56;
+  --edge: #26465f;
+}
+.schoolLab {
+  padding: clamp(13px, 2vw, 29px);
+}
+.schoolLab .drawerHead {
+  padding: 0 0 16px;
+  gap: 12px;
+}
+.schoolLab .drawerHead h2 {
+  font-size: clamp(18px, 2.4vw, 31px);
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+.schoolLab small {
+  color: var(--stroke);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 13px/1.4 var(--mono);
+}
+.experimentPick {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 9px;
+  margin-bottom: 16px;
+}
+.experimentPick select {
+  font: 14px var(--mono);
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--paper);
+  min-width: 0;
+  color: inherit;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.experimentPick button {
+  padding: 8px 18px;
+  justify-content: center;
+}
+.experimentBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.experimentPanel {
+  position: relative;
+  border: 1px solid var(--edge);
+  padding: 14px 6px;
+  background:
+    radial-gradient(var(--edge) 0.8px, transparent 1px) center/18px 18px,
+    linear-gradient(
+      135deg,
+      transparent,
+      color-mix(in srgb, var(--mist), transparent 49%)
+    );
+  border-radius: 9px;
+  user-select: none;
+}
+.experimentPanel[data-rotate="true"] {
+  cursor: grab;
+  touch-action: none;
+}
+.experimentPanel[data-rotate="true"]:active {
+  cursor: grabbing;
+}
+.experimentPanel small {
+  display: block;
+  padding: 0 10px;
+  overflow-wrap: anywhere;
+}
+.schoolFigure {
+  width: 100%;
+  display: block;
+  fill: none;
+  stroke: var(--stroke);
+  color: var(--stroke);
+  stroke-width: 2.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.schoolFigure text {
+  font: 17px var(--mono);
+  text-anchor: middle;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 5;
+}
+.schoolFigure .axes {
+  stroke-width: 1.3;
+  opacity: 0.66;
+}
+.schoolFigure .guide {
+  stroke-dasharray: 5 5;
+  stroke-width: 1.6;
+  opacity: 0.72;
+}
+.schoolFigure .gridLine {
+  stroke-width: 1;
+  opacity: 0.23;
+}
+.schoolFigure .wash {
+  fill: var(--stroke);
+  fill-opacity: 0.1;
+}
+.schoolFigure .slice,
+.schoolFigure .contrast {
+  stroke: var(--warm);
+}
+.schoolFigure .slice {
+  fill: var(--warm);
+  fill-opacity: 0.24;
+}
+.schoolFigure .dot,
+.schoolFigure .tile {
+  fill: var(--stroke);
+  stroke: var(--paper);
+  stroke-width: 1;
+}
+.schoolFigure .extraTile {
+  fill: var(--warm);
+  stroke: none;
+}
+.schoolFigure .empty {
+  fill: var(--paper);
+}
+.schoolFigure .heavy {
+  stroke-width: 7;
+}
+.experimentNotes {
+  font: 16px/1.45 system-ui;
+  min-width: 0;
+}
+.experimentNotes p {
+  margin: 6px 0 10px;
+}
+.experimentNotes .expr {
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-align: center;
+  max-width: 100%;
+  padding: 4px 0;
+}
+.experimentNotes .katex-display {
+  margin: 4px auto;
+  width: max-content;
+}
+.experimentNotes .expr + small {
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+  margin-top: 14px;
+}
+.schoolResult {
+  background: var(--mist);
+  border-left: 3px solid var(--stroke);
+  padding: 13px;
+  margin-top: 12px;
+  border-radius: 4px;
+}
+@media (max-width: 800px) {
+  .experimentPick {
+    grid-template-columns: 1fr auto;
+  }
+  .experimentPick select:nth-child(2) {
+    grid-column: 1/-1;
+    grid-row: 2;
+    width: 100%;
+  }
+  .experimentBody {
+    grid-template-columns: 100%;
+    gap: 12px;
+  }
+
+  .schoolFigure text {
+    font-size: 20px;
+  }
+  .experimentNotes {
+    font-size: 15px;
+  }
+  .schoolLab small {
+    font-size: 11px;
+  }
+}
+@media (min-width: 801px) {
+  .experimentCanvas {
+    position: sticky;
+    top: 12px;
+  }
+}
+
+.independentLab {
+  background: transparent;
+  max-height: none;
+  overflow: visible;
+}
+.schoolLab {
+  --panel: color-mix(in srgb, var(--paper) 88%, transparent);
+  font: 14px/1.45 var(--mono);
+  color: var(--ink);
+}
+.independentLab {
+  margin: auto;
+  width: 94%;
+  max-width: 1650px;
+}
+.scienceHead,
+.scienceBook,
+.modelKeys,
+.modelTop,
+.plotFoot,
+.schoolShelf,
+.scienceLayers .soundSwitch,
+.sciencePick summary,
+.sciencePick button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.scienceHead,
+.modelTop,
+.plotFoot,
+.sciencePick summary,
+.sciencePick button {
+  justify-content: space-between;
+}
+.scienceHead h2 {
+  font: clamp(21px, 2vw, 34px)/1.25 var(--mono);
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.scienceBook .liquidKey,
+.modelKeys .liquidKey,
+.plotFoot .liquidKey,
+.experimentPick .liquidKey,
+.schoolShelf .liquidKey {
+  padding: 8px 12px;
+  min-height: 40px;
+  justify-content: center;
+  font-size: 13px;
+  gap: 7px;
+}
+.schoolLab .lucide {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+.schoolLab .qualityOptions {
+  margin: 0;
+}
+.schoolLab .scienceHead {
+  margin-bottom: 15px;
+}
+.schoolLab .experimentPick {
+  grid-template-columns: auto minmax(120px, 1fr) minmax(180px, 1.4fr) auto;
+  align-items: center;
+  gap: 13px;
+}
+.sciencePick {
+  position: relative;
+  min-width: 0;
+  font-size: 14px;
+}
+.sciencePick summary,
+.sciencePick button {
+  min-height: 43px;
+  list-style: none;
+  width: 100%;
+  text-align: left;
+  padding: 8px 13px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--edge);
+}
+.sciencePick summary {
+  background: var(--panel);
+  clip-path: var(--key-cut);
+  color: var(--brand-accent);
+}
+.sciencePick summary::-webkit-details-marker {
+  display: none;
+}
+.sciencePick[open] {
+  z-index: 10;
+}
+.sciencePick[open] summary .lucide {
+  rotate: 180deg;
+}
+.sciencePick > div {
+  position: absolute;
+  top: calc(100% + 6px);
+  width: 100%;
+  padding: 6px;
+  max-height: min(46dvh, 390px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--edge);
+  background: var(--paper);
+  box-shadow: 0 14px 40px #18365729;
+}
+.sciencePick button:is(:hover, [aria-current="true"]) {
+  background: var(--mist);
+  color: var(--brand-accent);
+}
+.schoolShelf {
+  flex-wrap: wrap;
+  background: var(--panel);
+  margin-bottom: 15px;
+  padding: 12px;
+  max-height: 30vh;
+  overflow: auto;
+}
+.schoolShelf button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.schoolLab .experimentBody {
+  grid-template-columns: minmax(0, 1.76fr) minmax(340px, 1fr);
+  gap: 17px;
+}
+.schoolLab .experimentCanvas,
+.schoolLab .experimentNotes {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 12px 40px #1935490b;
+}
+.schoolLab .experimentPanel {
+  background:
+    radial-gradient(
+      ellipse at 45% 46%,
+      color-mix(in srgb, var(--mist) 65%, transparent),
+      transparent 77%
+    ),
+    radial-gradient(var(--edge) 0.8px, transparent 1px) center/19px 19px;
+  padding: 10px 8px;
+}
+.modelTop {
+  flex-wrap: wrap;
+  font: 12px var(--mono);
+  position: relative;
+  z-index: 1;
+}
+.modelTop small {
+  font: 12px var(--mono);
+}
+.modelKeys {
+  gap: 4px;
+}
+.modelKeys .liquidKey {
+  min-width: 35px;
+  min-height: 36px;
+  padding: 5px;
+  font-size: 12px;
+}
+.sceneFrame {
+  height: clamp(280px, 49dvh, 570px);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.independentLab .sceneFrame {
+  height: clamp(320px, 53dvh, 670px);
+}
+.sceneFrame > * {
+  grid-area: 1/1;
+  min-height: 0;
+  max-height: 100%;
+  width: 100%;
+}
+.sceneFrame canvas {
+  height: 100%;
+  touch-action: none;
+}
+.sceneFrame .drawingFrame {
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.sceneFrame svg {
+  max-height: 100%;
+  width: 100%;
+}
+.cutReading {
+  font: 13px/1.5 var(--mono);
+  color: var(--brand-accent);
+  text-align: center;
+  min-height: 22px;
+}
+.plotFoot {
+  flex-wrap: wrap;
+  margin-top: 13px;
+}
+.schoolLab .experimentCanvas[data-full="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: var(--paper);
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+.schoolLab .experimentCanvas[data-full="true"] .sceneFrame {
+  height: calc(100dvh - 195px);
+}
+dialog.schoolExperiment:has([data-full="true"]) {
+  width: 100vw;
+  max-width: none;
+  max-height: none;
+  height: 100dvh;
+  margin: auto;
+  transform: none;
+}
+.schoolLab .experimentNotes {
+  font: 14px/1.45 var(--mono);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.scienceInputs {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.schoolRange {
+  display: grid;
+  grid-template-columns: 49px minmax(0, 1fr) 78px;
+  align-items: center;
+  gap: 10px;
+}
+.schoolRange b {
+  font:
+    italic 18px Georgia,
+    serif;
+}
+.schoolRange input {
+  min-width: 0;
+  width: 100%;
+  cursor: pointer;
+  accent-color: var(--brand-accent);
+}
+.schoolRange input[type="text"],
+.customExpression input {
+  cursor: text;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  text-align: center;
+  font: 16px/1.3 system-ui;
+  padding: 7px 4px;
+  min-height: 37px;
+  color: var(--ink);
+}
+.customExpression input {
+  width: 100%;
+  text-align: left;
+  padding-inline: 10px;
+  margin-top: 6px;
+}
+.schoolLab input[aria-invalid="true"] {
+  border-color: #cb5021;
+}
+.scienceLayers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 0 11px;
+}
+.scienceLayers .soundSwitch {
+  justify-content: flex-start;
+  width: 100%;
+  font-size: 13px;
+  text-align: left;
+}
+.scienceLayers .soundSwitch i {
+  flex: none;
+}
+.scienceLayers .lucide {
+  color: var(--brand-accent);
+}
+.scienceSteps p {
+  font: 16px/1.55 system-ui;
+}
+.schoolLab .variantKeys .liquidKey,
+.schoolLab .formulaKeys .liquidKey {
+  min-width: 0;
+  padding: 5px 3px;
+  min-height: 34px;
+  font-size: 12px;
+}
+.schoolLab .variantKeys,
+.schoolLab .formulaKeys {
+  gap: 4px;
+}
+.schoolLab .labModes .liquidKey {
+  gap: 9px;
+}
+.schoolLab .schoolResult {
+  margin: 0;
+}
+.schoolLab .expr .katex {
+  font-size: 1.16em;
+}
+.schoolLab .experimentNotes > * {
+  min-width: 0;
+}
+@media (max-width: 1000px) {
+  .schoolLab .experimentPick {
+    grid-template-columns: 1fr 1fr;
+  }
+  .schoolLab .experimentPick .goStudy {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+  .schoolLab .experimentPick .qualityOptions {
+    justify-self: start;
+  }
+  .independentLab {
+    width: 98%;
+  }
+}
+@media (max-width: 800px) {
+  .schoolLab .experimentBody {
+    grid-template-columns: 100%;
+  }
+  .schoolLab .sceneFrame,
+  .independentLab .sceneFrame {
+    height: clamp(210px, 39dvh, 410px);
+  }
+  .scienceHead h2 {
+    font-size: 19px;
+  }
+  .schoolLab .experimentNotes,
+  .schoolLab .experimentCanvas {
+    padding: 11px;
+  }
+  .scienceBook .liquidKey {
+    min-height: 38px;
+    padding: 6px;
+    min-width: 38px;
+  }
+  .modelTop small {
+    display: none;
+  }
+  .modelKeys {
+    margin: auto;
+  }
+  .schoolLab .experimentPick {
+    gap: 8px;
+  }
+}
+@media (max-width: 560px) {
+  .schoolLab .experimentPick {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .schoolLab .experimentPick .sciencePick {
+    grid-column: 1/-1;
+    font-size: 13px;
+  }
+  .schoolLab .experimentPick .qualityOptions {
+    width: 100%;
+    gap: 3px;
+  }
+  .schoolLab .experimentPick .liquidKey,
+  .plotFoot .liquidKey {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .goStudy svg:first-child {
+    display: none;
+  }
+  .scienceBook {
+    gap: 4px;
+  }
+  .scienceHead {
+    gap: 6px;
+  }
+  .modelKeys .liquidKey {
+    min-width: 32px;
+  }
+  .sciencePick summary {
+    min-height: 35px;
+  }
+  .cutReading {
+    font-size: 11px;
+  }
+  .plotFoot {
+    gap: 4px;
+  }
+  .schoolLab .experimentPanel {
+    padding-inline: 2px;
+  }
+}
+
+.schoolRange input[type="range"] {
+  appearance: none;
+  background:
+    linear-gradient(var(--brand-accent), var(--brand-accent)) left center /
+      var(--progress) 5px no-repeat,
+    linear-gradient(var(--edge), var(--edge)) center/100% 5px no-repeat;
+  height: 32px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  touch-action: pan-y;
+}
+.schoolRange input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 18px;
+  background: var(--brand-accent);
+  border: 3px solid var(--paper);
+  outline: 2px solid var(--brand-accent);
+  box-shadow: 3px 4px 0 #23647722;
+  cursor: grab;
+}
+.schoolRange input[type="range"]::-moz-range-thumb {
+  border-radius: 0;
+  width: 12px;
+  height: 14px;
+  background: var(--brand-accent);
+  border: 2px solid var(--paper);
+  outline: 2px solid var(--brand-accent);
+}
+.schoolRange input[type="range"]:focus-visible {
+  outline: 1px dashed var(--brand-accent);
+}
+.schoolRange input[aria-invalid="true"] {
+  border-color: var(--warm);
+}
+@media (max-width: 540px) {
+  .modelTop small {
+    font-size: 11px;
+  }
+  .modelTop {
+    min-height: 44px;
+  }
+  .modelKeys {
+    gap: 3px;
+  }
+  .modelKeys .liquidKey {
+    min-width: 30px;
+    padding: 4px;
+  }
+}

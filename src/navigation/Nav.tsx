@@ -1,3 +1,4 @@
+import { ModeBar, CourseMenu } from "../school/School";
 import { LanguagePicker } from "./LanguagePicker";
 import { useLayoutEffect, useMemo } from "react";
 import { Settings } from "../app/Settings";
@@ -34,6 +35,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { go, panel, sections, topics, useApp, useText } from "../app/model";
 const Library = lazy(() => import("../sources/Library"));
 const LessonLab = lazy(() => import("../lesson/labs/LessonLab"));
+const SchoolLab = lazy(() => import("../school/SchoolLab"));
 const SurfaceLab = lazy(() => import("../lesson/surfaces/SurfaceLab"));
 function IndexMark() {
   return (
@@ -56,7 +58,7 @@ function IndexMark() {
   );
 }
 function NavigationLinks({ mobile = false }: { mobile?: boolean }) {
-  const { path } = useApp();
+  const { path, school } = useApp();
   const t = useText();
   const settings = t("Настройки атмосферы|Налаштування атмосфери");
   return (
@@ -67,18 +69,18 @@ function NavigationLinks({ mobile = false }: { mobile?: boolean }) {
           {t("На главную|На головну")}
         </LiquidKey>
       )}
-      {path !== "/lab" && (
+      {!path.endsWith("/lab") && (
         <LiquidKey
           className="navbtn labEntry"
           title={t("Лаборатория|Лабораторія")}
           aria-label={t("Лаборатория|Лабораторія")}
-          onClick={() => go("/lab")}
+          onClick={() => go(school ? "/school/lab" : "/lab")}
         >
           <FlaskConical />
           {mobile && <span>{t("Лаборатория|Лабораторія")}</span>}
         </LiquidKey>
       )}
-      {path !== "/map" && (
+      {!school && path !== "/map" && (
         <LiquidKey
           className="navbtn networkKey"
           title={t("Карта знаний|Карта знань")}
@@ -130,7 +132,7 @@ function SearchKey() {
   );
 }
 export function Header() {
-  const { path, section, topic, lesson, lang } = useApp();
+  const { path, school, section, topic, lesson, lang } = useApp();
   const t = useText();
   const bar = useRef<HTMLElement>(null);
   const compact = useMedia(
@@ -151,7 +153,7 @@ export function Header() {
     localStorage.setItem("language", lang);
     document.title =
       t(
-        path === "/lab"
+        path.endsWith("/lab")
           ? "Лаборатория|Лабораторія"
           : path === "/map"
             ? "Карта знаний|Карта знань"
@@ -159,22 +161,29 @@ export function Header() {
       ) + " · NeuroLearn";
   }, [lang, path]);
   const parent =
-    path === "/lab"
-      ? "На главную|На головну"
-      : path === "/map"
-        ? "Назад"
-        : lesson
-          ? "К карте уроков|До карти уроків"
-          : topic
-            ? section!.title
-            : "К разделам|До розділів";
+    school && !topic
+      ? "Школа"
+      : path === "/lab"
+        ? "На главную|На головну"
+        : path === "/map"
+          ? "Назад"
+          : lesson
+            ? "К карте уроков|До карти уроків"
+            : topic
+              ? section!.title
+              : "К разделам|До розділів";
   return (
-    <header ref={bar} data-compact={compact}>
+    <header
+      ref={bar}
+      data-compact={compact}
+      data-lab={path.endsWith("/lab")}
+      data-level={path === "/school" || path === "/" || path.endsWith("/lab")}
+    >
       <div className="wrap mast">
         <button
           aria-label="NeuroLearn"
           className="brand"
-          onClick={() => go("/")}
+          onClick={() => go(school ? "/school" : "/")}
         >
           <svg viewBox="0 0 36 32" fill="currentColor" aria-hidden>
             {[
@@ -206,8 +215,8 @@ export function Header() {
             Neuro<span>Learn</span>
           </span>
         </button>
-        {path === "/" ? (
-          <small className="course">{t("1 курс　/　1 семестр")}</small>
+        {path === "/" || path === "/school" || path.endsWith("/lab") ? (
+          <ModeBar />
         ) : (
           <div className={lesson ? "closeRow" : "parentLink"}>
             <button
@@ -217,7 +226,11 @@ export function Header() {
               onClick={() =>
                 path === "/map"
                   ? leaveMap()
-                  : go(path.slice(0, path.lastIndexOf("/")) || "/")
+                  : go(
+                      school && topic && !lesson
+                        ? section!.path
+                        : path.slice(0, path.lastIndexOf("/")) || "/",
+                    )
               }
             >
               <KeyIcon name="back" />
@@ -359,7 +372,9 @@ function Contents() {
 }
 const clean = (s: string) =>
   s
-    .toLowerCase().normalize("NFD").replace(/[\u0300-\u0308]/g,"")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u0308]/g, "")
     .replace(/[’‘ʼ`']/g, "")
     .replaceAll("∞", "infty")
     .replaceAll("→", "to")
@@ -367,35 +382,40 @@ const clean = (s: string) =>
     .replaceAll("δ", "delta")
     .replaceAll("tg", "tan")
     .replace(/frac|left|right|[\s\\{}_^/()]/g, "");
-const buildIndex = (t: (value: string) => string) => sections
-  .flatMap((s) => [
-    { path: s.path, title: s.title, body: "" },
-    ...s.entries.flatMap(([p, title]) => [
-      { path: p, title, body: t(topics[p]?.title || "") },
-      ...(topics[p]?.lessons ?? []).map((l) => ({
-        path: p + "/" + l.id,
-        title: l.title,
-        body: JSON.stringify(l, (_, value) => typeof value === "string" && /[а-яёіїєґ]/i.test(value) ? value + " " + t(value) : value),
-      })),
-    ]),
-  ])
-  .concat(
-    bookIds.flatMap((id) =>
-      books[id].chapters.map((ch) => ({
-        path: "pdf:" + id + ":" + ch.page,
-        title: ch.title,
-        body: t(books[id].title),
-      })),
-    ),
-  )
-  .map(({ path, title, body }) => ({
-    path,
-    title,
-    names: (t(title) + "|" + title)
-      .split("|")
-      .map((part) => clean(part.replace(/^\d+(?:\.\d+)*\s*·\s*/, ""))),
-    tokens: clean(t(title) + " " + title + " " + body),
-  }));
+const buildIndex = (t: (value: string) => string) =>
+  sections
+    .flatMap((s) => [
+      { path: s.path, title: s.title, body: "" },
+      ...s.entries.flatMap(([p, title]) => [
+        { path: p, title, body: t(topics[p]?.title || "") },
+        ...(topics[p]?.lessons ?? []).map((l) => ({
+          path: p + "/" + l.id,
+          title: l.title,
+          body: JSON.stringify(l, (_, value) =>
+            typeof value === "string" && /[а-яёіїєґ]/i.test(value)
+              ? value + " " + t(value)
+              : value,
+          ),
+        })),
+      ]),
+    ])
+    .concat(
+      bookIds.flatMap((id) =>
+        books[id].chapters.map((ch) => ({
+          path: "pdf:" + id + ":" + ch.page,
+          title: ch.title,
+          body: t(books[id].title),
+        })),
+      ),
+    )
+    .map(({ path, title, body }) => ({
+      path,
+      title,
+      names: (t(title) + "|" + title)
+        .split("|")
+        .map((part) => clean(part.replace(/^\d+(?:\.\d+)*\s*·\s*/, ""))),
+      tokens: clean(t(title) + " " + title + " " + body),
+    }));
 function follow(path: string) {
   if (path.startsWith("pdf:")) {
     const [, id, page] = path.split(":");
@@ -446,7 +466,13 @@ function SearchPanel() {
       if (match !== -1) matches.splice(match, 1);
       matches.unshift({
         path,
-        title: t("Упражнение|Вправа")+" № "+exercise.number+" · "+t("с. ") + exercise.page,
+        title:
+          t("Упражнение|Вправа") +
+          " № " +
+          exercise.number +
+          " · " +
+          t("с. ") +
+          exercise.page,
         depth: 1,
         disabled: false,
         relevance: 3,
@@ -575,7 +601,7 @@ function SearchPanel() {
   );
 }
 export function Drawer() {
-  const lesson = useApp((s) => s.lesson);
+  const { lesson, school } = useApp();
   const mode = useApp((s) => s.panel),
     t = useText();
   const ref = useRef<HTMLDialogElement>(null);
@@ -616,7 +642,13 @@ export function Drawer() {
     <dialog
       ref={ref}
       aria-labelledby="drawerTitle"
-      className={mode || ""}
+      className={
+        mode === "surface" && lesson?.school
+          ? "schoolExperiment"
+          : school && (mode === "menu" || mode === "search")
+            ? "schoolMenu"
+            : mode || ""
+      }
       onCancel={() => panel(null)}
       onClick={(e) => {
         if (e.target === ref.current) panel(null);
@@ -630,7 +662,9 @@ export function Drawer() {
             </div>
           }
         >
-          {lesson?.id === "surfaces" ? (
+          {lesson?.school ? (
+            <SchoolLab />
+          ) : lesson?.id === "surfaces" ? (
             <SurfaceLab />
           ) : (
             lesson && <LessonLab key={lesson.id} id={lesson.id} />
@@ -651,7 +685,9 @@ export function Drawer() {
           <div className="inside">
             <div className="drawerHead">
               <div>
-                <small>NeuroLearn　/　{t("1 курс")}</small>
+                <small>
+                  NeuroLearn　/　{school ? t("Школа") : t("1 курс")}
+                </small>
                 <h2 id="drawerTitle">
                   {mode === "navigation"
                     ? t("Меню")
@@ -663,7 +699,7 @@ export function Drawer() {
                 </h2>
               </div>
               {mode === "menu" && <MaterialsButton menu />}
-              {mode === "menu" && (
+              {!school && mode === "menu" && (
                 <LiquidKey className="shortcut" onClick={() => panel("search")}>
                   <Search />
                   {t("Поиск|Пошук")}
@@ -683,6 +719,8 @@ export function Drawer() {
               </nav>
             ) : mode === "settings" ? (
               <Settings />
+            ) : school ? (
+              <CourseMenu search={mode === "search"} />
             ) : mode === "menu" ? (
               <Contents />
             ) : (

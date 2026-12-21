@@ -1,3 +1,4 @@
+import { BranchNav } from "../school/School";
 import { usePrefs, pixelCap, useQuietMotion } from "../app/preferences";
 import { useMedia } from "../app/useMedia";
 import { MaterialsButton } from "../sources/MaterialsButton";
@@ -18,7 +19,7 @@ import {
 } from "react";
 import { ArrowUpRight, AudioWaveform, ZoomOut } from "lucide-react";
 import gsap from "gsap";
-import { go, useApp, useText, openMap } from "../app/model";
+import { panel as openPanel, go, useApp, useText, openMap } from "../app/model";
 import { network, pulseLayer, type Point } from "./paint";
 import "./graph.css";
 const importReader = () =>
@@ -243,9 +244,11 @@ function MapView({
               <small>
                 {String(i + 1).padStart(2, "0")}　/　
                 {t(
-                  url.startsWith("/functional/")
-                    ? "Глава|Розділ"
-                    : "Лекция|Лекція",
+                  l.school
+                    ? "Тема"
+                    : url.startsWith("/functional/")
+                      ? "Глава|Розділ"
+                      : "Лекция|Лекція",
                 )}{" "}
                 {l.lecture.split(" ")[0]}
               </small>
@@ -403,8 +406,14 @@ export function Graph() {
               {t("Карта уроков|Карта уроків")}
               <button
                 className="allTopics"
-                onClick={openMap}
-                title={t("Отдалить до карты знаний|Віддалити до карти знань")}
+                onClick={
+                  url.startsWith("/school/") ? () => openPanel("menu") : openMap
+                }
+                title={
+                  url.startsWith("/school/")
+                    ? t("Все темы|Усі теми")
+                    : t("Отдалить до карты знаний|Віддалити до карти знань")
+                }
               >
                 <ZoomOut />
                 {t("Все темы|Усі теми")}
@@ -443,6 +452,7 @@ export function Graph() {
             </div>
           </div>
         </div>
+        {url.startsWith("/school/") && <BranchNav url={url} />}
         <div
           className="mapScroll"
           key={list ? "list" : "graph"}

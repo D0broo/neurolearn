@@ -8,7 +8,7 @@ import {
 } from "pdfjs-dist";
 import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { useText } from "../app/model";
-import type { BookId } from "./books";
+import { volume, type BookId } from "./books";
 
 GlobalWorkerOptions.workerSrc = worker;
 
@@ -37,7 +37,7 @@ export default function Page({
   useEffect(() => {
     let live = true;
     const request = getDocument({
-      url: "/sources/" + book + ".pdf",
+      url: volume(book, page).url,
       useSystemFonts: true,
       wasmUrl: new URL("/pdf-codecs/", location.origin).href,
       useWorkerFetch: true,
@@ -66,7 +66,7 @@ export default function Page({
     const root = paper.current!;
     status("loading");
     async function render(pdf: PDFDocumentProxy) {
-      const sheet = await pdf.getPage(page);
+      const sheet = await pdf.getPage(volume(book, page).index);
       if (!live) return;
       const cssWidth = Math.min(width, book === "problems" ? 1150 : 810) * zoom;
       const viewport = sheet.getViewport({

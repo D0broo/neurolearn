@@ -2,6 +2,20 @@ import { geometry, occluded, type Model, type Point } from "./quadrics";
 
 type Screen = { x: number; y: number; depth: number; z: number };
 type Mesh = ReturnType<typeof geometry>;
+export type Scene = {
+  kind: "school";
+  h: number;
+  mesh: Mesh;
+  grid: boolean;
+  axes: boolean;
+  wire: boolean;
+  hidden?: (p: Point, dir: Point) => boolean;
+  marks?: [Point, string][];
+  guides?: Point[][];
+};
+type Object3D = Model | Scene;
+const build = (m: Object3D, cut: boolean) =>
+  m.kind === "school" ? m.mesh : geometry(m, cut);
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 const azimuth = 0.86,
@@ -14,13 +28,14 @@ function render(
   width: number,
   height: number,
   mesh: Mesh,
-  m: Model,
+  m: Object3D,
   cut: boolean,
   yaw: number,
   pitch: number,
   zoom: number,
 ) {
   const { size, center, extent } = mesh;
+  const custom = m.kind === "school" ? m : null;
   const co = Math.cos(yaw),
     si = Math.sin(yaw),
     ct = Math.cos(pitch),
@@ -60,54 +75,56 @@ function render(
   }
   const gap = Math.max(1, Math.ceil(size / 7)),
     edge = size * 1.24;
-  for (let i = -Math.floor(edge / gap); i <= Math.floor(edge / gap); i++) {
-    const x = i * gap;
-    line(project([x, -edge, 0]), project([x, edge, 0]), "#5281a332", 0.8);
-    line(project([-edge, x, 0]), project([edge, x, 0]), "#5281a332", 0.8);
-  }
+  if (custom?.grid !== false)
+    for (let i = -Math.floor(edge / gap); i <= Math.floor(edge / gap); i++) {
+      const x = i * gap;
+      line(project([x, -edge, 0]), project([x, edge, 0]), "#5281a332", 0.8);
+      line(project([-edge, x, 0]), project([edge, x, 0]), "#5281a332", 0.8);
+    }
   const axis = size * 1.13;
   const labels: [string, Screen, string][] = [];
-  for (let i = 0; i < 3; i++) {
-    const along = (t: number) =>
-      project([i === 0 ? t : 0, i === 1 ? t : 0, i === 2 ? t : 0]);
-    const offset = i === 2 ? center : 0;
-    const a = along(offset - axis),
-      b = along(offset + axis),
-      color = ["#17658a", "#13766b", "#725e94"][i];
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
-    if (len < 32) continue;
-    const dx = (b.x - a.x) / len,
-      dy = (b.y - a.y) / len;
-    line(a, b, color + "aa", 1.3);
-    for (
-      let tick = Math.ceil((offset - axis) / gap);
-      tick <= Math.floor((offset + axis) / gap);
-      tick++
-    ) {
-      const p = along(tick * gap);
-      line(
-        { ...p, x: p.x - 3 * dy, y: p.y + 3 * dx },
-        { ...p, x: p.x + 3 * dy, y: p.y - 3 * dx },
-        color + "b5",
-      );
-    }
-    for (const sign of [-1, 1])
-      line(
-        b,
-        {
-          ...b,
-          x: b.x - 7 * dx + sign * dy * 3,
-          y: b.y - 7 * dy - sign * dx * 3,
-        },
+  if (custom?.axes !== false)
+    for (let i = 0; i < 3; i++) {
+      const along = (t: number) =>
+        project([i === 0 ? t : 0, i === 1 ? t : 0, i === 2 ? t : 0]);
+      const offset = i === 2 ? center : 0;
+      const a = along(offset - axis),
+        b = along(offset + axis),
+        color = ["#17658a", "#13766b", "#725e94"][i];
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (len < 32) continue;
+      const dx = (b.x - a.x) / len,
+        dy = (b.y - a.y) / len;
+      line(a, b, color + "aa", 1.3);
+      for (
+        let tick = Math.ceil((offset - axis) / gap);
+        tick <= Math.floor((offset + axis) / gap);
+        tick++
+      ) {
+        const p = along(tick * gap);
+        line(
+          { ...p, x: p.x - 3 * dy, y: p.y + 3 * dx },
+          { ...p, x: p.x + 3 * dy, y: p.y - 3 * dx },
+          color + "b5",
+        );
+      }
+      for (const sign of [-1, 1])
+        line(
+          b,
+          {
+            ...b,
+            x: b.x - 7 * dx + sign * dy * 3,
+            y: b.y - 7 * dy - sign * dx * 3,
+          },
+          color,
+          1.6,
+        );
+      labels.push([
+        "xyz"[i],
+        { ...b, x: b.x + dx * 12, y: b.y + dy * 12 },
         color,
-        1.6,
-      );
-    labels.push([
-      "xyz"[i],
-      { ...b, x: b.x + dx * 12, y: b.y + dy * 12 },
-      color,
-    ]);
-  }
+      ]);
+    }
 
   const atLevel = (x: number, y: number) => project([x, y, m.h]);
   const e = extent;
@@ -207,6 +224,7 @@ function render(
     ctx.strokeStyle = col;
     ctx.lineWidth = 0.85;
     ctx.stroke();
+    if (custom?.wire === false) continue;
     if (j % 2 === 0) line(p, q, "#c4f6ff9e", 0.9);
     if (i % 3 === 0) line(p, s, "#c4f6ff99", 0.9);
     if (last) line(r, s, "#e3faff", 1.6);
@@ -232,7 +250,11 @@ function render(
       ctx.stroke();
       continue;
     }
-    const hidden = path.map((p) => occluded(m, p, direction, mesh.zMax));
+    const hidden = path.map((p) =>
+      m.kind === "school"
+        ? (m.hidden?.(p, direction) ?? false)
+        : occluded(m, p, direction, mesh.zMax),
+    );
     for (const back of [true, false]) {
       ctx.beginPath();
       let pen = false;
@@ -271,16 +293,33 @@ function render(
     }
   }
   for (const args of labels) label(...args);
+  for (const path of custom?.guides ?? []) {
+    const ps = path.map(project);
+    for (let i = 1; i < ps.length; i++) {
+      line(ps[i - 1], ps[i], "#f4fbffce", 4);
+      line(ps[i - 1], ps[i], "#007883", 2);
+    }
+    for (const p of [ps[0], ps[ps.length - 1]]) {
+      ctx.fillStyle = "#007783";
+      ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
+    }
+  }
+  for (const [point, text] of custom?.marks ?? []) {
+    const p = project(point);
+    p.y -= 12;
+    p.x = clamp(p.x, 5 * text.length + 5, width - 5 * text.length - 5);
+    label(text, p, "#0a4963");
+  }
 }
 export function makePlot(
   canvas: HTMLCanvasElement,
-  initial: Model,
+  initial: Object3D,
   withPlane: boolean,
 ) {
   const ctx = canvas.getContext("2d")!;
   let m = initial,
     cut = withPlane,
-    mesh = geometry(m, cut);
+    mesh = build(m, cut);
   let yaw = azimuth,
     pitch = elevation,
     zoom = 1,
@@ -289,6 +328,7 @@ export function makePlot(
     height = 0,
     raf = 0,
     last = 0;
+  let inertia = true;
   let pointer: number | null = null,
     prevX = 0,
     prevY = 0,
@@ -363,7 +403,8 @@ export function makePlot(
     (e) => {
       if (e.pointerId !== pointer) return;
       pointer = null;
-      if (e.timeStamp - lastMove > 80 || reduce.matches) vx = vy = 0;
+      if (e.timeStamp - lastMove > 80 || reduce.matches || !inertia)
+        vx = vy = 0;
       request();
     },
     opt,
@@ -398,14 +439,21 @@ export function makePlot(
     opt,
   );
   return {
-    update(next: Model, plane: boolean) {
+    update(next: Object3D, plane: boolean) {
       if (next === m && plane === cut) return;
       m = next;
       cut = plane;
-      mesh = geometry(m, cut);
+      mesh = build(m, cut);
       request();
     },
     magnify,
+    motion(enabled: boolean) {
+      inertia = enabled;
+      if (!enabled) {
+        vx = vy = 0;
+        spin = false;
+      }
+    },
     reset(top = false) {
       yaw = top ? -pi / 2 : azimuth;
       pitch = top ? pi / 2 : elevation;

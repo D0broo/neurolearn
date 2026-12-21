@@ -97,7 +97,7 @@ export function Tracts({ uniforms }: { uniforms: Uniforms }) {
  attribute vec3 link;
  uniform float time,burst,lift;
  uniform vec3 hit;
- uniform vec3 areas;
+ uniform vec3 areas; uniform float twoSides;
  ${zoneGLSL}
  varying float flash, node, alpha, head;
  void main(){
@@ -114,7 +114,7 @@ export function Tracts({ uniforms }: { uniforms: Uniforms }) {
   head=1.-smoothstep(.003,.013,min(u,1.-u));
   flash=max(head,exp(-u*18.));
   node=link.y;
-  float selected=divider(position)<0. ? areas.z : dot(areas.xy,vec2(step(link.z,0.),step(0.,link.z)));
+  float selected=twoSides<0.5 && divider(position)<0. ? areas.z : dot(areas.xy,vec2(step(link.z,0.),step(0.,link.z)));
   alpha=(.12+.77*front)*(1.-smoothstep(.0,.62,burst))*(.85+.29*selected+.52*nearHit);
   gl_Position=projectionMatrix*view;
   gl_PointSize=(8.+12.*flash+8.*node+5.*nearHit)*clamp(4.6/-view.z,.55,1.7);

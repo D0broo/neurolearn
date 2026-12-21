@@ -11,20 +11,39 @@ export const languages = {
 
 export type Language = keyof typeof languages;
 const saved = localStorage.getItem("language");
-export const initialLanguage: Language = saved && Object.hasOwn(languages, saved)
-  ? saved as Language : "ru";
+export const initialLanguage: Language =
+  saved && Object.hasOwn(languages, saved) ? (saved as Language) : "ru";
 
 type Dictionary = Record<string, string>;
-const dictionaries = import.meta.glob<Dictionary>("./locales/*.json", { import: "default" });
+const dictionaries = import.meta.glob<Dictionary>("./locales/*.json", {
+  import: "default",
+});
 
+const schoolDictionaries = import.meta.glob<Dictionary>(
+  "../school/locales/*.json",
+  { import: "default" },
+);
+const schoolNotes = import.meta.glob<Dictionary>("../school/notes.*.json", {
+  import: "default",
+});
 export async function loadLanguage(lang: Language) {
-  const dict = lang === "ru" || lang === "uk" ? null : await dictionaries[`./locales/${lang}.json`]();
+  const [notes, dict, school] = await Promise.all([
+    schoolNotes["../school/notes." + lang + ".json"](),
+    lang === "ru" || lang === "uk"
+      ? null
+      : dictionaries[`./locales/${lang}.json`](),
+    lang === "ru"
+      ? null
+      : schoolDictionaries[`../school/locales/${lang}.json`](),
+  ]);
   function text(value: string) {
     if (!/[а-яёіїєґ]/i.test(value)) return value;
     const separator = value.indexOf("|");
     if (separator >= 0 && lang === "uk") return value.slice(separator + 1);
     const key = separator < 0 ? value : value.slice(0, separator);
-    return dict?.[key] ?? key;
+    return Object.hasOwn(notes, key)
+      ? (school?.[key] ?? key)
+      : (dict?.[key] ?? school?.[key] ?? key);
   }
-  return { lang, text };
+  return { lang, text, notes };
 }

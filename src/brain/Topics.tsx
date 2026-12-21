@@ -16,15 +16,19 @@ import { globeCanvas } from "./globeCanvas";
 import "./topics.css";
 
 export function Topics() {
-  const { section } = useApp(),
+  const { section, school } = useApp(),
     t = useText();
   const entries = section!.entries;
   const first = section === sections[0];
-  const glyphs = first
-    ? ["∩", "lim", "∂", "∫"]
-    : section?.path === "/functional"
-      ? ["d", "T", "ℋ", "λ", "μ"]
-      : ["Δ", "Σ", "→", "i", "∥", "⌀", "λ"];
+  const glyphs = school
+    ? section!.path.endsWith("geometry")
+      ? ["∠", "S", "△", "○", "→", "∥", "V"]
+      : ["ℕ", "%", "x", "=", "ƒ", "∫", "∑"]
+    : first
+      ? ["∩", "lim", "∂", "∫"]
+      : section?.path === "/functional"
+        ? ["d", "T", "ℋ", "λ", "μ"]
+        : ["Δ", "Σ", "→", "i", "∥", "⌀", "λ"];
   const [active, setActive] = useState(-1);
   const root = useRef<HTMLDivElement>(null),
     orb = useRef<HTMLDivElement>(null);
@@ -157,7 +161,7 @@ export function Topics() {
         </span>
         {topics[u] ? <ArrowUpRight /> : <LockKeyhole />}
       </small>
-      <strong>{t(topics[u]?.title || name)}</strong>
+      <strong>{t(school ? name : topics[u]?.title || name)}</strong>
       <span className="leader" />
     </button>
   ));
@@ -165,7 +169,9 @@ export function Topics() {
     <section className="catalog wrap">
       <div className="scopeTitle">
         <small>
-          {t("Раздел|Розділ")} 0{sections.indexOf(section!) + 1}
+          {school
+            ? t("Школа")
+            : t("Раздел|Розділ") + " 0" + (sections.indexOf(section!) + 1)}
           {"　/　"}
           {t("Темы|Теми")} {String(entries.length).padStart(2, "0")}
         </small>

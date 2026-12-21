@@ -1,3 +1,4 @@
+import { useApp } from "../app/model";
 import { indexSurface, acceleratedRaycast, zoneAt, zoneGLSL } from "./picking";
 import { usePrefs, pixelCap } from "../app/preferences";
 import { Tracts } from "./Tracts";
@@ -18,7 +19,7 @@ type Props = {
 const vertex = `
 uniform vec3 hit;
 uniform float lift, time, burst;
-uniform vec3 areas;
+uniform vec3 areas; uniform float twoSides;
 ${zoneGLSL}
 attribute vec3 detail;
 varying vec2 tex;
@@ -28,7 +29,7 @@ void main(){
  vec3 norm=normalize(instanceMatrix[2].xyz);
  float area=step(0.,base.z);
  seed=detail.y;
- band=divider(base);
+ band=twoSides>0.5 ? 1. : divider(base);
  selected=band<0. ? areas.z : mix(areas.x,areas.y,area);
  float nearHit=1.-smoothstep(0.,.39,distance(hit,base));
  float drift=detail.z*(.09+seed*.45+.045*sin(time*1.5+seed*27.));
@@ -86,6 +87,7 @@ function tiles(source: T.Mesh) {
     transparent: true,
     forceSinglePass: true,
     uniforms: {
+      twoSides: { value: 0 },
       hit: { value: new T.Vector3() },
       lift: { value: 0 },
       areas: { value: new T.Vector3() },
@@ -135,6 +137,8 @@ function Sculpture({ active, highlight, loaded, burst, enter }: Props) {
   const surface = useMemo(() => indexSurface(source.geometry), [source]);
   const aim = useMemo(() => new T.Vector3(), []);
   const u = mesh.material.uniforms;
+  const school = !!useApp((s) => s.school);
+  u.twoSides.value = Number(school);
   useEffect(() => {
     loaded();
     return () => {
@@ -177,7 +181,7 @@ function Sculpture({ active, highlight, loaded, burst, enter }: Props) {
           if (burst) return;
           aim.copy(e.point);
           if (hover.current < 0) u.hit.value.copy(aim);
-          const zone = zoneAt(aim);
+          const zone = school ? Number(aim.z >= 0) : zoneAt(aim);
           if (hover.current !== zone) {
             hover.current = zone;
             highlight(zone);
@@ -196,7 +200,7 @@ function Sculpture({ active, highlight, loaded, burst, enter }: Props) {
             ) > 5
           )
             return;
-          const zone = zoneAt(e.point);
+          const zone = school ? Number(e.point.z >= 0) : zoneAt(e.point);
           highlight(zone);
           enter(zone, e.clientX, e.clientY);
         }}

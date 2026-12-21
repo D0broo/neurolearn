@@ -1,3 +1,5 @@
+import { fields } from "../school/catalog";
+import { SchoolFooter, SubjectNote } from "../school/School";
 import { quietMotion, useQuietMotion } from "../app/preferences";
 import { LiquidKey, LiquidSurface } from "../app/LiquidKey";
 import { viewReady } from "../app/ready";
@@ -35,7 +37,8 @@ class OptionalCanvas extends Component<
   }
 }
 export function Atlas() {
-  const { section, path } = useApp(),
+  const { school, section, path } = useApp(),
+    areas = school ? fields : sections,
     t = useText();
   const [active, set] = useState(-1),
     [ready, mark] = useState(false),
@@ -51,25 +54,19 @@ export function Atlas() {
   function enter(i: number, x?: number, y?: number) {
     if (motion.current) return;
     if (quietMotion()) {
-      go(sections[i].path);
+      go(areas[i].path);
       return;
     }
     void import("./Globe");
     setLaunch(i);
     set(i);
-    motion.current = ingress(
-      root.current!,
-      i,
-      () => go(sections[i].path),
-      x,
-      y,
-    );
+    motion.current = ingress(root.current!, i, () => go(areas[i].path), x, y);
   }
   useLayoutEffect(() => {
     if (off && launch >= 0) {
       motion.current?.();
       motion.current = null;
-      go(sections[launch].path);
+      go(areas[launch].path);
     }
   }, [off, launch]);
   useLayoutEffect(() => {
@@ -121,6 +118,7 @@ export function Atlas() {
   const topic = topics[pilot];
   return (
     <div
+      data-school={school ? "subjects" : undefined}
       className={"atlas " + (section ? "insideArea" : "")}
       ref={root}
       data-launching={launch >= 0}
@@ -157,7 +155,7 @@ export function Atlas() {
                   <Wiring index={1} />
                 </g>
               </svg>
-              {sections.map((s, i) => (
+              {areas.map((s, i) => (
                 <button
                   key={s.path}
                   tabIndex={-1}
@@ -172,7 +170,7 @@ export function Atlas() {
             <OptionalCanvas>
               <Suspense fallback={null}>
                 <Cortex
-                  key={version}
+                  key={version + ":" + !!school}
                   active={launch >= 0 ? launch : active}
                   highlight={set}
                   loaded={loaded}
@@ -189,8 +187,9 @@ export function Atlas() {
           <h1 className="sr-only">
             {t("Разделы математики|Розділи математики")}
           </h1>
-          <div className="zones">
-            {sections.map((s, i) => (
+
+          <div className="zones" key={String(school)}>
+            {areas.map((s, i) => (
               <button
                 key={s.path}
                 className={"zone zone" + i}
@@ -203,11 +202,17 @@ export function Atlas() {
               >
                 <small className="liquidKey">
                   <LiquidSurface />
-                  <i />0{i + 1}　/　{t("Раздел|Розділ")}
+                  <i />0{i + 1}
+                  <span className="pillLabel">
+                    {" "}
+                    /　
+                    {t(school ? "Предмет" : "Раздел|Розділ")}
+                  </span>
                 </small>
                 <strong>
                   {t(s.title)} <ArrowUpRight />
                 </strong>
+                {!!school && <SubjectNote entries={s.entries} />}
                 <svg
                   className="lead"
                   viewBox="0 0 160 60"
@@ -226,20 +231,24 @@ export function Atlas() {
               </button>
             ))}
           </div>
-          <div className="dock">
-            <LiquidKey className="mapLink" onClick={() => go(pilot)}>
-              <KeyIcon name="path" />
-              {t("Пределы|Границі")}
-              <ArrowUpRight />
-            </LiquidKey>
-            <LiquidKey
-              className="primary"
-              onClick={() => go(pilot + "/" + topic.lessons[0].id)}
-            >
-              {t("Начать урок|Почати урок")}
-              <KeyIcon name="arrow" />
-            </LiquidKey>
-          </div>
+          {school ? (
+            <SchoolFooter />
+          ) : (
+            <div className="dock">
+              <LiquidKey className="mapLink" onClick={() => go(pilot)}>
+                <KeyIcon name="path" />
+                {t("Пределы|Границі")}
+                <ArrowUpRight />
+              </LiquidKey>
+              <LiquidKey
+                className="primary"
+                onClick={() => go(pilot + "/" + topic.lessons[0].id)}
+              >
+                {t("Начать урок|Почати урок")}
+                <KeyIcon name="arrow" />
+              </LiquidKey>
+            </div>
+          )}
           {live && ready && (
             <LiquidKey
               className="reset"

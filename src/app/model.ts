@@ -2,7 +2,11 @@ import { initialLanguage, loadLanguage } from "../i18n/language";
 import { create } from "zustand";
 import catalog from "../../content/catalog.json";
 import type { BookId } from "../sources/books";
+import { fields, schoolRoute } from "../school/catalog";
+import { schoolTopics, type Unit } from "../school/course";
 export type Lesson = {
+  school?: Unit;
+  prerequisite?: { path: string; title: string; identity: string };
   goal: string;
   caution: string;
   detailTitle: string;
@@ -61,20 +65,36 @@ export const sections = Object.entries(catalog).map(([slug, s]) => {
     if (p.startsWith(path + "/")) entries[p] ??= t.title;
   return { path, title: s.title, entries: Object.entries(entries) };
 });
+Object.assign(topics, schoolTopics);
 export const pilot = "/analysis/limits";
 function route() {
-  const path = location.pathname.replace(/\/+$/, "") || "/";
-  const [, s, t, id] = path.split("/");
-  const section = sections.find((x) => x.path === "/" + s);
-  const url = "/" + s + "/" + t;
+  const requested = location.pathname.replace(/\/+$/, "") || "/";
+  const path = schoolRoute(requested);
+  if (path !== requested)
+    history.replaceState(
+      history.state,
+      "",
+      path +
+        location.search +
+        (location.hash === "#school" ? "" : location.hash),
+    );
+  const [, s, t, subject, group, unit] = path.split("/");
+  const school = s === "school";
+  const section = school
+    ? fields.find((f) => f.path === "/school/" + t)
+    : sections.find((f) => f.path === "/" + s);
+  const url = school
+    ? "/school/" + t + "/" + subject + "/" + group
+    : "/" + s + "/" + t;
+  const id = school ? unit : subject;
   const topic = topics[url];
   const lesson = topic?.lessons.find((l) => l.id === id);
   const state =
-    path === "/lab"
+    path === "/lab" || path === "/school/lab"
       ? "LABORATORY"
       : path === "/map"
         ? "KNOWLEDGE_MAP"
-        : path === "/"
+        : path === "/" || path === "/school"
           ? "BRAIN_OVERVIEW"
           : path === section?.path
             ? "PUZZLE_EXPLODED"
@@ -83,7 +103,7 @@ function route() {
               : lesson && path === url + "/" + id
                 ? "LESSON_OVERLAY"
                 : null;
-  return { path, section, topic, url, lesson, state };
+  return { school, path, section, topic, url, lesson, state };
 }
 type Panel =
   "navigation" | "settings" | "menu" | "search" | "library" | "surface" | null;

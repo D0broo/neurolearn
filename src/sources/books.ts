@@ -1,5 +1,15 @@
 import index from "../../content/books.json" with { type: "json" };
-export type BookId = keyof typeof index;
+import {
+  schoolBooks,
+  schoolVolume,
+  schoolOffsets,
+  type SchoolBook,
+} from "../school/books";
+export type BookId = keyof typeof index | SchoolBook;
+export const volume = (id: BookId, page: number) =>
+  id in schoolBooks
+    ? schoolVolume(id as SchoolBook, page)
+    : { url: "/sources/" + id + ".pdf", index: page };
 export type Chapter = {
   page: number;
   title: string;
@@ -14,7 +24,7 @@ export type Chapter = {
 export const books: Record<
   BookId,
   { title: string; pages: number; chapters: Chapter[] }
-> = index;
+> = { ...index, ...schoolBooks };
 export const bookIds = Object.keys(index) as BookId[];
 export function chapterAt(book: BookId, page: number) {
   const chapters = books[book].chapters;
@@ -35,9 +45,11 @@ export function courseBooks(url: string) {
 // In the scanned book, spread 1 is the cover. Spread 2 contains printed pages 2 and 3.
 export const spread = (printed: number) => Math.floor(printed / 2) + 1;
 export const pageLabel = (id: BookId, n: number) =>
-  id === "problems" && n > 1
-    ? n * 2 - 2 + (n === 241 ? "" : "–" + (n * 2 - 1))
-    : String(n);
+  id in schoolBooks
+    ? String(n + schoolOffsets[id as SchoolBook])
+    : id === "problems" && n > 1
+      ? n * 2 - 2 + (n === 241 ? "" : "–" + (n * 2 - 1))
+      : String(n);
 
 // The workbook uses continuous exercise numbers. Pages are one-based.
 export function functionalExercise(query: string) {

@@ -20,11 +20,12 @@ import "./styles/atmosphere.css";
 import "./styles/responsive.css";
 import "./navigation/language.css";
 import { listen } from "./app/sound";
+const SchoolLab = lazy(() => import("./school/SchoolLab"));
 const Laboratory = lazy(() => import("./laboratory/Laboratory"));
 const Knowledge = lazy(() => import("./knowledge/Knowledge"));
 function App() {
   useEffect(listen, []);
-  const { state, url } = useApp(),
+  const { state, url, school } = useApp(),
     t = useText();
   useEffect(() => {
     if (state === "NEURAL_GRAPH" || !state) viewReady();
@@ -44,7 +45,7 @@ function App() {
           </LiquidKey>
         ) : state === "LABORATORY" ? (
           <Suspense fallback={null}>
-            <Laboratory />
+            {school ? <SchoolLab standalone /> : <Laboratory />}
           </Suspense>
         ) : state === "KNOWLEDGE_MAP" ? (
           <Suspense fallback={null}>

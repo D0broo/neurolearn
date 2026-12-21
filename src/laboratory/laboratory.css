@@ -69,7 +69,7 @@
   clip-path: var(--key-cut);
 }
 .benchTabs button,
-.storeBench,
+:is(.storeBench, .schoolAccess),
 .instrument,
 .benchFoot button,
 .stripTabs button {
@@ -91,7 +91,7 @@
 .benchTabs button:hover,
 .instrument:hover,
 .stripTabs button:hover,
-.storeBench:hover {
+:is(.storeBench, .schoolAccess):hover {
   background: var(--inset);
 }
 .benchTabs button[aria-pressed="true"],
@@ -109,7 +109,7 @@
   gap: 8px;
   position: relative;
 }
-.storeBench,
+:is(.storeBench, .schoolAccess),
 .instrument {
   height: 40px;
   position: relative;
@@ -118,7 +118,7 @@
   border-radius: 5px;
   box-shadow: 0 2px 5px #22486809;
 }
-.storeBench {
+:is(.storeBench, .schoolAccess) {
   padding-inline: 14px;
   font-size: 13px;
 }
@@ -735,11 +735,11 @@ body:has(.benchStage.isExpanded) {
   }
 }
 @media (max-width: 1270px) {
-  .storeBench {
+  :is(.storeBench, .schoolAccess) {
     width: 40px;
     padding: 0;
   }
-  .storeBench span {
+  :is(.storeBench, .schoolAccess) span {
     display: none;
   }
   .benchTabs button {
@@ -797,10 +797,10 @@ body:has(.benchStage.isExpanded) {
   .benchBook {
     justify-self: end;
   }
-  .storeBench span {
+  :is(.storeBench, .schoolAccess) span {
     display: inline;
   }
-  .storeBench {
+  :is(.storeBench, .schoolAccess) {
     width: auto;
     padding: 0 12px;
   }
@@ -957,11 +957,11 @@ body:has(.benchStage.isExpanded) {
   }
 }
 @media (max-width: 460px) {
-  .storeBench {
+  :is(.storeBench, .schoolAccess) {
     width: 38px;
     padding: 0;
   }
-  .storeBench span {
+  :is(.storeBench, .schoolAccess) span {
     display: none;
   }
   .benchBook {
@@ -1090,4 +1090,23 @@ body:has(.benchStage.isExpanded) {
   background: var(--tile);
   border-radius: 3px;
   padding-inline: 2px;
+}
+
+@media (max-width: 1280px) {
+  .benchBook .schoolAccess {
+    width: 38px;
+    padding: 0;
+  }
+  .schoolAccess span {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .benchBook :is(.storeBench, .schoolAccess),
+  .benchBook .instrument {
+    width: 32px;
+  }
+  .benchHead h1 svg {
+    display: none;
+  }
 }
