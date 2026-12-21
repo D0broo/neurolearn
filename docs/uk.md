@@ -7,19 +7,42 @@
   </picture>
 </a>
 
-**Інтерактивний курс вищої математики вісьмома мовами**
+**Шкільна й вища математика · 194 уроки · 8 мов**
 
-[**Відкрити курс**](https://neurolearn.maluta896.workers.dev/) · [Карта знань](https://neurolearn.maluta896.workers.dev/map) · [Лабораторія](https://neurolearn.maluta896.workers.dev/lab) · [English](../README.md) · [По-русски](ru.md)
+[**Школа**](https://neurolearn.maluta896.workers.dev/school) · [**Університет**](https://neurolearn.maluta896.workers.dev/) · [Карта знань](https://neurolearn.maluta896.workers.dev/map) · [English](../README.md) · [По-русски](ru.md)
 
 <img src="assets/divider.svg" width="720" alt="">
 
 </div>
 
-У NeuroLearn 16 тем і 55 уроків. Кожен урок має інтерактивну модель, три розібрані приклади та завдання для самоперевірки. Загалом у курсі 165 прикладів і 279 завдань.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://neurolearn.maluta896.workers.dev/school"><img src="assets/school.png" alt="Школа"><br><b>Школа · 139 уроків</b></a><br>
+      Числа, рівняння, функції та геометрія.<br><br>
+      <a href="https://neurolearn.maluta896.workers.dev/school/lab">Шкільна лабораторія →</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://neurolearn.maluta896.workers.dev/"><img src="assets/university.png" alt="Університет"><br><b>Університет · 55 уроків</b></a><br>
+      Математичний аналіз, лінійна алгебра, аналітична геометрія та функціональний аналіз.<br><br>
+      <a href="https://neurolearn.maluta896.workers.dev/lab">Університетська лабораторія →</a>
+    </td>
+  </tr>
+</table>
 
 Натисни на прапорець угорі сторінки й вибери **Українська**. На телефоні спочатку відкрий меню поруч із пошуком.
 
-## З чого почати
+## Школа
+
+В [алгебрі](https://neurolearn.maluta896.workers.dev/school/algebra) досліди [відсотки](https://neurolearn.maluta896.workers.dev/school/algebra/fractions/percent). Ціну підвищили на 20%, а потім знизили на 20%. Чи повернулася вона до початкового значення?
+
+У [геометрії](https://neurolearn.maluta896.workers.dev/school/geometry) відкрий [модель піраміди](https://neurolearn.maluta896.workers.dev/school/geometry/solids/pyramid/2#lab). Збільш висоту, не змінюючи основи. Як змінилася апофема? Порівняй результат із розбором в уроці.
+
+[![Модель піраміди в шкільній лабораторії](assets/school-lab.png)](https://neurolearn.maluta896.workers.dev/school/geometry/solids/pyramid/2#lab)
+
+## Університет
+
+16 тем · 55 уроків · 165 розібраних прикладів · 279 завдань
 
 [![Шлях від функцій до інтегралів на карті знань](assets/path-uk.webp)](https://neurolearn.maluta896.workers.dev/map?topic=integrals)
 
@@ -48,7 +71,7 @@
 
 ## Книги й налаштування
 
-- **Зміст → Матеріали** відкриває шість українських видань. В уроці можна перейти одразу до потрібної сторінки.
+- У розділі **Зміст → Матеріали** є шкільні збірники з алгебри й геометрії, відповіді та шість університетських видань українською мовою.
 - **Ctrl + K** відкриває пошук за темами, формулами та розділами книжок. Спробуй знайти **№ 355** зі збірника вправ із функціонального аналізу.
 - В **Атмосфері** можна ввімкнути нічний режим, змінити якість графіки, налаштувати звук або вимкнути анімацію.
 

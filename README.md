@@ -7,10 +7,51 @@
   </picture>
 </a>
 
-**Interactive math in eight languages**
+**School and university mathematics · 194 interactive lessons · 8 languages**
 
-[**Open NeuroLearn →**](https://neurolearn.maluta896.workers.dev/) &nbsp; · &nbsp; [Knowledge map](https://neurolearn.maluta896.workers.dev/map) &nbsp; · &nbsp; [Laboratory](https://neurolearn.maluta896.workers.dev/lab) &nbsp; · &nbsp; [Українською](docs/uk.md) &nbsp; · &nbsp; [По-русски](docs/ru.md)
+[**School**](https://neurolearn.maluta896.workers.dev/school) &nbsp; · &nbsp; [**University**](https://neurolearn.maluta896.workers.dev/) &nbsp; · &nbsp; [Knowledge map](https://neurolearn.maluta896.workers.dev/map) &nbsp; · &nbsp; [Українською](docs/uk.md) &nbsp; · &nbsp; [По-русски](docs/ru.md)
 
+</div>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://neurolearn.maluta896.workers.dev/school"><img src="docs/assets/school.png" alt="School"><br><b>School · 139 lessons</b></a><br>
+      Explore numbers, equations, functions and geometry. Check a calculation or rotate a solid.<br><br>
+      <a href="https://neurolearn.maluta896.workers.dev/school/lab">School lab →</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://neurolearn.maluta896.workers.dev/"><img src="docs/assets/university.png" alt="University"><br><b>University · 55 lessons</b></a><br>
+      Study calculus, linear algebra, analytic geometry and functional analysis. Trace prerequisites on the knowledge map.<br><br>
+      <a href="https://neurolearn.maluta896.workers.dev/lab">University lab →</a>
+    </td>
+  </tr>
+</table>
+
+## School
+
+Choose a subject, then a topic. Each lesson pairs a short explanation with a textbook example, practice and a model you can adjust.
+
+| Subject | Try it |
+| :--- | :--- |
+| [Algebra](https://neurolearn.maluta896.workers.dev/school/algebra) | [Explore percentages](https://neurolearn.maluta896.workers.dev/school/algebra/fractions/percent). A price rises by 20% and then falls by 20%. Does it return to the starting price? |
+| [Geometry](https://neurolearn.maluta896.workers.dev/school/geometry) | [Rotate a pyramid](https://neurolearn.maluta896.workers.dev/school/geometry/solids/pyramid/2#lab). Keep the base fixed and increase the height. What happens to the slant height? |
+
+[![The school lab with a square pyramid, editable dimensions and a cross-section control](docs/assets/school-lab.png)](https://neurolearn.maluta896.workers.dev/school/geometry/solids/pyramid/2#lab)
+
+## University
+
+**16** topics &nbsp; · &nbsp; **55** lessons &nbsp; · &nbsp; **165** worked examples &nbsp; · &nbsp; **279** practice problems
+
+| Subject | Lessons | Try an experiment |
+| :--- | ---: | :--- |
+| [Calculus](https://neurolearn.maluta896.workers.dev/analysis) | 21 | [Drag B toward A](https://neurolearn.maluta896.workers.dev/analysis/derivatives/derivative#lab) and watch a secant approach the tangent. |
+| [Linear algebra & analytic geometry](https://neurolearn.maluta896.workers.dev/algebra) | 20 | [Change the coefficients](https://neurolearn.maluta896.workers.dev/algebra/curves/surfaces#3d) and compare cross sections of different surfaces. |
+| [Functional analysis](https://neurolearn.maluta896.workers.dev/functional) | 14 | [Change the sign of *q*](https://neurolearn.maluta896.workers.dev/functional/mappings/contraction#lab) and see how the iterates approach a fixed point. |
+
+[Follow the path to integrals](https://neurolearn.maluta896.workers.dev/map?topic=integrals) through functions, limits and derivatives. Use <kbd>Ctrl</kbd> + <kbd>K</kbd> to search lessons and [course materials](docs/guide.md#course-materials). In the [laboratory](https://neurolearn.maluta896.workers.dev/lab), you can enter your own equations, functions, matrices, integrals and vectors, then save experiments in your browser.
+
+<div align="center">
 <a href="https://neurolearn.maluta896.workers.dev/lab">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/laboratory-still.webp">
@@ -19,17 +60,15 @@
 </a>
 
 <sub>Where is the orange ellipse smallest? &nbsp; <b><a href="https://neurolearn.maluta896.workers.dev/lab">Move the plane →</a></b></sub>
-
 </div>
 
-## Explore NeuroLearn
-
-Study calculus, linear algebra, analytic geometry and functional analysis in your browser. Each neuron opens a lesson with theory, three worked examples, an interactive model and exercises with solutions.
+<details>
+<summary><b>University tour in four screenshots</b></summary>
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://neurolearn.maluta896.workers.dev/"><img src="docs/assets/brain.webp" alt="Three subject areas on the interactive brain"><br><b>01　Subjects</b></a><br>
+      <a href="https://neurolearn.maluta896.workers.dev/"><img src="docs/assets/university.png" alt="Three subject areas on the interactive brain"><br><b>01　Subjects</b></a><br>
       <sub>Choose a region of the brain or jump to a lesson from the index.</sub>
     </td>
     <td width="50%" valign="top">
@@ -49,19 +88,7 @@ Study calculus, linear algebra, analytic geometry and functional analysis in you
   </tr>
 </table>
 
-Prefer a list? Switch views on the lesson map. Open **Atmosphere** to adjust motion, graphics and sound.
-
-## Course
-
-**16** topics &nbsp; · &nbsp; **55** lessons &nbsp; · &nbsp; **165** worked examples &nbsp; · &nbsp; **279** practice problems
-
-| Subject | Lessons | Try an experiment |
-| :--- | ---: | :--- |
-| [Calculus](https://neurolearn.maluta896.workers.dev/analysis) | 21 | [Drag B toward A](https://neurolearn.maluta896.workers.dev/analysis/derivatives/derivative#lab) and watch a secant approach the tangent. |
-| [Linear algebra & analytic geometry](https://neurolearn.maluta896.workers.dev/algebra) | 20 | [Change the coefficients](https://neurolearn.maluta896.workers.dev/algebra/curves/surfaces#3d) and compare cross sections of different surfaces. |
-| [Functional analysis](https://neurolearn.maluta896.workers.dev/functional) | 14 | [Change the sign of *q*](https://neurolearn.maluta896.workers.dev/functional/mappings/contraction#lab) and see how the iterates approach a fixed point. |
-
-Use <kbd>Ctrl</kbd> + <kbd>K</kbd> to search lessons and the [six Ukrainian textbooks](docs/guide.md#course-materials). In the [laboratory](https://neurolearn.maluta896.workers.dev/lab), you can enter your own equations, functions, matrices, integrals and vectors, then save experiments in your browser.
+</details>
 
 ## Languages
 

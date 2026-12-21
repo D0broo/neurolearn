@@ -10,7 +10,7 @@ Use Node.js 24 and npm. Run `npm ci` from the repository root, then `npm run dev
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | [Content validation](../tests/content.mjs) checks the lesson structure, language pairs, KaTeX expressions, PDF hashes and page references. |
+| `npm test` | [Content validation](../tests/content.mjs) checks the university lesson structure, language pairs, KaTeX expressions, PDF hashes and page references. |
 | `npm run build` | Runs the TypeScript checker and builds the static site in `dist/`. |
 | `npm run e2e` | Runs Playwright with two workers. Install Google Chrome and keep the development server running in another terminal. |
 
@@ -38,7 +38,13 @@ To run a targeted browser test, use `npm run e2e -- tests/laboratory.spec.ts`. F
 - [Atmosphere](../src/app/Atmosphere.tsx), [Drift](../src/app/Drift.tsx), [PixelReveal](../src/app/PixelReveal.tsx) and [Selection](../src/app/Selection.tsx) handle the scenery, spring grid, transitions and text selection. [LiquidKey](../src/app/LiquidKey.tsx) animates buttons while their spring points move. Shared [styles](../src/styles) include responsive layouts and scroll containment.
 - Language, atmosphere and saved experiments use the browser storage keys `language`, `neurolearn.atmosphere` and `neurolearn.lab.v1`. Respect [motion preferences](../src/app/preferences.ts) when adding effects.
 
-## Adding course content
+## School content
+
+The [school catalogue](../src/school/catalog.ts) maps stable lesson paths to algebra and geometry branches. [Readings](../src/school/readings.ts) connect lessons to textbook pages and formulas. Keep the keys in the eight notes files aligned with the lesson titles. The [school book index](../src/school/books.ts) maps printed references to the split PDFs.
+
+With the dev server running, use `npx playwright test tests/school.spec.ts tests/practice.spec.ts --workers=2` to check translations, lesson mappings, models and answer validation.
+
+## Adding university course content
 
 1. Use [the limits topic](../content/analysis/limits/topic.json) as a schema example. Vite discovers `content/<subject>/<topic>/topic.json` at build time. Register the topic in [catalog.json](../content/catalog.json) to set its label and order.
 2. Use unique URL-safe topic slugs and lesson IDs. Add the topic’s direct prerequisites and positions for both orientations in [paths.ts](../src/knowledge/paths.ts). Keep the graph acyclic. Check the symbol order and available puzzle pieces in [Topics](../src/brain/Topics.tsx).

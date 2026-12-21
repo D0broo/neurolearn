@@ -2,13 +2,21 @@
 
 [Overview](../README.md) · [Українською](uk.md) · [По-русски](ru.md) · [Developer guide](development.md)
 
-## Your first lesson
+## School
+
+[Choose algebra or geometry](https://neurolearn.maluta896.workers.dev/school). Each subject has seven branches. The 139 lessons are organized by topic so you can start with a concept you know from your own curriculum.
+
+- [Percentages](https://neurolearn.maluta896.workers.dev/school/algebra/fractions/percent) opens the lesson map. Pick a neuron, read the theory, then check your answer in Practice.
+- [Pyramid](https://neurolearn.maluta896.workers.dev/school/geometry/solids/pyramid/2#lab) opens a 3D model. Rotate it, change its dimensions and switch to a cross section.
+- [School lab](https://neurolearn.maluta896.workers.dev/school/lab) lets you choose a topic and enter custom values. Use **Go to lesson** to read the corresponding explanation.
+
+## Your first university lesson
 
 1. [Open the limits topic](https://neurolearn.maluta896.workers.dev/analysis/limits). Select the flag in the header and choose your language. On a phone, open the menu beside Search first.
 2. Choose the first neuron or open the [limit of a function](https://neurolearn.maluta896.workers.dev/analysis/limits/function) directly. You can switch to the list view to find a lesson by name.
 3. Read the definition, follow one worked example and try a practice problem before revealing the solution. The lesson also has a visualization beside its title.
 
-## Inside a lesson
+## Inside a university lesson
 
 Select a part of the neuron to open it. On smaller screens the four parts appear as tabs above the text.
 
@@ -23,14 +31,14 @@ While a lesson is open, each example keeps its own step. Switching the language 
 
 ## Knowledge map
 
-[Open the map](https://neurolearn.maluta896.workers.dev/map) to see all 16 topics. Select a topic once to highlight its prerequisites and again to see the numbered lessons. Choose a number to open that lesson or **До уроків / К урокам** to see the whole topic. The route is a suggestion. You can start anywhere.
+[Open the map](https://neurolearn.maluta896.workers.dev/map) to see all 16 university topics. Select a topic once to highlight its prerequisites and again to see the numbered lessons. Choose a number to open that lesson or **До уроків / К урокам** to see the whole topic. The route is a suggestion. You can start anywhere.
 
 - [Road to integrals](https://neurolearn.maluta896.workers.dev/map?topic=integrals) connects functions, limits and derivatives.
 - [Road to conics](https://neurolearn.maluta896.workers.dev/map?topic=curves) connects matrices, systems, vectors and geometry.
 
 Drag to pan. Zoom with the wheel, pinch gesture or **+** and **−** controls. With the map focused, use the arrow keys to pan, <kbd>Home</kbd> to fit the network, and <kbd>Esc</kbd> to clear the route and then return. The zoom range is 54% to 550%.
 
-## Laboratory
+## University laboratory
 
 [Open the laboratory](https://neurolearn.maluta896.workers.dev/lab) to experiment independently of a lesson. Start from a preset or edit the input. Use **Зберегти / Сохранить** to keep the current experiment and the folder button to reopen it. Saved experiments live in this browser on this device.
 
@@ -73,7 +81,9 @@ Search for **№ 355** to find the page where that exercise starts. Pages 65–6
 
 Open **Зміст → Матеріали** or **Оглавление → Материалы**, or use the book button on a lesson map. Lesson references lead to the relevant theory, examples and exercises. <kbd>Ctrl</kbd> + <kbd>K</kbd> searches lesson text, formulas and the chapter index.
 
-The six original books are in Ukrainian. The reader loads a book when you open it. Select a chapter in the sidebar or follow its exercise and answer links. On a phone the top left button opens the sidebar. Arrow keys turn pages, the page field jumps to a PDF sheet and the percentage resets zoom. The PDF link opens the browser viewer.
+**School.** The [Ukrainian scans](../public/sources/school) include algebra (a), geometry (g) and answers (k). The reader groups the 24 PDF parts into three resources. Lesson text changes with your language. The original scans stay in Ukrainian.
+
+**University.** The six original books are in Ukrainian. The reader loads a book when you open it. Select a chapter in the sidebar or follow its exercise and answer links. On a phone the top left button opens the sidebar. Arrow keys turn pages, the page field jumps to a PDF sheet and the percentage resets zoom. The PDF link opens the browser viewer.
 
 | File | Original | PDF pages |
 | --- | --- | ---: |
