@@ -11,7 +11,7 @@
 
 [**School**](https://neurolearn.maluta896.workers.dev/school) · [**University**](https://neurolearn.maluta896.workers.dev/) · [**Encyclopedia**](https://neurolearn.maluta896.workers.dev/encyclopedia) · [**Knowledge map**](https://neurolearn.maluta896.workers.dev/map)
 
-English · [Українською](docs/uk.md) · [По-русски](docs/ru.md)
+English · [Українською](docs/uk.md) · [По-русски](docs/ru.md) · [Deutsch](docs/de.md)
 
 </div>
 

@@ -9,7 +9,7 @@
 
 **Шкільна й вища математика · 194 уроки · 4 мови**
 
-[**Школа**](https://neurolearn.maluta896.workers.dev/school) · [**Університет**](https://neurolearn.maluta896.workers.dev/) · [Енциклопедія](https://neurolearn.maluta896.workers.dev/encyclopedia) · [Карта знань](https://neurolearn.maluta896.workers.dev/map) · [English](../README.md) · [По-русски](ru.md)
+[**Школа**](https://neurolearn.maluta896.workers.dev/school) · [**Університет**](https://neurolearn.maluta896.workers.dev/) · [Енциклопедія](https://neurolearn.maluta896.workers.dev/encyclopedia) · [Карта знань](https://neurolearn.maluta896.workers.dev/map) · [English](../README.md) · [По-русски](ru.md) · [Deutsch](de.md)
 
 <img src="assets/divider.svg" width="720" alt="">
 
