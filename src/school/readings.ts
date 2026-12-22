@@ -486,7 +486,7 @@ const readings: Record<string, Reading> = {
   },
   "Формулы сокращённого умножения": {
     id: 41,
-    theory: [32],
+    theory: [33],
     page: 35,
     ref: "6",
     math: [
@@ -499,7 +499,7 @@ const readings: Record<string, Reading> = {
   },
   "Разложение на множители": {
     id: 42,
-    theory: [32],
+    theory: [32, 33],
     page: 35,
     ref: "8",
     math: [
@@ -1267,7 +1267,7 @@ const readings: Record<string, Reading> = {
   },
   "Радианы и единичная окружность": {
     id: 102,
-    theory: [77],
+    theory: [77, 78, 80],
     page: 81,
     ref: "1",
     math: [
@@ -1280,7 +1280,7 @@ const readings: Record<string, Reading> = {
   },
   "Тригонометрические уравнения": {
     id: 103,
-    theory: [202],
+    theory: [202, 203],
     page: 205,
     ref: "1",
     math: [
@@ -1294,7 +1294,7 @@ const readings: Record<string, Reading> = {
   },
   "Тригонометрические неравенства": {
     id: 104,
-    theory: [216],
+    theory: [216, 217],
     page: 218,
     ref: "1",
     math: [
@@ -1307,7 +1307,7 @@ const readings: Record<string, Reading> = {
   },
   "Формулы сложения и двойного угла": {
     id: 105,
-    theory: [79, 80],
+    theory: [78, 79, 80],
     page: 82,
     ref: "10",
     math: [
@@ -1320,7 +1320,7 @@ const readings: Record<string, Reading> = {
   },
   "Производная и скорость": {
     id: 106,
-    theory: [297],
+    theory: [297, 298],
     page: 299,
     ref: "1",
     math: [
@@ -1593,7 +1593,7 @@ const readings: Record<string, Reading> = {
   },
   "Площадь между графиками": {
     id: 127,
-    theory: [322],
+    theory: [322, 324],
     page: 324,
     ref: "8",
     math: [

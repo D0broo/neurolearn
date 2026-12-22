@@ -20,6 +20,7 @@ import "./styles/atmosphere.css";
 import "./styles/responsive.css";
 import "./navigation/language.css";
 import { listen } from "./app/sound";
+const Encyclopedia = lazy(() => import("./encyclopedia/Encyclopedia"));
 const SchoolLab = lazy(() => import("./school/SchoolLab"));
 const Laboratory = lazy(() => import("./laboratory/Laboratory"));
 const Knowledge = lazy(() => import("./knowledge/Knowledge"));
@@ -43,6 +44,10 @@ function App() {
               "Страница не найдена. На главную|Сторінку не знайдено. На головну",
             )}
           </LiquidKey>
+        ) : state === "ENCYCLOPEDIA" ? (
+          <Suspense fallback={null}>
+            <Encyclopedia />
+          </Suspense>
         ) : state === "LABORATORY" ? (
           <Suspense fallback={null}>
             {school ? <SchoolLab standalone /> : <Laboratory />}

@@ -90,19 +90,21 @@ function route() {
   const topic = topics[url];
   const lesson = topic?.lessons.find((l) => l.id === id);
   const state =
-    path === "/lab" || path === "/school/lab"
-      ? "LABORATORY"
-      : path === "/map"
-        ? "KNOWLEDGE_MAP"
-        : path === "/" || path === "/school"
-          ? "BRAIN_OVERVIEW"
-          : path === section?.path
-            ? "PUZZLE_EXPLODED"
-            : topic && path === url
-              ? "NEURAL_GRAPH"
-              : lesson && path === url + "/" + id
-                ? "LESSON_OVERLAY"
-                : null;
+    path === "/encyclopedia"
+      ? "ENCYCLOPEDIA"
+      : path === "/lab" || path === "/school/lab"
+        ? "LABORATORY"
+        : path === "/map"
+          ? "KNOWLEDGE_MAP"
+          : path === "/" || path === "/school"
+            ? "BRAIN_OVERVIEW"
+            : path === section?.path
+              ? "PUZZLE_EXPLODED"
+              : topic && path === url
+                ? "NEURAL_GRAPH"
+                : lesson && path === url + "/" + id
+                  ? "LESSON_OVERLAY"
+                  : null;
   return { school, path, section, topic, url, lesson, state };
 }
 type Panel =

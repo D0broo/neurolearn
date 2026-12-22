@@ -689,3 +689,11 @@ dialog[open] {
     flex-shrink: 0;
   }
 }
+
+body .mast .refKey {width:42px;padding-inline:0;justify-content:center}
+@media(min-width:741px) and (max-width:1460px){
+header[data-level=true] .mast .search kbd {display:none}
+}
+@media(min-width:741px) and (max-width:805px){
+#root header[data-level=true] .mast .brand svg {display:none}
+}

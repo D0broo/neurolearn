@@ -7,9 +7,9 @@
   </picture>
 </a>
 
-**Школьная и высшая математика · 194 урока · 8 языков**
+**Школьная и высшая математика · 194 урока · 4 языка**
 
-[**Школа**](https://neurolearn.maluta896.workers.dev/school) · [**Университет**](https://neurolearn.maluta896.workers.dev/) · [Карта знаний](https://neurolearn.maluta896.workers.dev/map) · [Українською](uk.md) · [English](../README.md)
+[**Школа**](https://neurolearn.maluta896.workers.dev/school) · [**Университет**](https://neurolearn.maluta896.workers.dev/) · [Энциклопедия](https://neurolearn.maluta896.workers.dev/encyclopedia) · [Карта знаний](https://neurolearn.maluta896.workers.dev/map) · [Українською](uk.md) · [English](../README.md)
 
 <img src="assets/divider.svg" width="720" alt="">
 

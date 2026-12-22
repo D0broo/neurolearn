@@ -3,10 +3,6 @@ export const languages = {
   uk: ["Українська", "UA", "Завантаження", "Помилка завантаження", "Повторити"],
   en: ["English", "EN", "Loading", "Could not load", "Retry"],
   de: ["Deutsch", "DE", "Laden", "Laden fehlgeschlagen", "Erneut versuchen"],
-  fr: ["Français", "FR", "Chargement", "Échec du chargement", "Réessayer"],
-  es: ["Español", "ES", "Cargando", "Error al cargar", "Reintentar"],
-  zh: ["简体中文", "ZH", "加载中", "加载失败", "重试"],
-  it: ["Italiano", "IT", "Caricamento", "Caricamento non riuscito", "Riprova"],
 } as const;
 
 export type Language = keyof typeof languages;
@@ -15,26 +11,35 @@ export const initialLanguage: Language =
   saved && Object.hasOwn(languages, saved) ? (saved as Language) : "ru";
 
 type Dictionary = Record<string, string>;
-const dictionaries = import.meta.glob<Dictionary>("./locales/*.json", {
+const dictionaries = import.meta.glob<Dictionary>("./locales/{en,de}.json", {
   import: "default",
 });
-
 const schoolDictionaries = import.meta.glob<Dictionary>(
-  "../school/locales/*.json",
+  "../school/locales/{uk,en,de}.json",
   { import: "default" },
 );
-const schoolNotes = import.meta.glob<Dictionary>("../school/notes.*.json", {
-  import: "default",
-});
+const schoolNotes = import.meta.glob<Dictionary>(
+  "../school/notes.{ru,uk,en,de}.json",
+  {
+    import: "default",
+  },
+);
+const theoryTexts = import.meta.glob<Dictionary>(
+  "../school/theory/{ru,uk,en,de}.json",
+  {
+    import: "default",
+  },
+);
 export async function loadLanguage(lang: Language) {
-  const [notes, dict, school] = await Promise.all([
+  const [notes, dict, school, theory] = await Promise.all([
     schoolNotes["../school/notes." + lang + ".json"](),
-    lang === "ru" || lang === "uk"
-      ? null
-      : dictionaries[`./locales/${lang}.json`](),
+    lang === "en" || lang === "de"
+      ? dictionaries["./locales/" + lang + ".json"]()
+      : null,
     lang === "ru"
       ? null
       : schoolDictionaries[`../school/locales/${lang}.json`](),
+    theoryTexts[`../school/theory/${lang}.json`](),
   ]);
   function text(value: string) {
     if (!/[а-яёіїєґ]/i.test(value)) return value;
@@ -45,5 +50,5 @@ export async function loadLanguage(lang: Language) {
       ? (school?.[key] ?? key)
       : (dict?.[key] ?? school?.[key] ?? key);
   }
-  return { lang, text, notes };
+  return { lang, text, notes, theory };
 }

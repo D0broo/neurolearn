@@ -1,3 +1,4 @@
+import { originalActions } from "./Original";
 import {
   BookOpen,
   LibraryBig,
@@ -65,7 +66,7 @@ export function Sources({
   part: number;
   supplement?: boolean;
 }) {
-  const { lesson, url } = useApp(),
+  const { lesson, url, lang } = useApp(),
     t = useText();
   const { lecture, workbook } = courseBooks(url);
   const l = lesson!,
@@ -207,18 +208,20 @@ export function Sources({
     <div className="readingLinks">
       <small>
         <LibraryBig />
-        {t(
-          l.school
-            ? "Сборники на украинском языке"
-            : lecture === "functional"
-              ? "Сборник упражнений · укр.|Збірник вправ · укр."
-              : [
-                  "",
-                  "Полная теория|Повна теорія",
-                  "Разборы в практикуме|Розбори у практикумі",
-                  "Задачи и ответы|Задачі й відповіді",
-                ][part],
-        )}{" "}
+        {part === 1
+          ? t("Оригинал")
+          : t(
+              l.school
+                ? "Сборники на украинском языке"
+                : lecture === "functional"
+                  ? "Сборник упражнений · укр.|Збірник вправ · укр."
+                  : [
+                      "",
+                      "Полная теория|Повна теорія",
+                      "Разборы в практикуме|Розбори у практикумі",
+                      "Задачи и ответы|Задачі й відповіді",
+                    ][part],
+            )}{" "}
         · PDF
       </small>
 
@@ -240,7 +243,9 @@ export function Sources({
           ) : (
             <NotebookPen />
           )}
-          <span>{name}</span>
+          <span>
+            {part === 1 ? originalActions[lang] + " · " + name : name}
+          </span>
           <small>
             {t("с. ")}
             {printed ?? page}

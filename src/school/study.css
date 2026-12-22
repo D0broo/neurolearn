@@ -1,5 +1,4 @@
-.reader .bookStudy,
-.reader .bookPane {
+.reader .bookStudy {
   min-width: 0;
   max-width: 100%;
   margin-top: 1.4rem;
@@ -15,42 +14,6 @@
 }
 .reader .bookStudy small svg {
   flex: none;
-}
-.reader .bookStudy .bookToolbar {
-  margin: 0.65rem 0 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.reader .bookStudy .qualityOptions {
-  display: flex;
-  flex-wrap: wrap;
-  width: auto;
-  margin: 0;
-  gap: 4px;
-}
-.reader .bookStudy .bookToolbar button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  padding: 10px 13px;
-  gap: 5px;
-  min-height: 40px;
-}
-.reader .bookStudy .bookJump {
-  background: color-mix(in srgb, var(--brand-accent) 9%, transparent);
-  color: inherit;
-}
-.reader .bookPane .pdfFrame {
-  position: relative;
-  padding: 0;
-  min-height: 175px;
-  scrollbar-gutter: auto;
-  width: 100%;
-  overflow: hidden;
 }
 .reader .bookStudy ol {
   padding: 0;
@@ -85,7 +48,4 @@
 }
 .reader .bookStudy .showSurface {
   margin: 8px 0 0;
-}
-.reader .bookStudy .pdfPaper .pdfText {
-  line-height: 1;
 }

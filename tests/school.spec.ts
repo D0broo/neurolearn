@@ -4,6 +4,7 @@ import katex from "katex";
 import { readFileSync, statSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { furtherTheory } from "../src/school/furtherTheory";
 import { grades, routes } from "../src/school/grades";
 import { pathFor, fields } from "../src/school/catalog";
 import { reading, numberOf } from "../src/school/readings";
@@ -25,10 +26,10 @@ test.use({
   reducedMotion: "reduce",
 });
 
-const languages = ["ru", "uk", "en", "de", "fr", "es", "it", "zh"];
+const languages = ["ru", "uk", "en", "de"];
 const notesFor = (code: string): Record<string, string> =>
   JSON.parse(readFileSync("src/school/notes." + code + ".json", "utf8"));
-test("All eight school translations have unique lessons and complete theory", () => {
+test("All four school translations have unique lessons and complete theory", () => {
   const lessons = Object.values(schoolTopics).flatMap((t) =>
     t.lessons.map((l) => l.school!),
   );
@@ -37,6 +38,21 @@ test("All eight school translations have unique lessons and complete theory", ()
   expect(new Set(lessons.map(numberOf)).size).toBe(139);
   for (const lang of languages) {
     const notes = notesFor(lang);
+    const text = JSON.parse(
+      readFileSync("src/school/theory/" + lang + ".json", "utf8"),
+    );
+    expect(Object.keys(text)).toHaveLength(139);
+    expect(new Set(Object.values(text)).size).toBe(139);
+    for (const u of lessons) {
+      const explanation = text[numberOf(u)];
+      assert.ok(
+        explanation?.trim().length > 28 && explanation !== notes[u.title],
+        lang + " " + u.title,
+      );
+      assert.doesNotMatch(explanation, /�|⁇|<|>|^undefined$/);
+      if (lang !== "ru" && lang !== "uk")
+        assert.doesNotMatch(explanation, /[а-яёїіє]/iu);
+    }
     const dict =
       lang === "ru"
         ? {}
@@ -56,6 +72,22 @@ test("All eight school translations have unique lessons and complete theory", ()
       assert.doesNotMatch(note, /�|⁇|\\undefined/);
       if (lang !== "ru" && lang !== "uk")
         assert.doesNotMatch(note, /[а-яіїєё]/iu);
+    }
+  }
+});
+test("Extra sections refer to school lessons and render in all languages", () => {
+  const ids = new Set(
+    Object.values(schoolTopics).flatMap((t) =>
+      t.lessons.map((l) => numberOf(l.school!)),
+    ),
+  );
+  for (const [key, sections] of Object.entries(furtherTheory)) {
+    assert.ok(ids.has(+key));
+    for (const { page, title, math } of sections!) {
+      assert.ok(page >= 4 && page <= 548);
+      assert.deepEqual(Object.keys(title).sort(), [...languages].sort());
+      for (const line of math)
+        katex.renderToString(line, { throwOnError: true, strict: "error" });
     }
   }
 });
@@ -95,10 +127,57 @@ test("Recompute key textbook results and verify their lesson assignments", () =>
         (2 * a + 2) / (b + 2),
       );
 });
+test("Mobile theory expands in place and opens the selected printed page only on request", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem("language", "uk"));
+  await page.goto("/school/algebra/functions/trigonometry/4");
+  await expect(page.locator("#boot")).toHaveCount(0, { timeout: 15000 });
+  await page.locator(".pinFace").nth(1).click();
+  const group = page.locator("details.theoryBlock").first();
+  await group.locator("summary").click();
+  await expect(group.locator(".katex").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+  await page.locator(".sourcePicker select").selectOption({ index: 1 });
+  await expect(page.locator(".shelf")).toHaveCount(0);
+  await page.getByRole("button", { name: "Відкрити оригінал" }).click();
+  await expect(page.locator('.shelf [data-page="76"] canvas')).toBeVisible({
+    timeout: 15000,
+  });
+});
+test("Retired language falls back to Russian and theory uses the site font", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("language", "fr"));
+  await page.goto("/school/geometry/figures/quadrilaterals/1");
+  await expect(page.locator("#boot")).toHaveCount(0, { timeout: 15000 });
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  await page.locator(".pinFace").nth(1).click();
+  for (const selector of [".nativeText p", ".bookStudy p"])
+    await expect(page.locator(".lessonTheory " + selector)).toHaveCSS(
+      "font-family",
+      /Minecraft Rus/,
+    );
+  await page.locator(".localeToggle").click();
+  await expect(page.locator(".localeRow")).toHaveText([
+    /Русский/,
+    /Українська/,
+    /English/,
+    /Deutsch/,
+  ]);
+});
 test("Theory follows the language switch without leaving the lesson", async ({
   page,
 }) => {
   test.setTimeout(70000);
+  const pdfRequests: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/sources/school/") && r.url().includes(".pdf"))
+      pdfRequests.push(r.url());
+  });
   await page.goto("/school/geometry/solids/pyramid/2");
   await expect(page.locator("#boot")).toHaveCount(0, { timeout: 15000 });
   await page.locator(".pinFace").nth(1).click();
@@ -106,6 +185,13 @@ test("Theory follows the language switch without leaving the lesson", async ({
   for (const lang of [...languages.slice(1), "ru"]) {
     await page.locator(".localeToggle").click();
     await page.locator('.localeRow[lang="' + lang + '"]').click();
+    await expect(page.locator(".lessonTheory .nativeText p")).toHaveText(
+      JSON.parse(
+        readFileSync("src/school/theory/" + lang + ".json", "utf8"),
+      )[134],
+    );
+    await expect(page.locator(".sourcePicker .bookJump")).toBeVisible();
+    expect(pdfRequests).toEqual([]);
     await expect(page.locator(".bookStudy p")).toHaveText(
       notesFor(lang)[title],
     );
@@ -119,7 +205,7 @@ test("Theory follows the language switch without leaving the lesson", async ({
   }
 });
 test("Every school variant has valid math, translated text, a drawing and an indexed source", () => {
-  const locales = ["uk", "en", "de", "fr", "es", "zh", "it"].map(
+  const locales = ["uk", "en", "de"].map(
     (code) =>
       [
         code,
@@ -234,7 +320,7 @@ test("Every school variant has valid math, translated text, a drawing and an ind
   }
 });
 
-test("The level switch preserves the eight languages and the university catalog", async ({
+test("The level switch preserves the four languages and the university catalog", async ({
   page,
 }) => {
   await page.goto("/");
@@ -242,9 +328,9 @@ test("The level switch preserves the eight languages and the university catalog"
   await page.locator("[data-mode=school]").click();
   await expect(page.locator("[data-grade]")).toHaveCount(0);
   await expect(page.locator(".zone")).toHaveCount(2);
-  for (const lang of ["uk", "en", "de", "fr", "es", "it", "zh", "ru"]) {
+  for (const lang of ["uk", "en", "de", "ru"]) {
     await page.locator(".localeToggle").click();
-    await expect(page.locator(".localeRow")).toHaveCount(8);
+    await expect(page.locator(".localeRow")).toHaveCount(4);
     await page.locator('.localeRow[lang="' + lang + '"]').click();
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
   }
@@ -272,9 +358,13 @@ test("Theme to puzzle, graph, book, dynamic solution and practice", async ({
   await expect(page.locator(".lessonTitle h1")).toContainText("Конус");
   await page.locator(".pinFace").nth(1).click();
   await expect(page.locator(".concept .formula")).toBeVisible();
-  await expect(page.locator('.bookPane [data-page="147"]')).toBeVisible({
+  await expect(page.locator(".study .nativeText p")).toBeVisible();
+  await expect(page.locator(".study .pdfPaper")).toHaveCount(0);
+  await page.locator(".sourcePicker .bookJump:visible").click();
+  await expect(page.locator('.shelf [data-page="147"] canvas')).toBeVisible({
     timeout: 15000,
   });
+  await page.keyboard.press("Escape");
   await page.locator(".pinFace").nth(2).click();
   await page.locator(".textbookExample .showSurface").click();
   const r = page.getByLabel("r =", { exact: true });

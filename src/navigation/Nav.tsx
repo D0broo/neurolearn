@@ -1,3 +1,5 @@
+import { BookOpenText } from "lucide-react";
+import { encyclopediaTitle } from "../encyclopedia/title";
 import { ModeBar, CourseMenu } from "../school/School";
 import { LanguagePicker } from "./LanguagePicker";
 import { useLayoutEffect, useMemo } from "react";
@@ -58,7 +60,7 @@ function IndexMark() {
   );
 }
 function NavigationLinks({ mobile = false }: { mobile?: boolean }) {
-  const { path, school } = useApp();
+  const { path, school, lang } = useApp();
   const t = useText();
   const settings = t("Настройки атмосферы|Налаштування атмосфери");
   return (
@@ -67,6 +69,17 @@ function NavigationLinks({ mobile = false }: { mobile?: boolean }) {
         <LiquidKey onClick={() => go("/")}>
           <House />
           {t("На главную|На головну")}
+        </LiquidKey>
+      )}
+      {path !== "/encyclopedia" && (
+        <LiquidKey
+          className="navbtn refKey"
+          aria-label={encyclopediaTitle[lang]}
+          title={encyclopediaTitle[lang]}
+          onClick={() => go("/encyclopedia")}
+        >
+          <BookOpenText />
+          {mobile && <span>{encyclopediaTitle[lang]}</span>}
         </LiquidKey>
       )}
       {!path.endsWith("/lab") && (
@@ -152,18 +165,23 @@ export function Header() {
     document.documentElement.lang = lang;
     localStorage.setItem("language", lang);
     document.title =
-      t(
-        path.endsWith("/lab")
-          ? "Лаборатория|Лабораторія"
-          : path === "/map"
-            ? "Карта знаний|Карта знань"
-            : lesson?.title || topic?.title || section?.title || "Мозг|Мозок",
-      ) + " · NeuroLearn";
+      path === "/encyclopedia"
+        ? encyclopediaTitle[lang] + " · NeuroLearn"
+        : t(
+            path.endsWith("/lab")
+              ? "Лаборатория|Лабораторія"
+              : path === "/map"
+                ? "Карта знаний|Карта знань"
+                : lesson?.title ||
+                  topic?.title ||
+                  section?.title ||
+                  "Мозг|Мозок",
+          ) + " · NeuroLearn";
   }, [lang, path]);
   const parent =
     school && !topic
       ? "Школа"
-      : path === "/lab"
+      : path === "/lab" || path === "/encyclopedia"
         ? "На главную|На головну"
         : path === "/map"
           ? "Назад"

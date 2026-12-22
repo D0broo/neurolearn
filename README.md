@@ -7,11 +7,23 @@
   </picture>
 </a>
 
-**School and university mathematics · 194 interactive lessons · 8 languages**
+**Explore mathematics through 194 interactive lessons, two labs and a searchable encyclopedia.**
 
-[**School**](https://neurolearn.maluta896.workers.dev/school) &nbsp; · &nbsp; [**University**](https://neurolearn.maluta896.workers.dev/) &nbsp; · &nbsp; [Knowledge map](https://neurolearn.maluta896.workers.dev/map) &nbsp; · &nbsp; [Українською](docs/uk.md) &nbsp; · &nbsp; [По-русски](docs/ru.md)
+[**School**](https://neurolearn.maluta896.workers.dev/school) · [**University**](https://neurolearn.maluta896.workers.dev/) · [**Encyclopedia**](https://neurolearn.maluta896.workers.dev/encyclopedia) · [**Knowledge map**](https://neurolearn.maluta896.workers.dev/map)
+
+English · [Українською](docs/uk.md) · [По-русски](docs/ru.md)
 
 </div>
+
+## Try a problem
+
+**What happens to the hypotenuse when you double just one leg?** Open the [Pythagorean theorem](https://neurolearn.maluta896.workers.dev/encyclopedia?tab=planimetry&q=Pythagorean+theorem), change a side length and compare the diagram with the equation. Follow the lesson link to practice.
+
+[![Interactive Pythagorean theorem with a diagram and editable values](docs/assets/encyclopedia.png)](https://neurolearn.maluta896.workers.dev/encyclopedia?tab=planimetry&q=Pythagorean+theorem)
+
+The [encyclopedia](https://neurolearn.maluta896.workers.dev/encyclopedia) brings together definitions, symbols, theorems and formulas. Search by name or expression, filter by lesson and star entries to revisit them. The 17 topic tables include [plane geometry](https://neurolearn.maluta896.workers.dev/encyclopedia?tab=planimetry), trigonometry, probability, derivatives and integrals.
+
+## Choose a course
 
 <table>
   <tr>
@@ -28,30 +40,27 @@
   </tr>
 </table>
 
-## School
+## Inside a lesson
 
-Choose a subject, then a topic. Each lesson pairs a short explanation with a textbook example, practice and a model you can adjust.
+Choose a neuron on the lesson map. Its four sections take you from prerequisites to theory, worked examples and independent practice.
 
-| Subject | Try it |
-| :--- | :--- |
-| [Algebra](https://neurolearn.maluta896.workers.dev/school/algebra) | [Explore percentages](https://neurolearn.maluta896.workers.dev/school/algebra/fractions/percent). A price rises by 20% and then falls by 20%. Does it return to the starting price? |
-| [Geometry](https://neurolearn.maluta896.workers.dev/school/geometry) | [Rotate a pyramid](https://neurolearn.maluta896.workers.dev/school/geometry/solids/pyramid/2#lab). Keep the base fixed and increase the height. What happens to the slant height? |
+- [Parallelograms and rhombuses](https://neurolearn.maluta896.workers.dev/school/geometry/figures/quadrilaterals/1) · Prove that a quadrilateral is a parallelogram using its diagonals.
+- [Trigonometric identities](https://neurolearn.maluta896.workers.dev/school/algebra/functions/trigonometry/4) · Expand a group of formulas and compare the signs for sums and differences.
+- [Limits of functions](https://neurolearn.maluta896.workers.dev/analysis/limits/function) · Follow the definition and check your understanding with a worked example.
 
-[![The school lab with a square pyramid, editable dimensions and a cross-section control](docs/assets/school-lab.png)](https://neurolearn.maluta896.workers.dev/school/geometry/solids/pyramid/2#lab)
+Read the explanations in **English, Ukrainian, Russian or German**. Use the flag in the header or the mobile menu to switch languages. **Open original** loads the relevant page of the Ukrainian textbook on demand.
 
-## University
+## Experiment in the labs
 
-**16** topics &nbsp; · &nbsp; **55** lessons &nbsp; · &nbsp; **165** worked examples &nbsp; · &nbsp; **279** practice problems
-
-| Subject | Lessons | Try an experiment |
-| :--- | ---: | :--- |
-| [Calculus](https://neurolearn.maluta896.workers.dev/analysis) | 21 | [Drag B toward A](https://neurolearn.maluta896.workers.dev/analysis/derivatives/derivative#lab) and watch a secant approach the tangent. |
-| [Linear algebra & analytic geometry](https://neurolearn.maluta896.workers.dev/algebra) | 20 | [Change the coefficients](https://neurolearn.maluta896.workers.dev/algebra/curves/surfaces#3d) and compare cross sections of different surfaces. |
-| [Functional analysis](https://neurolearn.maluta896.workers.dev/functional) | 14 | [Change the sign of *q*](https://neurolearn.maluta896.workers.dev/functional/mappings/contraction#lab) and see how the iterates approach a fixed point. |
-
-[Follow the path to integrals](https://neurolearn.maluta896.workers.dev/map?topic=integrals) through functions, limits and derivatives. Use <kbd>Ctrl</kbd> + <kbd>K</kbd> to search lessons and [course materials](docs/guide.md#course-materials). In the [laboratory](https://neurolearn.maluta896.workers.dev/lab), you can enter your own equations, functions, matrices, integrals and vectors, then save experiments in your browser.
+| Open a model | What to try |
+| --- | --- |
+| [Pyramid](https://neurolearn.maluta896.workers.dev/school/geometry/solids/pyramid/2#lab) | Keep the base fixed and increase the height. How does the slant height change? |
+| [Derivative](https://neurolearn.maluta896.workers.dev/analysis/derivatives/derivative#lab) | Drag B toward A and watch the secant approach the tangent. |
+| [Quadric surfaces](https://neurolearn.maluta896.workers.dev/algebra/curves/surfaces#3d) | Move the cutting plane through the narrowest part of a hyperboloid. |
+| [Contraction mapping](https://neurolearn.maluta896.workers.dev/functional/mappings/contraction#lab) | Change the sign of the contraction factor and compare the paths toward the fixed point. |
 
 <div align="center">
+
 <a href="https://neurolearn.maluta896.workers.dev/lab">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/laboratory-still.webp">
@@ -90,24 +99,9 @@ Choose a subject, then a topic. Each lesson pairs a short explanation with a tex
 
 </details>
 
-## Languages
+## Guides
 
-Select the flag in the header to switch languages. On a phone, open the menu beside Search first. NeuroLearn remembers your choice in this browser.
-
-<p align="center">
-  <a href="https://neurolearn.maluta896.workers.dev/analysis/limits"><img src="docs/assets/language-menu.webp" width="65%" alt="The language menu on the limits lesson map in light mode"></a>
-  <a href="https://neurolearn.maluta896.workers.dev/analysis/limits"><img src="docs/assets/language-mobile.webp" width="33.5%" alt="The same eight languages in the mobile menu in dark mode"></a>
-</p>
-
-<div align="center">
-
-Русский · Українська · English · Deutsch · Français · Español · 简体中文 · Italiano
-
-<img src="docs/assets/divider.svg" width="720" alt="">
-
-[Course guide](docs/guide.md) &nbsp; · &nbsp; [Book index](docs/guide.md#course-materials) &nbsp; · &nbsp; [Developer guide](docs/development.md)
-
-</div>
+[Course guide](docs/guide.md) · [Book index](docs/guide.md#course-materials) · [Developer guide](docs/development.md)
 
 ## Run locally
 

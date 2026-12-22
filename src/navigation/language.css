@@ -166,6 +166,3 @@ body #root .mobileNav .localePicker {
   header[data-compact="true"] .mast .brand { font-size: 14px; }
   header[data-compact="true"] .mast .brand svg { width: 24px; }
 }
-:lang(zh) {
-  --mono: "Math Symbols","Minecraft Rus","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
-}

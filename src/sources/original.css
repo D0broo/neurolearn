@@ -1,0 +1,54 @@
+.reader .sourcePicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 22px 0 6px;
+  padding-top: 16px;
+  border-top: 1px solid #8298ae54;
+  max-width: 100%;
+  font: 13px/1.45 var(--mono);
+}
+.reader .sourcePicker .bookJump {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.sourcePicker select,
+.sourcePicker > span {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  color: inherit;
+}
+.sourcePicker select {
+  flex: 1 1 96px;
+  text-overflow: ellipsis;
+  min-height: 38px;
+  padding: 6px;
+  background: #64849b19;
+  border: 1px solid #64849b42;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.sourcePicker select option {
+  color: #182939;
+  background: #f9fbfe;
+}
+.sourcePicker > span:last-child {
+  opacity: 0.75;
+  font-size: 11px;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .reader .sourcePicker {
+    gap: 8px;
+  }
+  .reader .sourcePicker .bookJump {
+    width: 100%;
+    justify-content: center;
+  }
+}

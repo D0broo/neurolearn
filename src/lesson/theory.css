@@ -1,0 +1,116 @@
+.lessonTheory {
+  --wash: color-mix(in srgb, var(--brand-accent) 7%, transparent);
+  --edge: color-mix(in srgb, var(--brand-accent) 25%, transparent);
+  margin-block: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lessonTheory .nativeText small,
+.lessonTheory .theoryBlock small {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--brand-accent);
+  font: 13px/1.45 var(--mono);
+  text-transform: uppercase;
+}
+.lessonTheory .nativeText svg,
+.reader .lessonTheory summary svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+.reader article .lessonTheory p {
+  font: 16px/1.65 var(--mono);
+  margin: 10px 0 14px;
+}
+.lessonTheory .theoryBlock {
+  padding: 14px 0 0;
+  margin: 16px 0 0;
+  min-width: 0;
+  border-top: 1px solid var(--edge);
+}
+.reader .lessonTheory details {
+  margin: 8px 0;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.reader .lessonTheory summary {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  width: 100%;
+  padding: 13px;
+  align-items: center;
+  color: var(--brand-accent);
+  background: var(--wash);
+  font: 14px/1.45 var(--mono);
+  cursor: pointer;
+}
+.reader .lessonTheory summary:hover,
+.reader .lessonTheory details[open] > summary {
+  background: color-mix(in srgb, var(--brand-accent) 13%, transparent);
+}
+.reader .lessonTheory summary:focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: -2px;
+}
+.reader .lessonTheory summary > span {
+  margin-left: auto;
+  font-size: 12px;
+}
+.reader .lessonTheory summary > span + svg {
+  margin-left: 4px;
+}
+.reader .lessonTheory summary svg {
+  margin-left: auto;
+}
+.reader .lessonTheory details[open] > summary svg {
+  transform: rotate(180deg);
+}
+.reader .lessonTheory .nativeRule {
+  padding: 4px 0;
+}
+.reader .lessonTheory details > .nativeRule,
+.reader .lessonTheory details > p {
+  padding: 5px 12px;
+}
+.reader article .lessonTheory .formula {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  font-size: clamp(15px, 1.3vw, 19px);
+  margin: 6px 0;
+  padding: 9px 12px;
+}
+.reader article .lessonTheory .nativeRule .ruleDomain .formula {
+  margin-top: 0;
+  font-size: 14px;
+  background: transparent;
+  border: 0;
+  padding: 2px 8px 6px;
+}
+.reader article .lessonTheory .ruleExample .formula {
+  background: var(--wash);
+  border-color: var(--brand-accent);
+}
+.lessonTheory .ruleExample {
+  margin: 12px 0;
+}
+.reader .lessonTheory .nativeRule details {
+  margin: 10px 0;
+}
+@media (max-width: 600px) {
+  .reader article .lessonTheory p {
+    font-size: 15px;
+  }
+  .reader article .lessonTheory .formula {
+    font-size: 14px;
+    padding: 7px;
+  }
+  .reader .lessonTheory summary {
+    font-size: 13px;
+  }
+}

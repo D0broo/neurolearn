@@ -40,7 +40,7 @@ To run a targeted browser test, use `npm run e2e -- tests/laboratory.spec.ts`. F
 
 ## School content
 
-The [school catalogue](../src/school/catalog.ts) maps stable lesson paths to algebra and geometry branches. [Readings](../src/school/readings.ts) connect lessons to textbook pages and formulas. Keep the keys in the eight notes files aligned with the lesson titles. The [school book index](../src/school/books.ts) maps printed references to the split PDFs.
+The [school catalogue](../src/school/catalog.ts) maps stable lesson paths to algebra and geometry branches. [Readings](../src/school/readings.ts) connect lessons to textbook pages and formulas. Keep the keys in the four active notes files aligned with the lesson titles. The [lesson explanations](../src/school/theory) use numeric reading IDs. Check Russian, Ukrainian, English and German when changing a lesson. The [school book index](../src/school/books.ts) maps printed references to the split PDFs.
 
 With the dev server running, use `npx playwright test tests/school.spec.ts tests/practice.spec.ts --workers=2` to check translations, lesson mappings, models and answer validation.
 
@@ -50,7 +50,7 @@ With the dev server running, use `npx playwright test tests/school.spec.ts tests
 2. Use unique URL-safe topic slugs and lesson IDs. Add the topic’s direct prerequisites and positions for both orientations in [paths.ts](../src/knowledge/paths.ts). Keep the graph acyclic. Check the symbol order and available puzzle pieces in [Topics](../src/brain/Topics.tsx).
 3. Write text fields in the order `Russian|Ukrainian`. For the other six languages, use the Russian phrase as the key in each [translation file](../src/i18n/locales). Keep formula fields as raw TeX. Lines beginning with `$` in `theory` and `proof` are standalone formulas. Include a goal, prerequisites, a common error in `caution` and the expandable explanation’s `detailTitle`.
 4. For the main example, each step contains a title, formula and reason. Add two more entries in `examples` with a goal, problem, hint, working pairs and answer. Each practice entry holds a reference or question, a TeX problem, a solution and an explanation. Keep printed exercise numbers distinct from self-checks written for the site.
-5. Add the model and book destinations described below. Run the checks, open the lesson in all eight languages and refresh the course totals in the [overview](../README.md) and localized guides.
+5. Add the model and book destinations described below. Run the checks, open the lesson in all four languages and refresh the course totals in the [overview](../README.md) and localized guides.
 
 ### Lesson models
 

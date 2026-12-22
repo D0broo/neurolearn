@@ -6,13 +6,10 @@ import { languages, loadLanguage, type Language } from "../i18n/language";
 import ru from "flag-icons/flags/1x1/ru.svg";
 import uk from "flag-icons/flags/1x1/ua.svg";
 import en from "flag-icons/flags/1x1/gb.svg";
-import de from "flag-icons/flags/1x1/de.svg";
-import fr from "flag-icons/flags/1x1/fr.svg";
-import es from "flag-icons/flags/1x1/es.svg";
-import zh from "flag-icons/flags/1x1/cn.svg";
-import it from "flag-icons/flags/1x1/it.svg";
 
-const flags = { ru, uk, en, de, fr, es, zh, it };
+import de from "flag-icons/flags/1x1/de.svg";
+
+const flags = { ru, uk, en, de };
 const choices = Object.keys(languages) as Language[];
 
 function Flag({ code }: { code: Language }) {

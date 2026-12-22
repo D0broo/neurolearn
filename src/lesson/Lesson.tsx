@@ -28,9 +28,11 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { type Lesson, go, openSurface, useApp, useText } from "../app/model";
-import { BookExample, TheoryPages } from "../school/BookStudy";
+import { lazy, Suspense } from "react";
+import { BookExample } from "../school/BookStudy";
 import { Formula } from "./Formula";
 
+const LessonTheory = lazy(() => import("./LessonTheory"));
 function Copy({ lines }: { lines: string[] }) {
   const t = useText();
   return lines.map((x, i) =>
@@ -603,12 +605,10 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
                     <p>{t(l.caution)}</p>
                   </div>
                   {l.id === "function" && <Diagram />}
-                  {l.school ? (
-                    <TheoryPages
-                      unit={l.school}
-                      active={active === 1 && !panel}
-                    />
-                  ) : (
+                  <Suspense fallback={<span>…</span>}>
+                    <LessonTheory key={l.title} lesson={l} />
+                  </Suspense>
+                  {!l.school && (
                     <>
                       <More label={l.detailTitle}>
                         <Copy lines={l.proof} />
@@ -624,10 +624,7 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
               {visited.includes(2) && (
                 <>
                   {l.school ? (
-                    <BookExample
-                      unit={l.school}
-                      active={active === 2 && !panel}
-                    />
+                    <BookExample unit={l.school} />
                   ) : (
                     <>
                       <Walk l={l} />
