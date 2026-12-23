@@ -3,6 +3,7 @@ import { placement } from "./tables";
 import { reading } from "../school/readings";
 import { schoolOffsets } from "../school/books";
 import { courseBooks, type BookId } from "../sources/books";
+import { extensions } from "./extensions";
 import { schoolRules } from "./schoolRules";
 import { universityRules } from "./universityRules";
 import { trigonometry } from "./trigonometry";
@@ -365,6 +366,17 @@ export function catalog(topics: Course, t: Text, l: Label, only?: Lesson) {
   for (const [id, page, items] of schoolRules)
     append(byNumber.get(id)!, page, items);
   for (const [id, page, items] of universityRules) append(id, page, items);
+  for (const [id, math, title, condition] of extensions) {
+    const lesson = typeof id === "number" ? byNumber.get(id)! : id;
+    add({
+      lesson,
+      math,
+      title,
+      condition,
+      kind: "formula",
+      id: "extra/" + id + "/" + math,
+    });
+  }
   return list;
 }
 // Keep symbolic queries case-insensitive and tolerate common word forms in both course languages.

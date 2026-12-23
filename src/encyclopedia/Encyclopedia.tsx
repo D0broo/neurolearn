@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState, useEffect, useRef } from "react";
 import {
+  List,
   BookOpenText,
   Search,
   X,
@@ -56,10 +57,13 @@ import { encyclopediaTitle } from "./title";
 import { Curve } from "./Curve";
 import { Quadrilateral, RightTriangle } from "./Quadrilateral";
 import { Angles } from "./Angles";
+import { numberOf } from "../school/readings";
+import { relatedReading } from "./tables";
 import { schoolOffsets } from "../school/books";
 import { read } from "../app/model";
 import { LessonNotes } from "./LessonNotes";
 import "./encyclopedia.css";
+import { FormulaSheet, sheetText } from "./FormulaSheet";
 
 const filters = {
   all: LibraryBig,
@@ -115,10 +119,17 @@ function fits(e: Entry, key: Filter, stars: string[]) {
     case "uni":
       return !e.school;
     case "formula":
-      return ["formula", "derivative", "integral", "trig"].includes(e.kind);
+      return !!e.location || e.kind !== "symbol";
     default:
       return e.kind === key;
   }
+}
+function inGroup(e: Entry, key: Filter, group: string) {
+  if (!group) return true;
+  if (key === "formula" && isTable(group)) return fits(e, group, []);
+  if (e.unit.school && relatedReading(group, numberOf(e.unit.school)))
+    return true;
+  return sectionFor(e, key).id === group;
 }
 function sectionFor(e: Entry, key: Filter) {
   if ((isTable(key) || key === "school") && e.location)
@@ -304,7 +315,8 @@ export default function Encyclopedia() {
   }, [all, stars, key]);
   const options = useMemo(() => {
     const groups = new Map<string, string>(),
-      lessons = new Map<string, string>();
+      lessons = new Map<string, string>(),
+      subtopics = new Map<string, string>();
     for (const e of scope) {
       const area = sectionFor(e, key);
       const prefix =
@@ -314,7 +326,11 @@ export default function Encyclopedia() {
             ? ""
             : l(e.school ? "school" : "uni") + " · ";
       groups.set(area.id, prefix + area.label);
-      if (!group || area.id === group) lessons.set(e.path, e.lesson);
+      if (inGroup(e, key, group)) {
+        lessons.set(e.path, e.lesson);
+        if (group && e.title !== e.lesson && !subtopics.has(e.title))
+          subtopics.set(e.title, e.id);
+      }
     }
     return {
       groups:
@@ -322,23 +338,32 @@ export default function Encyclopedia() {
           ? groups
           : new Map([...groups].sort((a, b) => a[1].localeCompare(b[1], lang))),
       lessons,
+      subtopics: new Map([...subtopics].map(([title, id]) => [id, title])),
     };
   }, [scope, key, l, group, lang]);
   useEffect(() => {
-    if (group && !options.groups.has(group)) groupBy("");
-    else if (unit && !options.lessons.has(unit)) filterUnit("");
+    if (
+      group &&
+      !(key === "formula" && isTable(group)) &&
+      !options.groups.has(group)
+    )
+      groupBy("");
+    else if (unit && !options.lessons.has(unit) && !options.subtopics.has(unit))
+      filterUnit("");
   }, [options, unit, group]);
   const results = useMemo(
     () =>
       match(
         scope.filter(
           (e) =>
-            (!group || sectionFor(e, key).id === group) &&
-            (!unit || e.path === unit),
+            inGroup(e, key, group) &&
+            (!unit ||
+              e.path === unit ||
+              e.title === options.subtopics.get(unit)),
         ),
         q,
       ),
-    [q, scope, key, group, unit],
+    [q, scope, key, group, unit, options],
   );
   const scopeLabel = l(
     isTable(key) || key === "school" ? "allSections" : "topics",
@@ -351,7 +376,10 @@ export default function Encyclopedia() {
     [all, stars],
   );
   const current = results.find((e) => e.id === selected) ?? results[0];
-  const detail = !!current && (!small || !!selected);
+  const [listMode, setListMode] = useState(initial.get("view") === "list");
+  const sheet = key === "formula" && !listMode;
+  const detail = !!current && ((!small && !sheet) || current.id === selected);
+  const viewLabel = sheetText[lang][sheet ? 4 : 0];
   const list = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   useEffect(viewReady, []);
@@ -385,6 +413,7 @@ export default function Encyclopedia() {
   }, [key, menu]);
   useEffect(() => {
     const query = new URLSearchParams();
+    if (key === "formula" && listMode) query.set("view", "list");
     if (key !== "all") query.set("tab", key);
     if (q) query.set("q", q);
     if (group) query.set("topic", group);
@@ -396,11 +425,11 @@ export default function Encyclopedia() {
         "",
         location.pathname + (query.size ? "?" + query : ""),
       );
-  }, [selected, q, key, group, unit]);
+  }, [selected, q, key, group, unit, listMode]);
   useEffect(() => {
     if (list.current) list.current.scrollTop = 0;
     more(32);
-  }, [key, q, group, unit]);
+  }, [key, q, group, unit, sheet]);
   useEffect(() => {
     if (!initial.has("id")) return;
     const idx = results.findIndex((e) => e.id === initial.get("id"));
@@ -468,7 +497,11 @@ export default function Encyclopedia() {
     );
   }
   return (
-    <section className="refShell" data-detail={small && detail}>
+    <section
+      className="refShell"
+      data-sheet={sheet}
+      data-detail={small && detail}
+    >
       <div className="refHead">
         <h1>
           <BookOpenText />
@@ -584,6 +617,15 @@ export default function Encyclopedia() {
               }}
             >
               <option value="">{scopeLabel}</option>
+              {key === "formula" && (
+                <optgroup label={l("tables")}>
+                  {tableKeys.map((k) => (
+                    <option key={k} value={k}>
+                      {l(k)}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
               {[...options.groups].map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
@@ -599,51 +641,90 @@ export default function Encyclopedia() {
               }}
             >
               <option value="">{l("lessons")}</option>
+              {options.subtopics.size > 0 && (
+                <optgroup label={l("topics")}>
+                  {[...options.subtopics].map(([id, title]) => (
+                    <option key={id} value={id}>
+                      {title}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
               {[...options.lessons].map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
                 </option>
               ))}
             </select>
+            {key === "formula" && (
+              <button
+                className="sheetToggle"
+                title={viewLabel}
+                aria-label={viewLabel}
+                onClick={() => {
+                  select("");
+                  setListMode(!listMode);
+                }}
+              >
+                {sheet ? <List /> : <BookOpenText />}
+              </button>
+            )}
           </div>
           <div className="refRows" ref={list}>
-            {results.slice(0, limit).map((e, i) => (
-              <Fragment key={e.id}>
-                {(isTable(key) || key === "school") &&
-                  !group &&
-                  !unit &&
-                  !q.trim() &&
-                  (i === 0 ||
-                    sectionFor(results[i - 1], key).id !==
-                      sectionFor(e, key).id) && (
-                    <h3 className="refSection">
-                      {options.groups.get(sectionFor(e, key).id)}
-                    </h3>
-                  )}
-                <div
-                  className="refRow"
-                  aria-current={current === e && (!small || !!selected)}
-                >
-                  <button className="refSelect" onClick={() => select(e.id)}>
-                    <span>{e.title}</span>
-                    {isTable(key) && splitEquation(e.math) ? (
-                      <div className="refEquation">
-                        <Formula value={e.math.split("=")[0]} />
-                        <span>=</span>
-                        <Formula value={e.math.split("=")[1]} />
-                      </div>
-                    ) : (
-                      <Formula value={e.math} />
-                    )}
+            {sheet && current ? (
+              <FormulaSheet
+                table={isTable(group) ? group : undefined}
+                entries={results}
+                lang={lang}
+                select={select}
+                selected={selected}
+                star={star}
+                showSquares={!q.trim() && !group && !unit}
+              />
+            ) : (
+              <>
+                {results.slice(0, limit).map((e, i) => (
+                  <Fragment key={e.id}>
+                    {(isTable(key) || key === "school") &&
+                      !group &&
+                      !unit &&
+                      !q.trim() &&
+                      (i === 0 ||
+                        sectionFor(results[i - 1], key).id !==
+                          sectionFor(e, key).id) && (
+                        <h3 className="refSection">
+                          {options.groups.get(sectionFor(e, key).id)}
+                        </h3>
+                      )}
+                    <div
+                      className="refRow"
+                      aria-current={current === e && (!small || !!selected)}
+                    >
+                      <button
+                        className="refSelect"
+                        onClick={() => select(e.id)}
+                      >
+                        <span>{e.title}</span>
+                        {isTable(key) && splitEquation(e.math) ? (
+                          <div className="refEquation">
+                            <Formula value={e.math.split("=")[0]} />
+                            <span>=</span>
+                            <Formula value={e.math.split("=")[1]} />
+                          </div>
+                        ) : (
+                          <Formula value={e.math} />
+                        )}
+                      </button>
+                      {star(e)}
+                    </div>
+                  </Fragment>
+                ))}
+                {results.length > limit && (
+                  <button className="refMore" onClick={() => more(limit + 32)}>
+                    {l("more")} +{Math.min(32, results.length - limit)}
                   </button>
-                  {star(e)}
-                </div>
-              </Fragment>
-            ))}
-            {results.length > limit && (
-              <button className="refMore" onClick={() => more(limit + 32)}>
-                {l("more")} +{Math.min(32, results.length - limit)}
-              </button>
+                )}
+              </>
             )}
             {!current && (
               <div className="refEmpty">
@@ -679,7 +760,7 @@ export default function Encyclopedia() {
               select(current.id);
             }}
           />
-        ) : (
+        ) : sheet ? null : (
           <div className="refBlank">
             <BookOpenText />
           </div>

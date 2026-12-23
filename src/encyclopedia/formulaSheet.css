@@ -1,0 +1,150 @@
+.refScope .sheetToggle {
+  padding: 8px;
+  color: var(--bright);
+  background: var(--tint);
+  border-radius: 6px;
+}
+.refScope .sheetToggle:hover {
+  background: var(--rule);
+}
+@media (min-width: 931px) {
+  .refShell[data-sheet="true"] .refIndex:last-child {
+    grid-column: 2/-1;
+  }
+  .refShell[data-sheet="true"] .refTools .refBack {
+    display: inline-flex;
+    margin-right: auto;
+  }
+  .refShell[data-sheet="true"] .refTools > span {
+    display: none;
+  }
+}
+.refShell[data-sheet="true"] .refRows {
+  container-type: inline-size;
+  background: var(--sheet);
+}
+.formulaSheet {
+  margin: auto;
+  max-width: 1180px;
+  padding: clamp(10px, 3cqw, 36px);
+  --band: color-mix(in srgb, var(--text) 18%, var(--lift));
+  --strip: color-mix(in srgb, var(--text) 9%, var(--lift));
+}
+.formulaSheet h2,
+.formulaSheet h3,
+.formulaSheet h4,
+.formulaSheet table {
+  font:
+    bold 18px/1.35 Georgia,
+    "Times New Roman",
+    serif;
+  color: var(--text);
+}
+.formulaSheet h2 {
+  text-align: center;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0 0 14px;
+}
+.formulaSheet h3,
+.formulaSheet h4 {
+  background: var(--band);
+  padding: 3px 12px;
+  margin: 0 0 10px;
+}
+.formulaSheet section h3 {
+  text-transform: uppercase;
+  letter-spacing: 0.035em;
+  margin: 24px 0 16px;
+}
+.formulaSheet h4 {
+  background: var(--strip);
+  margin-bottom: 4px;
+}
+.squareChart > div {
+  overflow: auto;
+}
+.squareChart table {
+  width: 100%;
+  border-collapse: collapse;
+  font-weight: 400;
+  font-family: "Times New Roman", serif;
+  font-variant-numeric: tabular-nums;
+}
+.squareChart :is(td, th) {
+  border: 1px solid color-mix(in srgb, var(--text) 60%, transparent);
+  padding: 1px 5px;
+  text-align: center;
+  font-weight: 400;
+}
+.squareChart th {
+  background: var(--strip);
+}
+.squareChart thead tr:first-child th:first-child,
+.squareChart tbody th {
+  background: var(--band);
+}
+.squareChart td:hover {
+  color: var(--lift);
+  background: var(--bright);
+}
+.sheetColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 3cqw;
+}
+.sheetBlock {
+  min-width: 0;
+}
+.sheetLine {
+  display: flex;
+  align-items: center;
+}
+.sheetLine:hover,
+.sheetLine:focus-within,
+.sheetLine:has([aria-current="true"]) {
+  background: var(--tint);
+}
+.sheetLine .sheetPick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  padding: 2px 6px;
+  gap: 0 12px;
+}
+.sheetPick .katex-display > .katex {
+  text-align: left;
+}
+.sheetPick .formula {
+  padding: 3px 0;
+  font-size: 16px;
+}
+.sheetPick .formula + .formula {
+  font-size: 14px;
+  color: var(--sub);
+}
+@media (hover: hover) {
+  .sheetLine:not(:hover, :focus-within) .refStar[aria-pressed="false"] {
+    opacity: 0;
+  }
+}
+@container (max-width:730px) {
+  .sheetColumns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .formulaSheet :is(h2, h3, h4) {
+    font-size: 16px;
+  }
+  .squareChart table {
+    font-size: clamp(11px, 3.4cqw, 16px);
+  }
+  .squareChart :is(td, th) {
+    padding: 3px 1px;
+  }
+  .sheetPick .formula {
+    font-size: 14px;
+  }
+}

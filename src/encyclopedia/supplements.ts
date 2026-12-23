@@ -122,6 +122,44 @@ topic(87, 349, "definition", "stdValue")(m`\sigma=\sqrt D`);
 topic(
   52,
   374,
+  "definition",
+  "triangleDefinition",
+)(m`\triangle ABC,\quad C\notin\overleftrightarrow{AB}`, {
+  note: "triangleNote",
+});
+topic(52, 374, "formula", "trianglePerimeter")(m`P=a+b+c,\quad p=\frac{P}{2}`);
+topic(76, 375, "definition", "triMedian", m`M\in BC,\quad BM=MC`)(m`m_a=AM`);
+topic(
+  76,
+  375,
+  "theorem",
+  "triMedian",
+  m`M=\tfrac{B+C}{2},\quad G=\tfrac{A+B+C}{3}`,
+)(m`AG=\frac23 m_a,\quad GM=\frac13 m_a`);
+topic(
+  76,
+  375,
+  "definition",
+  "triHeight",
+  m`H\in\overleftrightarrow{BC},\quad AH\perp BC`,
+)(m`h_a=AH=\frac{2S}{a}`);
+topic(
+  76,
+  375,
+  "formula",
+  "bisectorLength",
+  m`D\in BC,\quad\angle BAD=\angle DAC`,
+)(m`AD=\frac{2bc\cos(A/2)}{b+c}`);
+topic(
+  76,
+  375,
+  "formula",
+  "bisectorLength",
+  m`p=\frac{a+b+c}{2}`,
+)(m`\ell_a=\frac{2\sqrt{bc\,p(p-a)}}{b+c}`);
+topic(
+  52,
+  374,
   "theorem",
   "outsideAngle",
 )(m`\gamma_{\rm ext}=\alpha+\beta>\max(\alpha,\beta)`, {

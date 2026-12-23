@@ -121,6 +121,44 @@ type Location = {
   heading: string | null;
   order: number;
 };
+// The course spreads triangles across congruence, areas, similarity and trigonometry.
+// Include related lessons in topic filters without moving their original cards.
+const topicReadings: Record<string, readonly number[]> = {
+  triangles: [52, 53, 54, 55, 56, 72, 74, 75, 76, 92, 93],
+  quadrilaterals: [17, 19, 69, 70, 71, 77],
+  circle: [34, 35, 57, 58, 89, 94],
+  areas: [19, 35, 69, 71, 73, 76, 77, 94],
+  perimeter: [17, 18, 19, 34, 52, 69, 77],
+  angles: [15, 16, 50, 51, 52, 58],
+  lines: [38, 39, 50, 51],
+  similarity: [32, 33, 72, 73, 96],
+  coordinates: [36, 37, 88, 89, 90, 95, 96],
+  vectors: [90, 91, 118],
+  vectors3: [90, 91, 117, 118],
+  prism: [20, 131, 132],
+  pyramid: [113, 133, 134],
+  fractions: [4, 5, 6, 23, 24, 25],
+  natural: [1, 2, 3, 21, 22],
+  percent: [10, 11, 12, 26],
+  ratio: [26, 27, 28, 32, 33],
+  powers: [62, 63, 97],
+  roots: [64, 65, 97, 100, 101],
+  quadratic: [66, 67, 68, 79, 81, 82],
+  parabola: [66, 67, 81, 82, 83, 99],
+  systems: [48, 49, 80, 83],
+  inequalities: [78, 79, 80, 99, 101, 104, 120, 124],
+  probability: [12, 86, 87, 128, 129, 130],
+  combinations: [86, 128, 129, 130],
+};
+export function relatedReading(group: string, id: number) {
+  const topic =
+    group === "planimetry-52"
+      ? "triangles"
+      : group.startsWith("/school/")
+        ? group.split("/").at(-1)
+        : undefined;
+  return !!topic && !!topicReadings[topic]?.includes(id);
+}
 const schoolIndex = new Map<number, Location>();
 for (const table of tableKeys) {
   for (const [heading, ...ids] of sections[table]) {

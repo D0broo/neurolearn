@@ -1,3 +1,4 @@
+import { extensions } from "../src/encyclopedia/extensions";
 import { sections, tableKeys, splitEquation } from "../src/encyclopedia/tables";
 import { numberOf } from "../src/school/readings";
 import { test, expect } from "@playwright/test";
@@ -32,6 +33,17 @@ function schoolTopicsWithUniversity() {
 test("Every entry has valid math, a lesson and a model", () => {
   const topics = schoolTopicsWithUniversity();
   const data = catalog(topics, (s) => s.split("|")[0], labels("ru"));
+  const byLesson = new Map(
+    data.map((e) => [e.school ? numberOf(e.unit.school!) : e.unit.id, e.path]),
+  );
+  expect(new Set(extensions.map(([lesson]) => lesson))).toEqual(
+    new Set(byLesson.keys()),
+  );
+  const formulas = new Set(data.map((e) => e.path + "|" + e.math));
+  const missing = extensions.filter(
+    ([lesson, math]) => !formulas.has(byLesson.get(lesson) + "|" + math),
+  );
+  expect(missing).toEqual([]);
   const paths = Object.entries(topics).flatMap(([url, topic]) =>
     topic.lessons.map((l) => url + "/" + l.id),
   );
@@ -299,4 +311,97 @@ test("Compact navigation opens all tables and shares a bookmark across related s
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );
+});
+
+test("formula sheet keeps the reference table, lesson details and favorites accessible", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("language", "uk"));
+  await page.goto("/encyclopedia?tab=formula");
+  await page.locator("#boot").waitFor({ state: "detached" });
+  const cells = page.locator(".squareChart td");
+  await expect(cells).toHaveCount(40);
+  expect(await cells.allTextContents()).toEqual(
+    Array.from({ length: 40 }, (_, i) => String((i + 10) ** 2)),
+  );
+  await expect(page.locator(".sheetBlock h4").first()).toContainText(
+    "скороченого множення",
+  );
+  const first = page.locator(".sheetLine").first();
+  await first.locator(".refStar").click();
+  await expect(first.locator(".refStar")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await first.locator(".sheetPick").click();
+  await expect(page.locator(".refDetail .refMain")).toBeVisible();
+  await page.locator(".refBack").click();
+  await expect(page.locator(".refDetail")).toHaveCount(0);
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(
+    await page
+      .locator(".squareChart > div")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).toBe(true);
+  await page.locator(".refScope select").last().selectOption({ index: 1 });
+  await expect(page.locator(".squareChart")).toHaveCount(0);
+  const path = await page.locator(".refScope select").last().inputValue();
+  const lesson = catalog(
+    schoolTopicsWithUniversity(),
+    (s) => s.split("|")[0],
+    labels("ru"),
+  ).filter((e) => e.path === path);
+  expect(lesson.length).toBeGreaterThan(0);
+  await expect(page.locator(".sheetBlock")).toHaveCount(
+    new Set(lesson.map((e) => e.title)).size,
+  );
+  await page.locator(".sheetToggle").click();
+  await expect(page.locator(".refRow").first()).toBeVisible();
+});
+
+test("reference sheet covers each table and exposes triangle topics", async ({
+  page,
+}) => {
+  const data = catalog(
+    schoolTopicsWithUniversity(),
+    (s) => s.split("|")[0],
+    labels("ru"),
+  );
+  await page.addInitScript(() => localStorage.setItem("language", "uk"));
+  await page.goto("/encyclopedia?tab=formula");
+  await page.locator("#boot").waitFor({ state: "detached" });
+  const group = page.locator(".refScope select").first();
+  for (const key of tableKeys) {
+    await group.selectOption(key);
+    const expected = data.filter(
+      (e) => e.location?.table === key || e.location?.related === key,
+    );
+    await expect(page.locator(".refLabel output")).toHaveText(
+      String(expected.length),
+    );
+    await page.locator(".sheetBlock").evaluateAll(async (nodes) => {
+      for (const node of nodes) {
+        node.scrollIntoView({ block: "nearest" });
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+    });
+    await expect(page.locator(".sheetLine")).toHaveCount(expected.length);
+    const ids = await page
+      .locator(".sheetLine")
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("data-entry")));
+    expect(ids.sort(), key).toEqual(expected.map((e) => e.id).sort());
+  }
+  await group.selectOption("/school/geometry/triangles/triangles");
+  const lesson = page.locator(".refScope select").last();
+  for (const title of [
+    "Означення трикутника",
+    "Медіани трикутника",
+    "Теорема про бісектрису",
+    "Площа трикутника",
+  ]) {
+    await lesson.selectOption({ label: title });
+    await expect(
+      page.locator(".sheetBlock").getByText(title, { exact: true }),
+    ).toHaveCount(1);
+  }
 });
