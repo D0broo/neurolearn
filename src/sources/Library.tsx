@@ -12,13 +12,13 @@ import {
   ChevronDown,
   ListTree,
 } from "lucide-react";
-import { panel, read, useReading, useText } from "../app/model";
+import { panel, read, useApp, useReading, useText } from "../app/model";
 import { LiquidKey } from "../app/LiquidKey";
 import { schoolBookIds } from "../school/books";
 import {
   volume,
   bookIds as studentIds,
-  books,
+  edition,
   chapterAt,
   pageLabel,
   type BookId,
@@ -38,24 +38,31 @@ const shortTitle: Record<BookId, string> = {
 const Page = lazy(() => import("./Page"));
 
 export default function Library() {
+  const lang = useApp((s) => s.lang);
   const { book, page, answerOf, heading } = useReading(),
     t = useText();
   const bookIds: BookId[] = book.startsWith("school")
     ? schoolBookIds
     : studentIds;
-  const selected = books[book],
-    current = chapterAt(book, answerOf ?? page);
+  const selected = edition(book, lang),
+    current = chapterAt(book, answerOf ?? page, selected.chapters);
   const [zoom, setZoom] = useState(1),
     [sidebar, show] = useState(false),
     [filter, query] = useState("");
   const close = useRef<HTMLButtonElement>(null);
   const toc = useRef<HTMLDivElement>(null);
-  const { url, index } = volume(book, page);
+  const { url, index } = volume(book, page, lang);
   const source = url + "#page=" + index;
-  const scan = book === "problems" || book.startsWith("school");
+  const spreadScan = book === "problems" && lang === "uk";
+  const scan = spreadScan || book.startsWith("school");
   const jump = (n: number, forChapter?: number) => {
     if (Number.isInteger(n) && n >= 1 && n <= selected.pages) {
-      read(book, n, forChapter);
+      useReading.setState({
+        book,
+        page: n,
+        answerOf: forChapter,
+        heading: undefined,
+      });
       show(false);
     }
   };
@@ -120,7 +127,7 @@ export default function Library() {
           <small>
             {t("Издание|Видання")}{" "}
             {String(bookIds.indexOf(book) + 1).padStart(2, "0")} / 0
-            {bookIds.length} · UA
+            {bookIds.length} · {lang === "uk" ? "UA" : lang.toUpperCase()}
           </small>
           <span className="fullBookName">{t(selected.title)}</span>
           <span className="shortBookName">{t(shortTitle[book])}</span>
@@ -137,7 +144,7 @@ export default function Library() {
           >
             {bookIds.map((id) => (
               <option key={id} value={id}>
-                {t(books[id].title)} ({books[id].pages})
+                {t(edition(id, lang).title)} ({edition(id, lang).pages})
               </option>
             ))}
           </select>
@@ -209,7 +216,7 @@ export default function Library() {
           ))}
           {!chapters.length && <p>{t("Нет совпадений|Збігів немає")}</p>}
         </div>
-        {scan && (
+        {spreadScan && (
           <small className="scanNote">
             {t(
               "В оглавлении указаны печатные страницы. В PDF на одном развороте две страницы.|У змісті вказано друковані сторінки. У PDF на одному розвороті дві сторінки.",
@@ -235,15 +242,16 @@ export default function Library() {
             <div className="pdfFrame">{t("Загрузка…|Завантаження…")}</div>
           }
         >
-          {(book === "schoolAlgebra" && page === 218) ||
-          (book === "schoolGeometry" && page === 58) ? (
+          {lang === "uk" &&
+          ((book === "schoolAlgebra" && page === 218) ||
+            (book === "schoolGeometry" && page === 58)) ? (
             <p className="scanIssue">
               {t(
                 "Страница повреждена в исходном файле. Перейди к соседней странице или вернись к упражнениям урока.",
               )}
             </p>
           ) : (
-            <Page key={url} book={book} page={page} zoom={zoom} />
+            <Page key={url} lang={lang} book={book} page={page} zoom={zoom} />
           )}
         </Suspense>
         <div className="pageTools">

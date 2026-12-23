@@ -115,7 +115,7 @@ test("Open the encyclopedia, keep a favorite, read the original table and visit 
   await page.reload();
   await expect(page.locator(".refRow")).toHaveCount(1);
   await page.locator(".refSource").first().click();
-  await expect(page.locator('.pdfPaper[data-page="24"] canvas')).toBeVisible({
+  await expect(page.locator('.pdfPaper[data-page="26"] canvas')).toBeVisible({
     timeout: 10000,
   });
   await page.keyboard.press("Escape");
@@ -127,7 +127,7 @@ test("Open the encyclopedia, keep a favorite, read the original table and visit 
   await page.locator(".refRail button").first().click();
   await page.locator(".refSearch input").fill("∫ sin(x) dx");
   await page.locator(".refSource").first().click();
-  await expect(page.locator('.pdfPaper[data-page="34"] canvas')).toBeVisible();
+  await expect(page.locator('.pdfPaper[data-page="36"] canvas')).toBeVisible();
   await expect(page.locator(".bookPicker select")).toHaveValue("analysis");
 });
 test("Mobile search and interactive chapter", async ({ page }) => {

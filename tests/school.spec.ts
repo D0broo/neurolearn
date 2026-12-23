@@ -175,7 +175,7 @@ test("Theory follows the language switch without leaving the lesson", async ({
   test.setTimeout(70000);
   const pdfRequests: string[] = [];
   page.on("request", (r) => {
-    if (r.url().includes("/sources/school/") && r.url().includes(".pdf"))
+    if (r.url().includes("/sources/") && r.url().includes(".pdf"))
       pdfRequests.push(r.url());
   });
   await page.goto("/school/geometry/solids/pyramid/2");

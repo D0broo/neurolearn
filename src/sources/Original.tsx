@@ -47,7 +47,7 @@ export function SchoolOriginal({ pages }: { pages: number[] }) {
       ) : (
         <span>{label(selected)}</span>
       )}
-      <span>PDF · UA</span>
+      <span>PDF · {lang === "uk" ? "UA" : lang.toUpperCase()}</span>
     </div>
   );
 }

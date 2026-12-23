@@ -38,7 +38,7 @@ Wähle ein Neuron auf der Lektionskarte. Die vier Abschnitte führen dich vom Vo
 - [Trigonometrische Identitäten](https://neurolearn.maluta896.workers.dev/school/algebra/functions/trigonometry/4) · Klappe eine Formelgruppe auf und vergleiche die Vorzeichen bei Summen und Differenzen.
 - [Grenzwert einer Funktion](https://neurolearn.maluta896.workers.dev/analysis/limits/function) · Lies die Definition und überprüfe dein Verständnis an einem Beispiel.
 
-Die Erklärungen gibt es auf Deutsch, Englisch, Ukrainisch und Russisch. Auf dem Smartphone findest du die Sprachauswahl im Menü. Mit **Original öffnen** lädst du die passende Seite des ukrainischen Lehrbuchs.
+Die Erklärungen gibt es auf Deutsch, Englisch, Ukrainisch und Russisch. Auf dem Smartphone findest du die Sprachauswahl im Menü. Mit **Original öffnen** lädst du die passende Lehrbuchseite in der gewählten Sprache.
 
 ## Experimente im Labor
 

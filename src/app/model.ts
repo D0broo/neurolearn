@@ -1,7 +1,7 @@
 import { initialLanguage, loadLanguage } from "../i18n/language";
 import { create } from "zustand";
 import catalog from "../../content/catalog.json";
-import type { BookId } from "../sources/books";
+import { editionPage, type BookId } from "../sources/books";
 import { fields, schoolRoute } from "../school/catalog";
 import { schoolTopics, type Unit } from "../school/course";
 export type Lesson = {
@@ -154,8 +154,15 @@ export function read(
   page: number,
   answerOf?: number,
   heading?: string,
+  printed?: number,
 ) {
-  useReading.setState({ book, page, answerOf, heading });
+  const lang = useApp.getState().lang;
+  useReading.setState({
+    book,
+    page: editionPage(book, page, lang, printed),
+    answerOf: answerOf && editionPage(book, answerOf, lang),
+    heading,
+  });
   if (useApp.getState().panel !== "library") panel("library");
 }
 function sync() {

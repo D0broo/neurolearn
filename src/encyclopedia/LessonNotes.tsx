@@ -3,7 +3,7 @@ import { BookOpen, FileText } from "lucide-react";
 import { useApp, read } from "../app/model";
 import { reading } from "../school/readings";
 import { schoolOffsets } from "../school/books";
-import { courseBooks, spread } from "../sources/books";
+import { editionPage, courseBooks, spread } from "../sources/books";
 import { Formula } from "../lesson/Formula";
 import type { Entry } from "./catalog";
 import { labels } from "./labels";
@@ -27,7 +27,8 @@ function lessonSources(e: Entry) {
   }
   return result.filter(
     (s, i) =>
-      result.findIndex((r) => r.book === s.book && r.page === s.page) === i,
+      result.findIndex((r) => r.book === s.book && r.printed === s.printed) ===
+      i,
   );
 }
 export function LessonNotes({ e }: { e: Entry }) {
@@ -46,9 +47,9 @@ export function LessonNotes({ e }: { e: Entry }) {
       <div className="refPages">
         {lessonSources(e).map(({ book, page, printed }, i) => (
           <button
-            key={book + page}
+            key={book + printed}
             className="refSource"
-            onClick={() => read(book, page)}
+            onClick={() => read(book, page, undefined, undefined, printed)}
           >
             {i === 0 && (
               <>
@@ -57,7 +58,8 @@ export function LessonNotes({ e }: { e: Entry }) {
               </>
             )}{" "}
             {book === "problems" ? "Дубовик · " : null}
-            {l("page")} {printed}
+            {l("page")}{" "}
+            {book === "analysis" ? editionPage(book, page, lang) : printed}
           </button>
         ))}
       </div>

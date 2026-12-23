@@ -48,7 +48,7 @@ Choose a neuron on the lesson map. Its four sections take you from prerequisites
 - [Trigonometric identities](https://neurolearn.maluta896.workers.dev/school/algebra/functions/trigonometry/4) · Expand a group of formulas and compare the signs for sums and differences.
 - [Limits of functions](https://neurolearn.maluta896.workers.dev/analysis/limits/function) · Follow the definition and check your understanding with a worked example.
 
-Read the explanations in **English, Ukrainian, Russian or German**. Use the flag in the header or the mobile menu to switch languages. **Open original** loads the relevant page of the Ukrainian textbook on demand.
+Read the explanations in **English, Ukrainian, Russian or German**. Use the flag in the header or the mobile menu to switch languages. **Open original** loads the corresponding textbook page in the selected language on demand.
 
 ## Experiment in the labs
 

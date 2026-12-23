@@ -65,7 +65,7 @@ test("L'Hopital opens the relevant lecture and workbook pages", async ({
   await page.locator(".pin1").click();
   const open = page.locator(".readingLink:visible").first();
   await open.click();
-  await expect(page.locator('.pdfPaper[data-page="28"] canvas')).toBeVisible({
+  await expect(page.locator('.pdfPaper[data-page="30"] canvas')).toBeVisible({
     timeout: 12000,
   });
   await expect(page.locator(".nowReading")).toContainText("Правило Лопиталя");

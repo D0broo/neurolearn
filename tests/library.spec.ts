@@ -32,7 +32,7 @@ test("a lesson opens original exercises, solutions and the scanned spread on dem
   await page.goto("/analysis/limits/sequences");
   await page.locator("#boot").waitFor({ state: "detached" });
   await page.locator(".localeToggle:visible").last().click();
-  await page.locator(".localeMenu:visible button[lang=" + ("uk") + "]").click();
+  await page.locator(".localeMenu:visible button[lang=" + "uk" + "]").click();
   await page.locator(".pin3").click();
   const links = page.locator(".readingLink:visible");
   expect(requests).toHaveLength(0);
@@ -95,6 +95,69 @@ test("mobile library and chapter search, both subjects and languages", async ({
   await page.keyboard.press("Control+k");
   await page.locator(".query input").fill("ряди Фур’є");
   await page.keyboard.press("Enter");
-  await printed(page, 155);
+  await printed(page, 308);
+  await expect(page.locator(".originalPdf")).toHaveAttribute(
+    "href",
+    "/sources/ru/problems.pdf#page=308",
+  );
   await expect(page.locator(".nowReading")).toContainText("Ряды Фурье");
+});
+
+for (const [lang, sheet, title] of [
+  ["ru", 30, "Лопитал"],
+  ["de", 30, "Regel von Bernoulli"],
+  ["en", 29, "Hôpital"],
+  ["uk", 28, "Лопітал"],
+] as const) {
+  test(
+    "Open localized lecture and school theory · " + lang,
+    async ({ page }) => {
+      test.setTimeout(60000);
+      await page.addInitScript(
+        (l) => localStorage.setItem("language", l),
+        lang,
+      );
+      await page.goto("/analysis/derivatives/hospital");
+      await page.locator("#boot").waitFor({ state: "detached" });
+      await page.locator(".pin1").click();
+      await page.locator(".readingLink:visible").first().click();
+      await printed(page, sheet);
+      const prefix = lang === "uk" ? "/sources/" : "/sources/" + lang + "/";
+      await expect(page.locator(".originalPdf")).toHaveAttribute(
+        "href",
+        prefix + "analysis.pdf#page=" + sheet,
+      );
+      await expect(page.locator(".pdfPaper")).toHaveAttribute("lang", lang);
+      await expect(page.locator(".pdfText")).toContainText(title);
+      await page.goto("/school/geometry/figures/quadrilaterals/1");
+      await page.locator("#boot").waitFor({ state: "detached" });
+      await page.locator(".pinFace").nth(1).click();
+      await page.locator(".sourcePicker .bookJump").click();
+      await printed(page, 48);
+      await expect(page.locator(".originalPdf")).toHaveAttribute(
+        "href",
+        prefix +
+          (lang === "uk"
+            ? "school/g-1.pdf#page=24"
+            : "schoolGeometry.pdf#page=48"),
+      );
+    },
+  );
+}
+test("A translated problem book navigates individual sheets", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("language", "de"));
+  await page.goto("/algebra/curves/conic-reduction");
+  await page.locator("#boot").waitFor({ state: "detached" });
+  await page.locator(".pin1").click();
+  await page.locator(".readingLink:visible").last().click();
+  await printed(page, 114);
+  await page.keyboard.press("ArrowRight");
+  await printed(page, 115);
+  await expect(page.locator(".originalPdf")).toHaveAttribute(
+    "href",
+    "/sources/de/problems.pdf#page=115",
+  );
+  await expect(page.locator(".pageTools input")).toHaveAttribute("max", "480");
 });

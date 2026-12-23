@@ -8,7 +8,14 @@ import {
 } from "lucide-react";
 import { read, useApp, useText } from "../app/model";
 import { chapterInfo } from "../school/books";
-import { books, courseBooks, chapterAt, spread, type BookId } from "./books";
+import {
+  editionPage,
+  books,
+  courseBooks,
+  chapterAt,
+  spread,
+  type BookId,
+} from "./books";
 
 type Link = {
   book: BookId;
@@ -211,18 +218,16 @@ export function Sources({
         {part === 1
           ? t("Оригинал")
           : t(
-              l.school
-                ? "Сборники на украинском языке"
-                : lecture === "functional"
-                  ? "Сборник упражнений · укр.|Збірник вправ · укр."
-                  : [
-                      "",
-                      "Полная теория|Повна теорія",
-                      "Разборы в практикуме|Розбори у практикумі",
-                      "Задачи и ответы|Задачі й відповіді",
-                    ][part],
+              l.school || lecture === "functional"
+                ? "Материалы|Матеріали"
+                : [
+                    "",
+                    "Полная теория|Повна теорія",
+                    "Разборы в практикуме|Розбори у практикумі",
+                    "Задачи и ответы|Задачі й відповіді",
+                  ][part],
             )}{" "}
-        · PDF
+        · PDF · {lang === "uk" ? "UA" : lang.toUpperCase()}
       </small>
 
       {links.map(({ book, page, printed, name, answer, answerOf }) => (
@@ -231,7 +236,7 @@ export function Sources({
           className="readingLink"
           key={book + name + page}
           onClick={() =>
-            read(book, page, answerOf, answerOf ? undefined : name)
+            read(book, page, answerOf, answerOf ? undefined : name, printed)
           }
           aria-haspopup="dialog"
           title={t(books[book].title)}
@@ -248,7 +253,7 @@ export function Sources({
           </span>
           <small>
             {t("с. ")}
-            {printed ?? page}
+            {printed ?? editionPage(book, page, lang)}
           </small>
           <ArrowUpRight />
         </button>

@@ -8,16 +8,19 @@ import {
 } from "pdfjs-dist";
 import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { useText } from "../app/model";
+import type { Language } from "../i18n/language";
 import { volume, type BookId } from "./books";
 
 GlobalWorkerOptions.workerSrc = worker;
 
 export default function Page({
   book,
+  lang,
   page,
   zoom,
 }: {
   book: BookId;
+  lang: Language;
   page: number;
   zoom: number;
 }) {
@@ -37,7 +40,7 @@ export default function Page({
   useEffect(() => {
     let live = true;
     const request = getDocument({
-      url: volume(book, page).url,
+      url: volume(book, page, lang).url,
       useSystemFonts: true,
       wasmUrl: new URL("/pdf-codecs/", location.origin).href,
       useWorkerFetch: true,
@@ -54,7 +57,7 @@ export default function Page({
       live = false;
       void request.destroy();
     };
-  }, [book]);
+  }, [book, lang]);
   useEffect(() => {
     frame.current?.scrollTo(0, 0);
   }, [page]);
@@ -66,9 +69,11 @@ export default function Page({
     const root = paper.current!;
     status("loading");
     async function render(pdf: PDFDocumentProxy) {
-      const sheet = await pdf.getPage(volume(book, page).index);
+      const sheet = await pdf.getPage(volume(book, page, lang).index);
       if (!live) return;
-      const cssWidth = Math.min(width, book === "problems" ? 1150 : 810) * zoom;
+      const cssWidth =
+        Math.min(width, book === "problems" && lang === "uk" ? 1150 : 810) *
+        zoom;
       const viewport = sheet.getViewport({
         scale: cssWidth / sheet.getViewport({ scale: 1 }).width,
       });
@@ -94,7 +99,7 @@ export default function Page({
       root.replaceChildren(canvas);
       root.dataset.page = String(page);
       status("ready");
-      if (book !== "problems") {
+      if (book !== "problems" || lang !== "uk") {
         const container = document.createElement("div");
         container.className = "pdfText";
         root.appendChild(container);
@@ -115,7 +120,7 @@ export default function Page({
       paint?.cancel();
       layer?.cancel();
     };
-  }, [doc, width, page, zoom, book]);
+  }, [doc, width, page, zoom, book, lang]);
   return (
     <div
       className="pdfFrame"
@@ -128,7 +133,7 @@ export default function Page({
       <div
         ref={paper}
         className="pdfPaper"
-        lang="uk"
+        lang={lang}
         hidden={state === "failed"}
       />
       {state === "loading" && (

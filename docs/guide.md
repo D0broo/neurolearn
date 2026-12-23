@@ -81,9 +81,9 @@ Search for **№ 355** to find the page where that exercise starts. Pages 65–6
 
 Open **Зміст → Матеріали** or **Оглавление → Материалы**, or use the book button on a lesson map. Lesson references lead to the relevant theory, examples and exercises. <kbd>Ctrl</kbd> + <kbd>K</kbd> searches lesson text, formulas and the chapter index.
 
-**School.** The [Ukrainian scans](../public/sources/school) include algebra (a), geometry (g) and answers (k). The reader groups the 24 PDF parts into three resources. Lesson text changes with your language. The original scans stay in Ukrainian.
+**School.** The [Ukrainian scans](../public/sources/school) include algebra (a), geometry (g) and answers (k). The reader groups the 24 PDF parts into three resources. Select Russian, English or German to open the translated textbooks and answer key. Ukrainian uses the original scans.
 
-**University.** The six original books are in Ukrainian. The reader loads a book when you open it. Select a chapter in the sidebar or follow its exercise and answer links. On a phone the top left button opens the sidebar. Arrow keys turn pages, the page field jumps to a PDF sheet and the percentage resets zoom. The PDF link opens the browser viewer.
+**University.** All six books are available in Ukrainian, Russian, English and German. Page counts below refer to the Ukrainian originals. The translated analysis notes contain 40 pages in English and 41 in Russian and German. Translations of the Dubovyk–Yuryk problem book use 480 single pages. The reader loads a book when you open it. Select a chapter in the sidebar or follow its exercise and answer links. On a phone the top left button opens the sidebar. Arrow keys turn pages, the page field jumps to a PDF sheet and the percentage resets zoom. The PDF link opens the browser viewer.
 
 | File | Original | PDF pages |
 | --- | --- | ---: |

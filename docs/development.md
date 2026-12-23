@@ -69,6 +69,8 @@ The sixth spatial model uses a dedicated [quadric surface viewer](../src/lesson/
 | `refs.extra` | Printed pages of the scanned problem book. Each sheet contains two pages. Printed page 130 is on sheet 66. The answer to exercise 283 is on printed page 402, sheet 202. |
 | Functional analysis chapters | The exercise range, first exercise starting on each page and first hint page support search by number. |
 
+The [edition mapping](../src/sources/books.ts) converts original references to translated PDF pages. Each translated answer key is split every six sheets. Use the printed page for references to Dubovyk–Yuryk.
+
 [The reader](../src/sources) loads the PDF.js worker and selected book on demand. It renders one sheet at a time and supports selection where a text layer exists. When upgrading PDF.js, refresh [the decoders and their licenses](../public/pdf-codecs) from `node_modules/pdfjs-dist/wasm`. [Library tests](../tests/library.spec.ts) cover the reader.
 
 ## Deployment
