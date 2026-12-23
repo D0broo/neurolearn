@@ -1,6 +1,7 @@
 import { extensions } from "../src/encyclopedia/extensions";
 import { sections, tableKeys, splitEquation } from "../src/encyclopedia/tables";
-import { numberOf } from "../src/school/readings";
+import { referenceRows, equationPair } from "../src/lesson/theoryRows";
+import { reading, numberOf } from "../src/school/readings";
 import { test, expect } from "@playwright/test";
 import { readFileSync, readdirSync } from "node:fs";
 import katex from "katex";
@@ -57,8 +58,30 @@ test("Every entry has valid math, a lesson and a model", () => {
     "trig",
     data.filter((x) => x.kind === "trig").length,
   );
-  for (const path of paths)
-    expect(data.filter((x) => x.path === path).length, path).toBeGreaterThan(1);
+  for (const path of paths) {
+    const cards = data.filter((x) => x.path === path);
+    expect(cards.length, path).toBeGreaterThan(1);
+    const { unit } = cards[0];
+    const rows = referenceRows(
+      cards,
+      unit.theory,
+      unit.school ? reading(unit.school).extension : undefined,
+    );
+    expect(rows.length, path).toBeGreaterThan(1);
+    for (const e of rows) {
+      if (unit.school && numberOf(unit.school) === 106)
+        expect(e.math).not.toContain("aligned");
+      if (e.condition)
+        katex.renderToString(e.condition, {
+          throwOnError: true,
+          strict: "error",
+        });
+      const pair = equationPair(e.math);
+      if (pair)
+        for (const side of pair)
+          katex.renderToString(side, { throwOnError: true, strict: "error" });
+    }
+  }
   expect(data.filter((e) => e.examplePage).length).toBeGreaterThanOrEqual(8);
   expect(data.filter((e) => e.kind === "trig").length).toBeGreaterThan(95);
   for (const e of data) {

@@ -127,7 +127,7 @@ test("Recompute key textbook results and verify their lesson assignments", () =>
         (2 * a + 2) / (b + 2),
       );
 });
-test("Mobile theory expands in place and opens the selected printed page only on request", async ({
+test("Mobile theory shows formulas and expands examples in place and opens the selected printed page only on request", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -135,7 +135,10 @@ test("Mobile theory expands in place and opens the selected printed page only on
   await page.goto("/school/algebra/functions/trigonometry/4");
   await expect(page.locator("#boot")).toHaveCount(0, { timeout: 15000 });
   await page.locator(".pinFace").nth(1).click();
-  const group = page.locator("details.theoryBlock").first();
+  const table = page.locator(".ruleTable");
+  await expect(table.locator(".ruleLine .katex").first()).toBeVisible();
+  await expect(table.locator(".ruleLine")).toHaveCount(55);
+  const group = table.locator("details").first();
   await group.locator("summary").click();
   await expect(group.locator(".katex").first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(

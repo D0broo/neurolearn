@@ -70,13 +70,6 @@
 .reader .lessonTheory details[open] > summary svg {
   transform: rotate(180deg);
 }
-.reader .lessonTheory .nativeRule {
-  padding: 4px 0;
-}
-.reader .lessonTheory details > .nativeRule,
-.reader .lessonTheory details > p {
-  padding: 5px 12px;
-}
 .reader article .lessonTheory .formula {
   max-width: 100%;
   overflow-x: auto;
@@ -84,23 +77,6 @@
   font-size: clamp(15px, 1.3vw, 19px);
   margin: 6px 0;
   padding: 9px 12px;
-}
-.reader article .lessonTheory .nativeRule .ruleDomain .formula {
-  margin-top: 0;
-  font-size: 14px;
-  background: transparent;
-  border: 0;
-  padding: 2px 8px 6px;
-}
-.reader article .lessonTheory .ruleExample .formula {
-  background: var(--wash);
-  border-color: var(--brand-accent);
-}
-.lessonTheory .ruleExample {
-  margin: 12px 0;
-}
-.reader .lessonTheory .nativeRule details {
-  margin: 10px 0;
 }
 @media (max-width: 600px) {
   .reader article .lessonTheory p {
@@ -113,4 +89,139 @@
   .reader .lessonTheory summary {
     font-size: 13px;
   }
+}
+
+.lessonReference {
+  container-type: inline-size;
+}
+.lessonReference table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.lessonReference caption {
+  text-align: left;
+  font: 17px/1.45 var(--mono);
+  margin-bottom: 12px;
+}
+.lessonReference :is(th, td) {
+  border: 1px solid var(--edge);
+  padding: 7px 4px;
+  vertical-align: middle;
+}
+.lessonReference th {
+  background: var(--wash);
+  font: 13px/1.5 var(--mono);
+  color: var(--brand-accent);
+}
+.lessonReference thead th:first-child {
+  width: 41%;
+}
+.lessonReference th[scope="rowgroup"] {
+  text-align: left;
+  padding-left: 12px;
+  background: color-mix(in srgb, var(--brand-accent) 14%, transparent);
+}
+.lessonReference tbody tr:hover td {
+  background: var(--wash);
+}
+.reader article .lessonTheory .lessonReference td .formula {
+  margin: 0;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  font-size: clamp(13px, 3cqw, 17px);
+}
+.reader article .lessonTheory .integralCondition .formula {
+  font-size: clamp(11px, 2.5cqw, 14px);
+  color: var(--brand-accent);
+}
+.lessonReference .katex-display {
+  margin: 0;
+  width: max-content;
+  min-width: 100%;
+}
+.lessonReference .katex-display > .katex {
+  text-align: center;
+}
+
+.lessonReference.ruleTable {
+  margin-top: 20px;
+}
+.lessonReference.ruleTable td {
+  position: relative;
+  padding: 8px;
+}
+.ruleTable .equalMark {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%);
+  background: var(--brand-accent);
+  color: var(--surface, #fff);
+  border-radius: 50%;
+  font:
+    bold 14px/17px Georgia,
+    serif;
+  width: 17px;
+  text-align: center;
+}
+.reader article .lessonTheory .ruleTable .ruleCondition .formula {
+  font-size: clamp(12px, 2.35cqw, 14px);
+  color: var(--brand-accent);
+}
+.ruleTable .rowNote {
+  font: 14px/1.6 var(--mono);
+}
+.reader .ruleTable .rowExtras details {
+  margin: 0;
+  border: none;
+}
+.reader .ruleTable .rowExtras summary {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.reader .ruleTable td.rowExtras {
+  padding: 0;
+}
+
+.ruleTable :is(table, caption, thead, tbody) {
+  display: block;
+}
+.ruleTable tr {
+  display: grid;
+  grid-template-columns: 41% 59%;
+}
+.ruleTable tr.stackedRule {
+  grid-template-columns: 100%;
+}
+.ruleTable tr > :is(th, td) {
+  min-width: 0;
+  border-bottom: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ruleTable thead th:first-child {
+  width: auto;
+}
+.ruleTable tr > :only-child {
+  grid-column: 1/-1;
+}
+.ruleTable tr:not(.stackedRule) td + td,
+.ruleTable th + th {
+  border-left: 0;
+}
+.ruleTable table {
+  border-bottom: 1px solid var(--edge);
+}
+.ruleTable th[scope="col"] {
+  text-align: center;
+}
+.ruleTable .stackedRule .equalMark {
+  left: 50%;
+  top: 0;
+}
+[data-theme="night"] #root .reader .lessonReference td .formula {
+  background: transparent;
 }

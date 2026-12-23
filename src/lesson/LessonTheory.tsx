@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo, Fragment, useLayoutEffect, useRef } from "react";
 import { BookOpenText, ChevronDown } from "lucide-react";
 import { topics, useApp, type Lesson } from "../app/model";
 import { catalog, type Entry } from "../encyclopedia/catalog";
@@ -7,85 +7,194 @@ import { reading } from "../school/readings";
 import { SchoolOriginal } from "../sources/Original";
 import { Formula } from "./Formula";
 import { furtherTheory } from "../school/furtherTheory";
+import {
+  IntegralTable,
+  tabulatedIntegrals,
+  isHyperbolicIntegral,
+} from "./IntegralTable";
+import { equationPair, referenceRows } from "./theoryRows";
 import "./theory.css";
 
 type Translate = ReturnType<typeof labels>;
-function Rule({
-  entry,
-  l,
+const headingsForSchool = {
+  uk: "Таблиця первісних",
+  ru: "Таблица первообразных",
+  en: "Table of antiderivatives",
+  de: "Tabelle der Stammfunktionen",
+};
+const headings = {
+  uk: [
+    "Таблиця формул",
+    "Вираз",
+    "Результат",
+    "Таблиця похідних",
+    "Властивості інтеграла",
+  ],
+  ru: [
+    "Таблица формул",
+    "Выражение",
+    "Результат",
+    "Таблица производных",
+    "Свойства интеграла",
+  ],
+  en: [
+    "Formula table",
+    "Expression",
+    "Result",
+    "Table of derivatives",
+    "Integral properties",
+  ],
+  de: [
+    "Formeltabelle",
+    "Ausdruck",
+    "Ergebnis",
+    "Ableitungstabelle",
+    "Integrationsregeln",
+  ],
+};
+
+function TableRow({
+  entry: e,
   last,
+  l,
 }: {
   entry: Entry;
-  l: Translate;
   last?: Entry;
+  l: Translate;
 }) {
+  const pair = equationPair(e.math);
   return (
-    <div className="nativeRule">
-      {entry.description && entry.description !== last?.description && (
-        <p>{entry.description}</p>
+    <Fragment>
+      {e.description && e.description !== last?.description && (
+        <tr>
+          <td colSpan={2} className="rowNote">
+            {e.description}
+          </td>
+        </tr>
       )}
-      <Formula value={entry.math} />
-      {entry.condition && (
-        <div className="ruleDomain">
-          <Formula value={entry.condition} />
-        </div>
+      <tr className="ruleLine">
+        {pair && (
+          <td>
+            <Formula value={pair[0]} />
+          </td>
+        )}
+        <td colSpan={pair ? 1 : 2}>
+          {pair && <span className="equalMark">=</span>}
+          <Formula value={pair ? pair[1] : e.math} />
+          {e.condition && (
+            <div className="ruleCondition">
+              <Formula value={e.condition} />
+            </div>
+          )}
+        </td>
+      </tr>
+      {(e.proof || e.example) && (
+        <tr>
+          <td colSpan={2} className="rowExtras">
+            {e.proof && (
+              <details>
+                <summary>
+                  {l("proof")}
+                  <ChevronDown />
+                </summary>
+                {e.reasoning && <p>{l(e.reasoning)}</p>}
+                {e.proof.map((step) => (
+                  <Formula key={step} value={step} />
+                ))}
+              </details>
+            )}
+            {e.example && (
+              <details>
+                <summary>
+                  {l("example")}
+                  <ChevronDown />
+                </summary>
+                <Formula value={e.example} />
+              </details>
+            )}
+          </td>
+        </tr>
       )}
-      {entry.proof && (
-        <details>
-          <summary>
-            {l("proof")} <ChevronDown />
-          </summary>
-          {entry.reasoning && <p>{l(entry.reasoning)}</p>}
-          {entry.proof.map((step) => (
-            <Formula key={step} value={step} />
-          ))}
-        </details>
-      )}
-      {entry.example && (
-        <div className="ruleExample">
-          <small>{l("example")}</small>
-          <Formula value={entry.example} />
-        </div>
-      )}
-    </div>
+    </Fragment>
   );
 }
 
-function RuleGroup({
-  title,
-  entries,
-  fold,
+function RuleTable({
+  groups,
   l,
+  text,
+  caption,
 }: {
-  title: string;
-  entries: Entry[];
-  fold: boolean;
+  groups: Map<string, Entry[]>;
   l: Translate;
+  text: string[];
+  caption: string;
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const lines = () =>
-    entries.map((entry, i) => (
-      <Rule key={entry.id} entry={entry} last={entries[i - 1]} l={l} />
-    ));
-  if (!fold)
-    return (
-      <div className="theoryBlock">
-        <small>{title}</small>
-        {lines()}
-      </div>
-    );
+  const ref = useRef<HTMLTableElement>(null);
+  useLayoutEffect(() => {
+    const table = ref.current!;
+    let width = -1;
+    function fit() {
+      if (!table.isConnected || !table.clientWidth) return;
+      width = table.clientWidth;
+      const rows = Array.from(
+        table.querySelectorAll<HTMLTableRowElement>(".ruleLine"),
+      ).filter((row) => row.cells.length === 2);
+      rows.forEach((row) => row.classList.remove("stackedRule"));
+      const long = rows.filter((row) =>
+        Array.from(row.querySelectorAll(".formula")).some(
+          (el) => el.scrollWidth > el.clientWidth + 1,
+        ),
+      );
+      long.forEach((row) => row.classList.add("stackedRule"));
+    }
+    const observer = new ResizeObserver(() => {
+      if (table.clientWidth !== width) fit();
+    });
+    observer.observe(table);
+    fit();
+    document.fonts.addEventListener("loadingdone", fit);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", fit);
+    };
+  }, [groups]);
+  const hasPairs = Array.from(groups.values()).some((rows) =>
+    rows.some((e) => equationPair(e.math)),
+  );
   return (
-    <details
-      className="theoryBlock"
-      onToggle={(ev) => setExpanded(ev.currentTarget.open)}
-    >
-      <summary>
-        {title}
-        <span>{entries.length}</span>
-        <ChevronDown />
-      </summary>
-      {expanded && lines()}
-    </details>
+    <div className="lessonReference ruleTable">
+      <table ref={ref}>
+        <caption>{caption}</caption>
+        {hasPairs && (
+          <thead>
+            <tr>
+              <th scope="col">{text[1]}</th>
+              <th scope="col">{text[2]}</th>
+            </tr>
+          </thead>
+        )}
+        {Array.from(groups, ([title, entries]) => (
+          <tbody key={title}>
+            {(title !== l("formula") || groups.size > 1) && (
+              <tr>
+                <th scope="rowgroup" colSpan={2}>
+                  {title}
+                </th>
+              </tr>
+            )}
+            {entries.map((entry, i) => (
+              <TableRow
+                key={entry.id}
+                entry={entry}
+                last={entries[i - 1]}
+                l={l}
+              />
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
   );
 }
 
@@ -96,39 +205,47 @@ function LessonTheory({ lesson }: { lesson: Lesson }) {
   const theory = useApp((s) => s.theory);
   const l = useMemo(() => labels(lang), [lang]);
   const { school } = lesson;
+  const primitive = !school && lesson.id === "primitive";
   const source = school && reading(school);
-  const { groups, pages } = useMemo(() => {
+  const { groups, pages, hyperbolic } = useMemo(() => {
     const entries = catalog(topics, t, l, lesson);
     const groups = new Map<string, Entry[]>();
     const pages = new Set(source?.theory);
-    const seen = new Set(
-      lesson.theory
-        .filter((line) => line.startsWith("$"))
-        .map((line) => line.slice(1)),
-    );
-    if (source) seen.add(source.extension);
-    const append = (title: string, item: Entry) => {
-      if (seen.has(item.math) && !item.proof && !item.example) return;
-      seen.add(item.math);
+    const hyperbolic: Entry[] = [];
+    if (source)
+      for (const item of entries)
+        if (item.kind !== "symbol") pages.add(item.source.printed);
+    for (const item of referenceRows(
+      entries,
+      lesson.theory,
+      source?.extension,
+    )) {
+      if (primitive && isHyperbolicIntegral(item.math)) {
+        hyperbolic.push(item);
+        continue;
+      }
+      if (primitive && tabulatedIntegrals.has(item.math)) continue;
+      const title = item.title === item.lesson ? l(item.kind) : item.title;
       const rows = groups.get(title) ?? [];
       rows.push(item);
       groups.set(title, rows);
-    };
-    for (const item of entries) {
-      if (item.kind === "symbol") continue;
-      if (source) pages.add(item.source.printed);
-      const title = item.title === item.lesson ? l(item.kind) : item.title;
-      append(title, item);
     }
-    return { groups, pages };
-  }, [lesson, source, l, t]);
+    return { groups, pages, hyperbolic };
+  }, [lesson, source, l, t, primitive]);
   const extras = source ? furtherTheory[source.id] : undefined;
   const pageNumbers = Array.from(
     new Set([...pages, ...(extras?.map((section) => section.page) ?? [])]),
   );
-  if (!school && !groups.size) return null;
-  const fold =
-    groups.size > 3 || Array.from(groups.values()).some((g) => g.length > 7);
+  if (!school && !groups.size && !primitive) return null;
+  const text = headings[lang];
+  const caption =
+    source?.id === 125
+      ? headingsForSchool[lang]
+      : primitive
+        ? text[4]
+        : lesson.id === "derivative" || source?.id === 106 || source?.id === 109
+          ? text[3]
+          : text[0];
   return (
     <div className="lessonTheory">
       {source && school && (
@@ -146,6 +263,7 @@ function LessonTheory({ lesson }: { lesson: Lesson }) {
           </div>
         </>
       )}
+      {primitive && <IntegralTable lang={lang} hyperbolic={hyperbolic} />}
       {extras?.map(({ page, title, math }) => (
         <div className="theoryBlock" key={page}>
           <small>{title[lang]}</small>
@@ -154,15 +272,9 @@ function LessonTheory({ lesson }: { lesson: Lesson }) {
           ))}
         </div>
       ))}
-      {Array.from(groups, ([title, entries]) => (
-        <RuleGroup
-          key={title}
-          title={title}
-          entries={entries}
-          fold={fold}
-          l={l}
-        />
-      ))}
+      {groups.size > 0 && (
+        <RuleTable groups={groups} l={l} text={text} caption={caption} />
+      )}
       {school && <SchoolOriginal pages={pageNumbers} />}
     </div>
   );
