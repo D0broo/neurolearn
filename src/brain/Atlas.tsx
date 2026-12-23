@@ -128,7 +128,7 @@ export function Atlas() {
         className={"sculpture " + (ready && live ? "rendered" : "")}
       >
         <div className="brainView">
-          <img alt="" src="/frost.webp" />
+          <img alt="" src="/frost.webp" crossOrigin="anonymous" />
           {(!live || !ready) && !section && (
             <div className="touchBrain" aria-hidden>
               <svg

@@ -1,4 +1,4 @@
-import { initialLanguage, languages } from "./i18n/language";
+import { initialLanguage, languages, loadLanguage } from "./i18n/language";
 import { quietMotion } from "./app/preferences";
 const cover = document.getElementById("boot")!;
 const bar = cover.querySelector<HTMLElement>(".bootStatus")!;
@@ -184,7 +184,7 @@ function draw(now: number) {
 function present(now: number) {
   const dt = Math.max(0, Math.min(65, now - last));
   last = now;
-  shown = reduced ? target : Math.min(target, shown + dt * 0.085);
+  shown = reduced ? target : Math.min(target, shown + dt * (0.085 + (target - shown) * 0.01));
   const n = Math.floor(shown);
   if (bar.getAttribute("aria-valuenow") !== String(n)) {
     bar.setAttribute("aria-valuenow", String(n));
@@ -232,6 +232,22 @@ const fonts = Promise.race([
 const scene = new Promise<void>((resolve) => {
   window.addEventListener("scene-ready", () => resolve(), { once: true });
 });
+// Request what the first view needs now instead of discovering it one import at a time.
+// Failures surface through the real requests below.
+void loadLanguage(initialLanguage).catch(() => {});
+if (
+  /^\/(school\/?)?$/.test(location.pathname) &&
+  !reduced &&
+  matchMedia("(hover: hover)").matches
+) {
+  const model = document.createElement("link");
+  model.rel = "preload";
+  model.as = "fetch";
+  model.crossOrigin = "anonymous";
+  model.href = "/cortex.glb";
+  document.head.append(model);
+  void import("./brain/Cortex").catch(() => {});
+}
 const app = import("./main").then(() => progress(36));
 const timeout = setTimeout(fail, 20000);
 Promise.all([app, fonts, scene])

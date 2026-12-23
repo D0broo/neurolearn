@@ -75,4 +75,8 @@ The [edition mapping](../src/sources/books.ts) converts original references to t
 
 ## Deployment
 
+[Cache headers](../public/_headers) let browsers keep hashed assets for a year and the model, images and fonts for one to seven days. Rename one of these unhashed files when an update must appear immediately.
+
+`cortex.glb` uses meshopt compression and 14-bit integer positions. [Cortex](../src/brain/Cortex.tsx) restores model units and computes normals after loading.
+
 Publish the contents of `dist/`. Serve real assets directly and fall back to `index.html` for application routes. Verify a direct visit and reload at [a nested lesson](https://neurolearn.maluta896.workers.dev/analysis/limits/function) and [a 3D model](https://neurolearn.maluta896.workers.dev/algebra/curves/surfaces#3d). The GitHub repository is connected to Cloudflare Workers Builds on `main`.

@@ -3,7 +3,7 @@ import { indexSurface, acceleratedRaycast, zoneAt, zoneGLSL } from "./picking";
 import { usePrefs, pixelCap } from "../app/preferences";
 import { Tracts } from "./Tracts";
 import { useMemo, useRef, useEffect } from "react";
-import { Canvas, useFrame, events } from "@react-three/fiber";
+import { Canvas, useFrame, useThree, events } from "@react-three/fiber";
 import { OrbitControls, useGLTF } from "@react-three/drei";
 import * as T from "three";
 import { MeshSurfaceSampler } from "three/addons/math/MeshSurfaceSampler.js";
@@ -69,6 +69,22 @@ void main(){
  gl_FragColor=vec4(ice,opacity);
 }
 `;
+// The file stores positions as scaled integers. Restore model units once so the
+// sampler and the raycast index work in the coordinates used by the shaders.
+function unpack(mesh: T.Mesh) {
+  const packed = mesh.geometry.getAttribute("position");
+  if (packed.array instanceof Float32Array) return mesh;
+  const xyz = new Float32Array(packed.count * 3);
+  const p = new T.Vector3();
+  for (let i = 0; i < packed.count; i++)
+    p.fromBufferAttribute(packed, i).multiply(mesh.scale).toArray(xyz, i * 3);
+  mesh.geometry.setAttribute("position", new T.BufferAttribute(xyz, 3));
+  mesh.geometry.computeVertexNormals();
+  mesh.geometry.computeBoundingBox();
+  mesh.geometry.computeBoundingSphere();
+  mesh.scale.setScalar(1);
+  return mesh;
+}
 function tiles(source: T.Mesh) {
   let seed = 106;
   const rand = () =>
@@ -129,7 +145,10 @@ function tiles(source: T.Mesh) {
 }
 function Sculpture({ active, highlight, loaded, burst, enter }: Props) {
   const { scene } = useGLTF("/cortex.glb");
-  const source = scene.getObjectByProperty("type", "Mesh") as T.Mesh;
+  const source = useMemo(
+    () => unpack(scene.getObjectByProperty("type", "Mesh") as T.Mesh),
+    [scene],
+  );
   const mesh = useMemo(() => tiles(source), [source]);
 
   const click = useRef([0, 0]);
@@ -157,8 +176,14 @@ function Sculpture({ active, highlight, loaded, burst, enter }: Props) {
       tween.kill();
     };
   }, [burst, u]);
+  // An open panel covers the brain, so stop drawing until it closes.
+  const covered = useApp((s) => !!s.panel);
+  const wake = useThree((s) => s.invalidate);
+  useEffect(() => {
+    if (!covered) wake();
+  }, [covered, wake]);
   useFrame(({ invalidate }, dt) => {
-    if (burst === 0 || u.burst.value < 1) invalidate();
+    if (!covered && (burst === 0 || u.burst.value < 1)) invalidate();
     const k = 1 - Math.exp(-12 * dt);
     u.time.value += dt;
     u.areas.value.x += ((active === 0 ? 1 : 0) - u.areas.value.x) * k;
