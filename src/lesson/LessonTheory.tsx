@@ -151,12 +151,18 @@ function RuleTable({
     const observer = new ResizeObserver(() => {
       if (table.clientWidth !== width) fit();
     });
-    observer.observe(table);
-    fit();
-    document.fonts.addEventListener("loadingdone", fit);
+    // The first report comes when the table is near the screen. Before that,
+    // measuring would lay out the skipped rows.
+    function refit() {
+      width = -1;
+      observer.unobserve(table);
+      observer.observe(table);
+    }
+    refit();
+    document.fonts.addEventListener("loadingdone", refit);
     return () => {
       observer.disconnect();
-      document.fonts.removeEventListener("loadingdone", fit);
+      document.fonts.removeEventListener("loadingdone", refit);
     };
   }, [groups]);
   const hasPairs = Array.from(groups.values()).some((rows) =>

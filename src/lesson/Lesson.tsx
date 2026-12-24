@@ -1,4 +1,5 @@
 import { useQuietMotion } from "../app/preferences";
+import { saveData, whenIdle } from "../app/idle";
 import { PracticeCheck, PracticeMeter } from "../school/PracticeCheck";
 import { examples, practiceSteps } from "../school/course";
 import { Sources } from "../sources/Links";
@@ -11,6 +12,7 @@ import { PixelReveal } from "../app/PixelReveal";
 import "./reader.css";
 import {
   memo,
+  startTransition,
   useCallback,
   useLayoutEffect,
   useRef,
@@ -32,7 +34,8 @@ import { lazy, Suspense } from "react";
 import { BookExample } from "../school/BookStudy";
 import { Formula } from "./Formula";
 
-const LessonTheory = lazy(() => import("./LessonTheory"));
+const loadTheory = () => import("./LessonTheory");
+const LessonTheory = lazy(loadTheory);
 function Copy({ lines }: { lines: string[] }) {
   const t = useText();
   return lines.map((x, i) =>
@@ -359,6 +362,32 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
   const [active, mark] = useState(-1);
   const quiet = useQuietMotion();
   const [visited, visit] = useState<number[]>([]);
+  // Build the closed parts and load the formula fonts before a part is opened.
+  useEffect(() => {
+    if (saveData()) return;
+    const parts = [1, 2, 3];
+    let live = true;
+    const timer = setTimeout(() => {
+      void document.fonts.load("1em KaTeX_Main");
+      void document.fonts.load("italic 1em KaTeX_Math");
+      void loadTheory().then(
+        () =>
+          whenIdle(() => {
+            const part = parts.shift();
+            if (!live || part === undefined) return false;
+            startTransition(() =>
+              visit((prev) => (prev.includes(part) ? prev : [...prev, part])),
+            );
+            return true;
+          }),
+        () => {},
+      );
+    }, 600);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [l]);
   const [solved, markSolved] = useState<number[]>([]);
   const panel = useApp((state) => state.panel);
   const open = active >= 0;
