@@ -249,7 +249,8 @@ if (
   void import("./brain/Cortex").catch(() => {});
 }
 const app = import("./main").then(() => progress(36));
-const timeout = setTimeout(fail, 20000);
+const stop = () => void repair().then((restarting) => restarting || fail());
+const timeout = setTimeout(stop, 20000);
 Promise.all([app, fonts, scene])
-  .then(() => progress(40), fail)
+  .then(() => progress(40), stop)
   .finally(() => clearTimeout(timeout));

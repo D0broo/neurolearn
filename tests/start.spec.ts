@@ -85,6 +85,19 @@ test("a failed app download offers a working retry", async ({ page }) => {
   await expect(page.locator(".cell")).toHaveCount(7);
   await expect(page.locator("#boot")).toHaveCount(0);
 });
+test("a wrong answer right after a deploy is replaced without help", async ({
+  page,
+}) => {
+  let wrong = 2;
+  await page.route(/\/assets\/main-[\w-]+\.js$/, (route) =>
+    wrong-- > 0
+      ? route.fulfill({ contentType: "text/html", body: "<!doctype html>" })
+      : route.continue(),
+  );
+  await page.goto("/analysis/limits", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#boot")).toHaveCount(0, { timeout: 15000 });
+  await expect(page.locator(".cell")).toHaveCount(7);
+});
 test("captions clear the neuron cores on wide and narrow screens in both languages", async ({
   page,
 }) => {
