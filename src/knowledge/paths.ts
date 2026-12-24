@@ -1,3 +1,5 @@
+import { branchesList } from "../school/catalog";
+
 export type XY = [number, number];
 export type Vertex = {
   id: string;
@@ -7,6 +9,7 @@ export type Vertex = {
   needs: string[];
   wide: XY;
   tall: XY;
+  topics?: { id: string; title: string }[];
 };
 function node(
   url: string,
@@ -16,7 +19,7 @@ function node(
   wide: XY,
   tall: XY,
 ): Vertex {
-  return { id: url.split("/")[2], url, name, symbol, needs, wide, tall };
+  return { id: url.split("/").at(-1)!, url, name, symbol, needs, wide, tall };
 }
 // Edges are teaching recommendations. Store only direct predecessors.
 export const nodes = [
@@ -142,17 +145,66 @@ export const nodes = [
     [110, 408],
   ),
 ];
-export const byId = new Map(nodes.map((n) => [n.id, n]));
-export function pathTo(id: string) {
+function branch(
+  id: string,
+  symbol: string,
+  needs: string[],
+  wide: XY,
+  tall: XY,
+): Vertex {
+  const { path, title, entries } = branchesList.find((b) =>
+    b.path.endsWith("/" + id),
+  )!;
+  const topics = entries.map(([url, title]) => ({
+    id: url.split("/").at(-1)!,
+    title,
+  }));
+  return { ...node(path, title, symbol, needs, wide, tall), topics };
+}
+// The links follow the prerequisites of the lessons in each branch.
+export const schoolNodes = [
+  branch("numbers", "+", [], [139, 108], [110, 58]),
+  branch("expressions", "x²", ["numbers"], [460, 84], [335, 72]),
+  branch("equations", "=", ["expressions"], [790, 100], [333, 207]),
+  branch("fractions", "%", ["numbers"], [205, 336], [111, 194]),
+  branch("basics", "∠", [], [139, 600], [110, 330]),
+  branch("measure", "S", ["basics", "fractions"], [410, 684], [334, 343]),
+  branch(
+    "triangles",
+    "△",
+    ["basics", "fractions", "expressions"],
+    [452, 446],
+    [111, 466],
+  ),
+  branch("vectors", "→", ["triangles"], [735, 316], [110, 602]),
+  branch("functions", "ƒ", ["equations", "vectors"], [985, 268], [334, 479]),
+  branch("calculus", "∂", ["functions"], [1150, 96], [334, 615]),
+  branch("data", "P", ["functions"], [1150, 430], [334, 751]),
+  branch("figures", "◯", ["vectors"], [893, 502], [111, 738]),
+  branch("space", "∥", ["triangles"], [664, 540], [110, 874]),
+  branch("solids", "V", ["measure", "figures"], [1135, 664], [334, 887]),
+];
+// Links that need their own curve on a wide or a tall screen.
+export const bends: Record<string, XY> = {
+  "intro-complex": [162, 114],
+  "matrices-eigen": [-125, -61],
+  "systems-planes": [-94, -26],
+  "fractions-triangles": [-61, 125],
+  "triangles-space": [63, 125],
+  "equations-functions": [-61, -112],
+  "functions-data": [63, -112],
+  "measure-solids": [-61, 145],
+};
+export function pathTo(id: string, list = nodes) {
   const seen = new Set<string>();
   function visit(k: string) {
-    const node = byId.get(k);
+    const node = list.find((n) => n.id === k);
     if (!node || seen.has(k)) return;
     node.needs.forEach(visit);
     seen.add(k);
   }
   visit(id);
-  return [...seen].map((k) => byId.get(k)!);
+  return [...seen].map((k) => list.find((n) => n.id === k)!);
 }
 export function link(a: XY, b: XY, offset: number) {
   const [x, y] = a,

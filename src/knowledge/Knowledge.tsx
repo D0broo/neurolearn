@@ -23,11 +23,41 @@ import { usePrefs, quietMotion } from "../app/preferences";
 import { inFrames } from "../app/idle";
 import { viewReady } from "../app/ready";
 import { mapCell } from "../graph/voxels";
-import { nodes, pathTo, byId, link, type Vertex, type XY } from "./paths";
+import {
+  nodes as university,
+  schoolNodes,
+  pathTo,
+  bends,
+  link,
+  type Vertex,
+  type XY,
+} from "./paths";
 import { makeCamera } from "./camera";
 import "./knowledge.css";
-const lessons = nodes.reduce((n, v) => n + topics[v.url].lessons.length, 0);
-const Neuropil = memo(function Neuropil({ i }: { i: number }) {
+const hues: Record<string, [number, number]> = {
+  analysis: [199, 0.9],
+  functional: [155, 1],
+  algebra: [250, 1.2],
+  geometry: [155, 1],
+};
+const legend = [
+  ["analysis", "Математический анализ|Математичний аналіз"],
+  ["algebra", "Алгебра и геометрия|Алгебра й геометрія"],
+  ["functional", "Функциональный анализ|Функціональний аналіз"],
+];
+const schoolLegend = [
+  ["algebra", "Алгебра"],
+  ["geometry", "Геометрия|Геометрія"],
+];
+const area = (v: Vertex) => v.url.split("/").at(-2)!;
+const satellites = (v: Vertex) => v.topics ?? topics[v.url].lessons;
+const Neuropil = memo(function Neuropil({
+  i,
+  area,
+}: {
+  i: number;
+  area: string;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   const night = usePrefs((s) => s.night),
     quality = usePrefs((s) => s.quality);
@@ -37,10 +67,11 @@ const Neuropil = memo(function Neuropil({ i }: { i: number }) {
     const size = quality === "eco" ? 202 : quality === "high" ? 606 : 404;
     canvas.width = canvas.height = size;
     c.scale(size / 404, size / 404);
+    const [hue, step] = hues[area];
     const palette = Array.from(
       { length: 16 },
       (_, k) =>
-        `hsl(${nodes[i].url.startsWith("/analysis/") ? 199 + k * 0.9 : nodes[i].url.startsWith("/functional/") ? 155 + k : 250 + k * 1.2} ${night ? 87 : 66}% ${(night ? 47 : 23) + k * 2.85}%)`,
+        `hsl(${hue + k * step} ${night ? 87 : 66}% ${(night ? 47 : 23) + k * 2.85}%)`,
     );
     return inFrames(() => {
       for (const v of mapCell(i)) {
@@ -50,21 +81,25 @@ const Neuropil = memo(function Neuropil({ i }: { i: number }) {
       }
       return false;
     });
-  }, [i, night, quality]);
+  }, [i, area, night, quality]);
   return <canvas className="fibres" ref={ref} aria-hidden />;
 });
 const compact =
   "(max-width: 700px) and (orientation: portrait), (max-aspect-ratio: 4/5)";
-const getInitial = () =>
-  byId.get(new URLSearchParams(location.search).get("topic") ?? "")?.id ?? "";
 // The first use of each blur strength makes the GPU build a program and
 // freezes the flight. Blur an invisible dot once while the map is idle.
 let warmed = false;
 export default function Knowledge() {
   const t = useText(),
-    panel = useApp((s) => s.panel);
+    panel = useApp((s) => s.panel),
+    school = useApp((s) => s.school);
+  const nodes = school ? schoolNodes : university;
+  const find = (id: string) => nodes.find((n) => n.id === id);
   const [tall, orient] = useState(() => matchMedia(compact).matches),
-    [current, set] = useState(getInitial);
+    [current, set] = useState(
+      () =>
+        find(new URLSearchParams(location.search).get("topic") ?? "")?.id ?? "",
+    );
   const frame = useRef<HTMLDivElement>(null),
     world = useRef<HTMLDivElement>(null);
   const camera = useRef<ReturnType<typeof makeCamera> | null>(null);
@@ -80,8 +115,8 @@ export default function Knowledge() {
     }, 1200);
     return () => clearTimeout(timer);
   }, []);
-  const path = pathTo(current);
-  const selected = byId.get(current);
+  const path = pathTo(current, nodes);
+  const selected = find(current);
   const [width, height] = tall ? [445, 966] : [1290, 785];
   const coord = (v: Vertex) => (tall ? v.tall : v.wide);
   const onPath = (v: Vertex) => !selected || path.includes(v);
@@ -91,9 +126,9 @@ export default function Knowledge() {
     history.replaceState(
       history.state,
       "",
-      "/map" + (id ? "?topic=" + id : ""),
+      location.pathname + (id ? "?topic=" + id : ""),
     );
-    camera.current?.fit(pathTo(id).map(coord));
+    camera.current?.fit(pathTo(id, nodes).map(coord));
   }
   function enter(v: Vertex, lesson?: string) {
     camera.current?.fly(coord(v), () =>
@@ -134,14 +169,19 @@ export default function Knowledge() {
         <div>
           <small>
             <Network />
-            {nodes.length + t(" тем　/　") + lessons + t(" уроков| уроків")}
+            {nodes.length +
+              t(school ? " разделов　/　| розділів　/　" : " тем　/　") +
+              nodes.reduce((n, v) => n + satellites(v).length, 0) +
+              t(school ? " тем| тем" : " уроков| уроків")}
           </small>
           <h1>{t("Карта знаний|Карта знань")}</h1>
         </div>
         <div className="netLegend">
-          <span>{t("Математический анализ|Математичний аналіз")}</span>
-          <span>{t("Алгебра и геометрия|Алгебра й геометрія")}</span>
-          <span>{t("Функциональный анализ|Функціональний аналіз")}</span>
+          {(school ? schoolLegend : legend).map(([area, title]) => (
+            <span key={area} data-area={area}>
+              {t(title)}
+            </span>
+          ))}
         </div>
         <div className="netTools">
           <LiquidKey
@@ -189,25 +229,11 @@ export default function Knowledge() {
           >
             {nodes.flatMap((v, i) =>
               v.needs.map((k, j) => {
-                const a = byId.get(k)!,
+                const a = find(k)!,
                   active = !!selected && onPath(v) && onPath(a);
-                const offset = tall
-                  ? v.id === "complex" && k === "intro"
-                    ? 114
-                    : v.id === "eigen" && k === "matrices"
-                      ? -61
-                      : i % 2
-                        ? 28
-                        : -26
-                  : v.id === "complex" && k === "intro"
-                    ? 162
-                    : v.id === "eigen" && k === "matrices"
-                      ? -125
-                      : v.id === "planes" && k === "systems"
-                        ? -94
-                        : i % 2
-                          ? 63
-                          : -61;
+                const offset =
+                  bends[k + "-" + v.id]?.[tall ? 1 : 0] ??
+                  (i % 2 ? (tall ? 28 : 63) : tall ? -26 : -61);
                 const d = link(coord(a), coord(v), offset);
                 return (
                   <g
@@ -248,7 +274,8 @@ export default function Knowledge() {
           </svg>
           {nodes.map((v, i) => {
             const [x, y] = coord(v),
-              list = topics[v.url].lessons;
+              list = satellites(v),
+              title = t(v.topics ? v.name : topics[v.url].title);
             const order = path.indexOf(v),
               active = selected === v;
             return (
@@ -263,7 +290,7 @@ export default function Knowledge() {
                   } as CSSProperties
                 }
                 data-id={v.id}
-                data-area={nodes[i].url.split("/")[1]}
+                data-area={area(v)}
                 data-dim={!onPath(v)}
                 data-active={active}
                 data-lit={order >= 0}
@@ -271,13 +298,13 @@ export default function Knowledge() {
                 <button
                   className="synapse"
                   aria-pressed={active}
-                  aria-label={t(topics[v.url].title)}
-                  title={t(topics[v.url].title)}
+                  aria-label={title}
+                  title={title}
                   onClick={() =>
                     active ? camera.current?.focusTopic(coord(v)) : choose(v.id)
                   }
                 >
-                  <Neuropil i={i} />
+                  <Neuropil i={i} area={area(v)} />
                   <span className="soma" aria-hidden>
                     {v.symbol}
                   </span>
@@ -366,7 +393,9 @@ export default function Knowledge() {
             <span>
               <Move />
               {t(
-                "Тяни карту · Приближай для выбора урока|Тягни карту · Наближай для вибору уроку",
+                school
+                  ? "Тяни карту · Приближай для выбора темы|Тягни карту · Наближай для вибору теми"
+                  : "Тяни карту · Приближай для выбора урока|Тягни карту · Наближай для вибору уроку",
               )}
             </span>
           </>

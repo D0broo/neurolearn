@@ -71,7 +71,7 @@ function App() {
           </Suspense>
         ) : state === "KNOWLEDGE_MAP" ? (
           <Suspense fallback={null}>
-            <Knowledge />
+            <Knowledge key={String(school)} />
           </Suspense>
         ) : state === "LESSON_OVERLAY" || state === "NEURAL_GRAPH" ? (
           <Graph key={url} />

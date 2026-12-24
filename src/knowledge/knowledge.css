@@ -58,10 +58,10 @@ body:has(.knowledge) .drift {
   gap: 9px;
   color: var(--analysis);
 }
-.netLegend span + span {
+.netLegend [data-area="algebra"] {
   color: var(--algebra);
 }
-.netLegend span:nth-child(3) {
+.netLegend :is([data-area="functional"], [data-area="geometry"]) {
   color: var(--functional);
 }
 .netLegend span:before {
@@ -197,7 +197,7 @@ body:has(.knowledge) .drift {
   --tint: var(--analysis);
   color: var(--tint);
 }
-.cluster[data-area="functional"] {
+.cluster:is([data-area="functional"], [data-area="geometry"]) {
   --tint: var(--functional);
 }
 .cluster[data-area="algebra"] {

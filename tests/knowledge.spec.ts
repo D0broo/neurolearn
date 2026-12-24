@@ -1,6 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { nodes, pathTo } from "../src/knowledge/paths";
+import { nodes, pathTo, schoolNodes } from "../src/knowledge/paths";
+import { branchesList } from "../src/school/catalog";
+import { schoolTopics } from "../src/school/course";
 test.use({
   channel: "chrome",
   baseURL: "http://localhost:5180",
@@ -32,6 +34,25 @@ test("the knowledge network covers every topic and all prerequisite branches", (
       expect(p.slice(0, -1).map((n) => n.id)).toContain(parent);
   }
 });
+test("the school map covers every branch and the prerequisites of its lessons", () => {
+  expect(schoolNodes.map((n) => n.url).sort()).toEqual(
+    branchesList.map((b) => b.path).sort(),
+  );
+  const branchOf = (url: string) =>
+    branchesList.find((b) => b.entries.some(([u]) => u === url))!.path;
+  for (const node of schoolNodes) {
+    const path = pathTo(node.id, schoolNodes).map((n) => n.url);
+    expect(path.at(-1)).toBe(node.url);
+    for (const { id } of node.topics!)
+      for (const lesson of schoolTopics[node.url + "/" + id].lessons) {
+        const before = lesson.prerequisite?.path;
+        if (before)
+          expect(path).toContain(
+            branchOf(before.slice(0, before.lastIndexOf("/"))),
+          );
+      }
+  }
+});
 async function open(p: Page, url: string) {
   await p.goto(url);
   await p.locator("#boot").waitFor({ state: "detached", timeout: 15000 });
@@ -61,11 +82,54 @@ test("select a subject, follow the chain, zoom from lessons and open an individu
   await p.locator("[data-id=derivatives] .synapse").click();
   await expect(p.locator(".netWorld")).toHaveAttribute("data-detail", "true");
   await p.locator(".localeToggle:visible").last().click();
-  await p.locator(".localeMenu:visible button[lang=" + ("uk") + "]").click();
+  await p.locator(".localeMenu:visible button[lang=" + "uk" + "]").click();
   await expect(p.locator(".netPath button").last()).toHaveText("Похідна");
   await p.locator("[data-id=derivatives] .satellite").first().click();
   await expect(p).toHaveURL("/analysis/derivatives/derivative");
   await expect(p.locator(".lessonTitle h1")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+test("the school map leads to school topics and back", async ({ page: p }) => {
+  const errors: string[] = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await open(p, "/school");
+  await p.locator(".networkKey").click();
+  await expect(p).toHaveURL("/school/map");
+  await expect(p.locator(".synapse")).toHaveCount(14);
+  await expect(p.locator(".satellite")).toHaveCount(56);
+  await p.locator('[data-id="solids"] .synapse').click();
+  await expect(p.locator(".netPath button").last()).toHaveText(
+    "Геометрические тела",
+  );
+  await p.locator(".netGo .primary").click();
+  await expect(p).toHaveURL("/school/geometry/solids/prism");
+  await p.locator(".allTopics").click();
+  await expect(p).toHaveURL("/school/map?topic=solids");
+  await p.locator("[data-id=calculus] .synapse").click();
+  await p.locator("[data-id=calculus] .synapse").click();
+  await expect(p.locator(".netWorld")).toHaveAttribute("data-detail", "true");
+  await p.locator("[data-id=calculus] .satellite").last().click();
+  await expect(p).toHaveURL("/school/algebra/calculus/integral");
+  await open(p, "/school/map");
+  await p.keyboard.press("Escape");
+  await expect(p).toHaveURL("/school");
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [820, 390],
+    [1366, 850],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await open(p, "/school/map");
+    const frame = (await p.locator(".netFrame").boundingBox())!;
+    for (const soma of await p.locator(".soma").all()) {
+      const box = (await soma.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(frame.x);
+      expect(box.y).toBeGreaterThanOrEqual(frame.y);
+      expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
+      expect(box.y + box.height).toBeLessThanOrEqual(frame.y + frame.height);
+    }
+  }
   expect(errors).toEqual([]);
 });
 test("wheel zoom, mouse pan and fit leave the active path intact", async ({
