@@ -19,6 +19,7 @@ export function makeCamera(
     flight = false;
   let camera: Camera = { x: 0, y: 0, k: 1 };
   const fingers = new Map<number, XY>();
+  let grip: HTMLElement | undefined;
   const output = frame.parentElement!.querySelector("output")!;
   const draw = (v: Camera) => {
     camera = v;
@@ -173,7 +174,12 @@ export function makeCamera(
       p = point(e);
     if (!dragged && dist(start, p) < 5) return;
     dragged = true;
-    frame.dataset.moving = "true";
+    if (!grip) {
+      frame.dataset.moving = "true";
+      // A captured pointer shows the cursor of the pressed element.
+      grip = e.target as HTMLElement;
+      grip.style.cursor = "grabbing";
+    }
     fingers.set(e.pointerId, p);
     const after = [...fingers.values()];
     if (after.length === 1) zoom(1, p, before[0]);
@@ -186,7 +192,10 @@ export function makeCamera(
   }
   function up(e: PointerEvent) {
     fingers.delete(e.pointerId);
-    if (!fingers.size) delete frame.dataset.moving;
+    if (fingers.size) return;
+    delete frame.dataset.moving;
+    grip?.style.removeProperty("cursor");
+    grip = undefined;
   }
   function click(e: MouseEvent) {
     if ((dragged && e.detail) || flight) {
