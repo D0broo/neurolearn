@@ -30,6 +30,7 @@ import {
   type Curves,
 } from "./experiments";
 import { draw2, draw3, plane } from "./draw";
+import { makePace } from "../app/pace";
 
 export type Props = {
   s: Experiment;
@@ -232,6 +233,8 @@ export function Stage({
   const { quality, night } = usePrefs();
   const [large, expand] = useState(false);
   const [rect, resize] = useState({ w: 0, h: 0 });
+  const [still, settle] = useState(0);
+  const [pace] = useState(() => makePace(() => settle((n) => n + 1)));
   const space =
     s.tab === 0 || s.tab === 4 || (s.tab === 2 && g.matrix.length === 3);
   const camera = s.view;
@@ -288,9 +291,9 @@ export function Stage({
     const c = el.getContext("2d")!;
     c.setTransform(scale, 0, 0, scale, 0, 0);
     c.clearRect(0, 0, w, h);
-    if (space) draw3(c, w, h, s, g, night);
+    if (space) pace((rough) => draw3(c, w, h, s, g, night, rough));
     else draw2(c, w, h, s, g, f, night);
-  }, [s, g, f, space, quality, night, rect]);
+  }, [s, g, f, space, quality, night, rect, still]);
   const pos = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
     return { x: e.clientX - box.left, y: e.clientY - box.top };

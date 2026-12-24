@@ -1,3 +1,4 @@
+import { every, makePace } from "../../app/pace";
 import { shade } from "../../app/shade";
 import { geometry, occluded, type Model, type Point } from "./quadrics";
 
@@ -34,6 +35,7 @@ function render(
   yaw: number,
   pitch: number,
   zoom: number,
+  rough: boolean,
 ) {
   const { size, center, extent } = mesh;
   const custom = m.kind === "school" ? m : null;
@@ -162,24 +164,28 @@ function render(
     last: boolean;
     front: boolean;
   }[] = [];
+  // Larger tiles end on the lines of the grid, so the grid stays in place.
+  const [down, across] = rough ? [2, 3] : [1, 1];
   for (const sheet of mesh.sheets) {
-    const rows = sheet.map((row) => row.map(project));
-    for (let j = 0; j < rows.length - 1; j++)
-      for (let i = 0; i < rows[j].length - 1; i++) {
-        const p = rows[j][i],
-          q = rows[j][i + 1],
-          r = rows[j + 1][i + 1],
-          s = rows[j + 1][i];
+    const rows = every(sheet, down).map((row) =>
+      every(row, across).map(project),
+    );
+    for (let y = 0; y < rows.length - 1; y++)
+      for (let x = 0; x < rows[y].length - 1; x++) {
+        const p = rows[y][x],
+          q = rows[y][x + 1],
+          r = rows[y + 1][x + 1],
+          s = rows[y + 1][x];
         faces.push({
           p,
           q,
           r,
           s,
-          i,
-          j,
+          i: x * across,
+          j: y * down,
           depth: (p.depth + q.depth + r.depth + s.depth) / 4,
           front: cut && (p.z + q.z + r.z + s.z - 4 * m.h) * st > 0,
-          last: j === rows.length - 2,
+          last: y === rows.length - 2,
         });
       }
   }
@@ -334,8 +340,11 @@ export function makePlot(
     vy = 0,
     lastMove = 0;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const ctl = new AbortController(),
+    opt = { signal: ctl.signal };
+  const pace = makePace(request);
   function request() {
-    if (!raf) raf = requestAnimationFrame(frame);
+    if (!raf && !ctl.signal.aborted) raf = requestAnimationFrame(frame);
   }
   function frame(now: number) {
     raf = 0;
@@ -349,7 +358,9 @@ export function makePlot(
       vx *= Math.exp(-dt / 150);
       vy *= Math.exp(-dt / 150);
     }
-    render(ctx, width, height, mesh, m, cut, yaw, pitch, zoom);
+    pace((rough) =>
+      render(ctx, width, height, mesh, m, cut, yaw, pitch, zoom, rough),
+    );
     if (pointer === null && (spin || Math.abs(vx) + Math.abs(vy) > 0.000035))
       request();
   }
@@ -363,8 +374,6 @@ export function makePlot(
     request();
   });
   resize.observe(canvas);
-  const ctl = new AbortController(),
-    opt = { signal: ctl.signal };
   canvas.addEventListener(
     "pointerdown",
     (e) => {

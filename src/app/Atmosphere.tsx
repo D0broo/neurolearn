@@ -193,7 +193,7 @@ export function Atmosphere() {
       frame = requestAnimationFrame(tick);
       if (now > easyUntil) gap += (Math.min(40, now - seen) - gap) * 0.02;
       seen = now;
-      if (gap > 22) {
+      if (gap > 20) {
         easyUntil = now + 60000;
         gap = 16;
       }

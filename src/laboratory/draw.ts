@@ -17,6 +17,7 @@ import {
   type Curves,
 } from "./experiments";
 import { fmt, clamp } from "./expression";
+import { every } from "../app/pace";
 import { shadeHsl } from "../app/shade";
 
 type C = CanvasRenderingContext2D;
@@ -98,6 +99,7 @@ export function draw3(
   s: Experiment,
   g: Geometry,
   night: boolean,
+  rough = false,
 ) {
   const { yaw, pitch, zoom, grid, axes } = s.view;
   const cy = Math.cos(yaw),
@@ -327,8 +329,9 @@ export function draw3(
   const [right, down, near] = frame,
     [r0, r1, r2] = rotation;
   for (const patch of mesh.patches) {
-    const pts = patch.points.map((row) =>
-      row.map(([a, b, d]) => {
+    const step = rough ? 2 : 1;
+    const pts = every(patch.points, step).map((row) =>
+      every(row, step).map(([a, b, d]) => {
         const x = r0[0] * a + r0[1] * b + r0[2] * d,
           y = r1[0] * a + r1[1] * b + r1[2] * d,
           z = r2[0] * a + r2[1] * b + r2[2] * d;
