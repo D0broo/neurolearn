@@ -59,14 +59,9 @@ function More({ label, children }: { label: string; children: ReactNode }) {
     </details>
   );
 }
-function Gradual({
-  total,
-  children,
-}: {
-  total: number;
-  children: (shown: number) => ReactNode;
-}) {
-  return children(useGradual(total, 1));
+// Practice formulas appear one per frame, in order.
+function LaterFormula({ frames, value }: { frames: number; value: string }) {
+  return useGradual(frames + 1, 1) > frames && <Formula value={value} />;
 }
 function Diagram() {
   const t = useText();
@@ -664,74 +659,62 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
                   {l.school && (
                     <PracticeMeter done={solved} total={l.practice.length} />
                   )}
-                  <Gradual total={l.practice.length}>
-                    {(shown) =>
-                      l.practice.map(([ref, f, a, why], j) => (
-                        <div key={j} className="practice">
-                          <small>
-                            {String(j + 1).padStart(2, "0")} /{" "}
-                            {String(l.practice.length).padStart(2, "0")}　·　
-                            {l.school || ref.includes("|")
-                              ? t("Самопроверка|Самоперевірка")
-                              : (ref.startsWith("№")
-                                  ? t("Дубовик–Юрик")
-                                  : "MATinTU.Pr2") +
-                                " · " +
-                                ref}
-                          </small>
-                          <p>
-                            {l.school || ref.includes("|")
-                              ? t(ref)
-                              : l.id === "sides"
-                                ? t(l.goal)
-                                : t("Вычисли предел|Обчисли границю")}
-                          </p>
-                          {j < shown && (
-                            <>
-                              <Formula value={f} />
-                              {l.school && (
-                                <PracticeCheck
-                                  unit={l.school}
-                                  index={j}
-                                  onSolved={() =>
-                                    markSolved((current) =>
-                                      current.includes(j)
-                                        ? current
-                                        : [...current, j],
-                                    )
-                                  }
-                                />
-                              )}
-                              <More label="Показать решение|Показати розв’язання">
-                                <p>{t(why)}</p>
-                                {l.school &&
-                                  practiceSteps(l.school, j).map((step, i) => (
-                                    <Formula key={i} value={step} />
-                                  ))}
-                                <Formula value={a} />
-                                {l.school && (
-                                  <LiquidKey
-                                    className="showSurface"
-                                    aria-haspopup="dialog"
-                                    onClick={() =>
-                                      openSurface(examples.length + j)
-                                    }
-                                  >
-                                    {geometry ? <Box /> : <ChartSpline />}
-                                    {t(
-                                      geometry
-                                        ? "3D-модель"
-                                        : "Визуализация|Візуалізація",
-                                    )}
-                                  </LiquidKey>
-                                )}
-                              </More>
-                            </>
-                          )}
-                        </div>
-                      ))
-                    }
-                  </Gradual>
+                  {l.practice.map(([ref, f, a, why], j) => (
+                    <div key={j} className="practice">
+                      <small>
+                        {String(j + 1).padStart(2, "0")} /{" "}
+                        {String(l.practice.length).padStart(2, "0")}　·　
+                        {l.school || ref.includes("|")
+                          ? t("Самопроверка|Самоперевірка")
+                          : (ref.startsWith("№")
+                              ? t("Дубовик–Юрик")
+                              : "MATinTU.Pr2") +
+                            " · " +
+                            ref}
+                      </small>
+                      <p>
+                        {l.school || ref.includes("|")
+                          ? t(ref)
+                          : l.id === "sides"
+                            ? t(l.goal)
+                            : t("Вычисли предел|Обчисли границю")}
+                      </p>
+                      <LaterFormula frames={j} value={f} />
+                      {l.school && (
+                        <PracticeCheck
+                          unit={l.school}
+                          index={j}
+                          onSolved={() =>
+                            markSolved((current) =>
+                              current.includes(j) ? current : [...current, j],
+                            )
+                          }
+                        />
+                      )}
+                      <More label="Показать решение|Показати розв’язання">
+                        <p>{t(why)}</p>
+                        {l.school &&
+                          practiceSteps(l.school, j).map((step, i) => (
+                            <Formula key={i} value={step} />
+                          ))}
+                        <Formula value={a} />
+                        {l.school && (
+                          <LiquidKey
+                            className="showSurface"
+                            aria-haspopup="dialog"
+                            onClick={() => openSurface(examples.length + j)}
+                          >
+                            {geometry ? <Box /> : <ChartSpline />}
+                            {t(
+                              geometry
+                                ? "3D-модель"
+                                : "Визуализация|Візуалізація",
+                            )}
+                          </LiquidKey>
+                        )}
+                      </More>
+                    </div>
+                  ))}
                   <Sources part={3} />
                   {l.refs.supplement && (
                     <More label="Повторение основ · PDF|Повторення основ · PDF">
