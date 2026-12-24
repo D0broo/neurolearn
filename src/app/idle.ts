@@ -16,12 +16,13 @@ export function whenIdle(step: () => boolean) {
 const jobs = new Set<() => boolean>();
 let frame = 0;
 function work() {
+  frame = 0;
   const end = performance.now() + 8;
   for (const step of jobs) {
     if (!step()) jobs.delete(step);
     if (performance.now() > end) break;
   }
-  frame = jobs.size ? requestAnimationFrame(work) : 0;
+  if (jobs.size) frame ||= requestAnimationFrame(work);
 }
 export function inFrames(step: () => boolean) {
   jobs.add(step);

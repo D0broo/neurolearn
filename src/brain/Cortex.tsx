@@ -77,9 +77,7 @@ function unpack(mesh: T.Mesh) {
   const xyz = new Float32Array(packed.count * 3);
   const p = new T.Vector3();
   for (let i = 0; i < packed.count; i++)
-    p.fromBufferAttribute(packed, i)
-      .multiply(mesh.scale)
-      .toArray(xyz, i * 3);
+    p.fromBufferAttribute(packed, i).multiply(mesh.scale).toArray(xyz, i * 3);
   mesh.geometry.setAttribute("position", new T.BufferAttribute(xyz, 3));
   mesh.geometry.computeVertexNormals();
   mesh.geometry.computeBoundingBox();
