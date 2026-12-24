@@ -44,6 +44,9 @@ export default function Page({
       useSystemFonts: true,
       wasmUrl: new URL("/pdf-codecs/", location.origin).href,
       useWorkerFetch: true,
+      // On hosts with range requests, fetch what a sheet needs, not a whole 16 MB book.
+      disableAutoFetch: true,
+      disableStream: true,
     });
     request.promise.then(
       (pdf) => {

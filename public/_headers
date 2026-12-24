@@ -1,0 +1,12 @@
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/Minecraft.woff2
+  Cache-Control: public, max-age=604800
+/NeuroLearn-UA.woff
+  Cache-Control: public, max-age=604800
+/firn.webp
+  Cache-Control: public, max-age=86400
+/frost.webp
+  Cache-Control: public, max-age=86400
+/cortex.glb
+  Cache-Control: public, max-age=86400
