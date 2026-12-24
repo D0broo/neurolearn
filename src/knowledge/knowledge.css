@@ -374,10 +374,13 @@ body:has(.knowledge) .drift {
   font-size: 0;
   transition: 0.25s;
 }
-.netWorld[data-detail="true"] .satellite {
+.cluster[data-still] .satellite span {
+  transition: none;
+}
+.cluster[data-detail="true"] .satellite {
   pointer-events: auto;
 }
-.netWorld[data-detail="true"] .satellite span {
+.cluster[data-detail="true"] .satellite span {
   rotate: 0deg;
   font-size: 10px;
   color: var(--halo);
@@ -385,7 +388,7 @@ body:has(.knowledge) .drift {
   height: 19px;
   border-radius: 50%;
 }
-.netWorld[data-detail="true"] .satellite:is(:hover, :focus-visible) span {
+.cluster[data-detail="true"] .satellite:is(:hover, :focus-visible) span {
   scale: 1.3;
   outline: 1px solid var(--tint);
   outline-offset: 2px;
@@ -451,6 +454,38 @@ body:has(.knowledge) .drift {
   }
   100% {
     opacity: 0;
+    filter: blur(8px);
+  }
+}
+.netWarm {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  animation: netWarm 3s linear both;
+}
+/* Two layers, because a single one takes another path on the GPU. */
+.netWarm::before,
+.netWarm::after {
+  content: "";
+  position: absolute;
+  inset: 0 3px 3px 0;
+  background: var(--halo);
+  will-change: transform;
+}
+.netWarm::after {
+  inset: 3px 0 0 3px;
+}
+@keyframes netWarm {
+  from {
+    opacity: 0.01;
+    filter: blur(0);
+  }
+  65% {
+    filter: blur(1.2px);
+  }
+  to {
+    opacity: 0.01;
     filter: blur(8px);
   }
 }

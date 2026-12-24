@@ -53,6 +53,9 @@ const compact =
   "(max-width: 700px) and (orientation: portrait), (max-aspect-ratio: 4/5)";
 const getInitial = () =>
   byId.get(new URLSearchParams(location.search).get("topic") ?? "")?.id ?? "";
+// The first use of each blur strength makes the GPU build a program and
+// freezes the flight. Blur an invisible dot once while the map is idle.
+let warmed = false;
 export default function Knowledge() {
   const t = useText(),
     panel = useApp((s) => s.panel);
@@ -62,6 +65,17 @@ export default function Knowledge() {
     world = useRef<HTMLDivElement>(null);
   const camera = useRef<ReturnType<typeof makeCamera> | null>(null);
   const [hint, hover] = useState("");
+  useEffect(() => {
+    if (warmed || quietMotion()) return;
+    const timer = setTimeout(() => {
+      warmed = true;
+      const dot = document.createElement("i");
+      dot.className = "netWarm";
+      dot.onanimationend = () => dot.remove();
+      frame.current!.append(dot);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, []);
   const path = pathTo(current);
   const selected = byId.get(current);
   const [width, height] = tall ? [445, 966] : [1290, 785];
