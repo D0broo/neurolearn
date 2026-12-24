@@ -195,11 +195,109 @@ dialog.library {
 .pdfPaper {
   background: white;
   box-shadow: 0 8px 25px #20364218;
+  position: relative;
+  transition: opacity 0.2s;
+}
+.pdfSheet {
+  width: fit-content;
   margin: auto;
   position: relative;
 }
+.pdfLeaf {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.pdfLeaf canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left;
+  backface-visibility: hidden;
+  box-shadow: 0 0 40px #20364252;
+}
+.pdfLeaf[data-back="true"] canvas {
+  transform-origin: right;
+}
+/* A sheet that is ready quickly turns over without a flash of the loader. */
 .pdfFrame[aria-busy="true"] .pdfPaper {
-  opacity: 0.5;
+  opacity: 0.07;
+  transition-delay: 0.25s;
+}
+.bookWait {
+  position: absolute;
+  inset: 48% auto auto 50%;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  font: 14px var(--mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--brand-ink);
+  pointer-events: none;
+}
+.pdfSheet:has(canvas) + .bookWait {
+  animation: bookWait 0.2s 0.25s backwards;
+}
+@keyframes bookWait {
+  from {
+    opacity: 0;
+  }
+}
+.flipBook {
+  --half: 54px;
+  position: relative;
+  width: calc(var(--half) * 2);
+  height: 72px;
+}
+.flipBook::before {
+  content: "";
+  position: absolute;
+  inset: -5px -6px -7px;
+  background: var(--brand-accent);
+  clip-path: var(--key-cut);
+}
+.flipBook::after,
+.flipBook i {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 50%;
+  background:
+    repeating-linear-gradient(#35677666 0 2px, transparent 2px 10px) 9px 12px /
+      36px 50px no-repeat,
+    linear-gradient(90deg, #b9d0d9, #f8fcfd 28%);
+}
+.flipBook::after {
+  inset: 0;
+  background:
+    repeating-linear-gradient(#35677666 0 2px, transparent 2px 10px) 9px 12px /
+      36px 50px no-repeat,
+    repeating-linear-gradient(#35677666 0 2px, transparent 2px 10px) 63px 12px /
+      36px 50px no-repeat,
+    linear-gradient(90deg, #f8fcfd 36%, #b9d0d9 50%, #f8fcfd 64%);
+}
+.flipBook i {
+  z-index: 1;
+  transform-origin: left;
+  animation: flipLeaf 2.1s infinite cubic-bezier(0.45, 0.05, 0.4, 1) backwards;
+}
+.flipBook i:nth-child(2) {
+  animation-delay: 0.7s;
+}
+.flipBook i:nth-child(3) {
+  animation-delay: 1.4s;
+}
+@keyframes flipLeaf {
+  from {
+    transform: perspective(420px) rotateY(0);
+  }
+  45%,
+  to {
+    transform: perspective(420px) rotateY(-180deg);
+  }
 }
 .pdfPaper canvas {
   display: block;

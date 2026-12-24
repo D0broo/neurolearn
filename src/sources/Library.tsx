@@ -23,6 +23,7 @@ import {
   pageLabel,
   type BookId,
 } from "./books";
+import { BookWait } from "./BookWait";
 import "./library.css";
 const shortTitle: Record<BookId, string> = {
   schoolAlgebra: "Алгебра",
@@ -239,7 +240,9 @@ export default function Library() {
         </div>
         <Suspense
           fallback={
-            <div className="pdfFrame">{t("Загрузка…|Завантаження…")}</div>
+            <div className="pdfFrame">
+              <BookWait page={page} />
+            </div>
           }
         >
           {lang === "uk" &&
