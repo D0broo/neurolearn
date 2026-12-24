@@ -1,3 +1,4 @@
+import { every, makePace } from "../src/app/pace";
 import { expect, test, type Page } from "@playwright/test";
 import {
   examples,
@@ -118,7 +119,7 @@ test("3D lesson rotates and changes scale, equation, language and section", asyn
   await expect(p.locator(".quadTitle span")).toHaveText("Эллипсоид");
   await expect(p.locator(".quadFormula annotation")).toContainText("4^2");
   await p.locator(".quadHead .localeToggle:visible").last().click();
-  await p.locator(".localeMenu:visible button[lang=" + ("uk") + "]").click();
+  await p.locator(".localeMenu:visible button[lang=" + "uk" + "]").click();
   await expect(p.locator(".sliceReadout")).toContainText("Еліпс");
   const h = p.locator('[data-variable="h"] input[type=number]');
   await h.fill("-5");
@@ -214,4 +215,39 @@ test("direct link, touch rotation, examples and responsive controls", async ({
   } finally {
     await page.close();
   }
+});
+test("only a slow computer gets larger tiles, and only while the surface moves", async () => {
+  const real = performance.now;
+  let now = 1000;
+  performance.now = () => now;
+  try {
+    const run = (cost: number) => {
+      const seen: boolean[] = [];
+      const pace = makePace(() => {});
+      const frame = (wait: number) => {
+        now += wait;
+        pace((rough) => {
+          seen.push(rough);
+          now += rough ? cost / 3 : cost;
+        });
+      };
+      for (let i = 0; i < 12; i++) frame(5);
+      const moving = seen.at(-1);
+      frame(400);
+      return [moving, seen.at(-1)];
+    };
+    expect(run(20)).toEqual([true, false]);
+    expect(run(3)).toEqual([false, false]);
+  } finally {
+    performance.now = real;
+  }
+  let redrawn = 0;
+  const pace = makePace(() => redrawn++);
+  const work = () => {
+    const end = performance.now() + 30;
+    while (performance.now() < end);
+  };
+  for (let i = 0; i < 6; i++) pace(work);
+  await expect.poll(() => redrawn).toBe(1);
+  expect(every([0, 1, 2, 3, 4, 5], 2)).toEqual([0, 2, 4, 5]);
 });
