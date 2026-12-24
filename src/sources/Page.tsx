@@ -125,14 +125,23 @@ export default function Page({
       if (book !== "problems" || lang !== "uk") {
         const container = document.createElement("div");
         container.className = "pdfText";
-        root.appendChild(container);
         layer = new TextLayer({
           textContentSource: sheet.streamTextContent(),
           container,
           viewport,
         });
+        // Measuring each word restyles the page if the layer is already in it.
         // A malformed text layer must never hide the original page image.
-        await layer.render().catch(() => container.remove());
+        const words = await layer.render().then(
+          () => [...container.childNodes],
+          () => [],
+        );
+        container.replaceChildren();
+        root.appendChild(container);
+        while (live && words.length) {
+          container.append(...words.splice(0, 120));
+          await new Promise(requestAnimationFrame);
+        }
       }
       if (live) void prepare(pdf, sheet.pageNumber + 1).catch(() => {});
     }
