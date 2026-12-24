@@ -108,6 +108,14 @@ article .formula {
   border-radius: 12px;
   margin: 16px 0;
 }
+/* The hidden copy of a formula for screen readers took most of its layout time
+   in the system math font. One plain font and size keeps it cheap. */
+.katex-mathml math {
+  font: 10px KaTeX_Main, sans-serif;
+}
+.katex-mathml mi {
+  text-transform: none;
+}
 .katex-display > .katex {
   min-width: max-content;
 }

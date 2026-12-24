@@ -71,6 +71,10 @@ summary {
 :is(.entry, .sub):enabled:hover:after {
   animation: glaze 0.68s ease-out;
 }
+/* Rows light up at once: a fading highlight trails behind the mouse. */
+:is(.entry, .sub, .tocItem, .mapList button) {
+  transition: padding 0.2s;
+}
 @keyframes glaze {
   to {
     transform: translateX(385%);

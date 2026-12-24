@@ -1,7 +1,7 @@
 import { tone } from "../app/sound";
 import { usePrefs } from "../app/preferences";
 import { useLayoutEffect, useRef } from "react";
-import { neuronSurface } from "./surface";
+import { neuronSurface, whenBaked } from "./surface";
 import { axonY, type Voxel } from "./voxels";
 import { cellKey, lessonNeuron } from "./lessonNeuron";
 export function Neuron({
@@ -46,6 +46,7 @@ export function Neuron({
       hover = false,
       over = -1,
       dirty = true,
+      ready = false,
       visible = false,
       frame = 0,
       last = 0,
@@ -164,6 +165,7 @@ export function Neuron({
       c.globalAlpha = 1;
     }
     function draw(dt: number) {
+      if (!ready) return;
       if (visual.current.part !== painted) {
         trail.clear();
         hover = false;
@@ -293,7 +295,10 @@ export function Neuron({
       refresh();
     });
     observer.observe(el);
-    draw(0);
+    const stopBaking = whenBaked(layer, () => {
+      ready = true;
+      draw(0);
+    });
     reduced.addEventListener("change", refresh);
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("scroll", invalidate, true);
@@ -302,6 +307,7 @@ export function Neuron({
     host.addEventListener("pointermove", move);
     host.addEventListener("pointerleave", leave);
     return () => {
+      stopBaking();
       cancelAnimationFrame(frame);
       observer.disconnect();
       reduced.removeEventListener("change", refresh);

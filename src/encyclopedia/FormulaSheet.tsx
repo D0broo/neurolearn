@@ -112,6 +112,20 @@ type Props = {
   showSquares: boolean;
 };
 
+// Typeset a few formulas per frame when several lessons appear together.
+const waiting = new Map<() => void, number>();
+let frame = 0;
+function typeset() {
+  let count = 0;
+  for (const [show, formulas] of waiting) {
+    if (count && count + formulas > 6) break;
+    count += formulas;
+    waiting.delete(show);
+    show();
+  }
+  frame = waiting.size ? requestAnimationFrame(typeset) : 0;
+}
+
 // Defer typesetting until a lesson approaches the visible part of the sheet.
 function Block({
   entries,
@@ -124,14 +138,20 @@ function Block({
   const active = !!selected && entries.some((e) => e.id === selected);
   useEffect(() => {
     if (ready) return;
+    const show = () => setReady(true);
     const observer = new IntersectionObserver(
       (items) => {
-        if (items.some((i) => i.isIntersecting)) setReady(true);
+        if (!items.some((i) => i.isIntersecting)) return;
+        waiting.set(show, entries.length);
+        frame ||= requestAnimationFrame(typeset);
       },
       { rootMargin: "500px" },
     );
     observer.observe(ref.current!);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      waiting.delete(show);
+    };
   }, [ready]);
   useEffect(() => {
     if (!ready && !active) return;
@@ -144,7 +164,8 @@ function Block({
         return width ? Math.max(0.8, Math.min(1, width / line.offsetWidth)) : 1;
       });
       lines.forEach((line, i) => {
-        line.style.zoom = String(scales[i]);
+        if (scales[i] !== Number(line.style.zoom || 1))
+          line.style.zoom = String(scales[i]);
       });
     });
     resize.observe(block);

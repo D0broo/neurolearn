@@ -287,8 +287,11 @@ export default function Cortex(props: Props) {
     <Canvas
       events={hoverEvents}
       frameloop="demand"
-      onCreated={({ raycaster }) => {
+      onCreated={({ raycaster, gl }) => {
         raycaster.firstHitOnly = true;
+        // Freeing the scene stalls the page, so let the next screen open first.
+        const free = gl.forceContextLoss;
+        gl.forceContextLoss = () => void setTimeout(free, 2500);
       }}
       camera={{ position: [-4.12, 1.94, 0.16], fov: 33 }}
       dpr={[1, pixelCap[quality]]}

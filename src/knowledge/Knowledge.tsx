@@ -20,6 +20,7 @@ import {
 import { LiquidKey } from "../app/LiquidKey";
 import { topics, useText, useApp, go, leaveMap } from "../app/model";
 import { usePrefs, quietMotion } from "../app/preferences";
+import { inFrames } from "../app/idle";
 import { viewReady } from "../app/ready";
 import { mapCell } from "../graph/voxels";
 import { nodes, pathTo, byId, link, type Vertex, type XY } from "./paths";
@@ -41,11 +42,14 @@ const Neuropil = memo(function Neuropil({ i }: { i: number }) {
       (_, k) =>
         `hsl(${nodes[i].url.startsWith("/analysis/") ? 199 + k * 0.9 : nodes[i].url.startsWith("/functional/") ? 155 + k : 250 + k * 1.2} ${night ? 87 : 66}% ${(night ? 47 : 23) + k * 2.85}%)`,
     );
-    for (const v of mapCell(i)) {
-      const s = v.s * 1.27;
-      c.fillStyle = palette[v.shade];
-      c.fillRect(Math.round(v.x - s / 2), Math.round(v.y - s / 2), s, s);
-    }
+    return inFrames(() => {
+      for (const v of mapCell(i)) {
+        const s = v.s * 1.27;
+        c.fillStyle = palette[v.shade];
+        c.fillRect(Math.round(v.x - s / 2), Math.round(v.y - s / 2), s, s);
+      }
+      return false;
+    });
   }, [i, night, quality]);
   return <canvas className="fibres" ref={ref} aria-hidden />;
 });

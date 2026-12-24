@@ -7,6 +7,7 @@ import { labels } from "../encyclopedia/labels";
 import { reading } from "../school/readings";
 import { SchoolOriginal } from "../sources/Original";
 import { Formula } from "./Formula";
+import { firstOf, useGradual } from "../app/gradual";
 import { furtherTheory } from "../school/furtherTheory";
 import {
   IntegralTable,
@@ -120,6 +121,22 @@ function TableRow({
   );
 }
 
+// Put the result under the expression where they don't fit side by side.
+function stackLong(table: HTMLTableElement, from = 0) {
+  const rows = Array.from(
+    table.querySelectorAll<HTMLTableRowElement>(".ruleLine"),
+  )
+    .slice(from)
+    .filter((row) => row.cells.length === 2);
+  rows.forEach((row) => row.classList.remove("stackedRule"));
+  const long = rows.filter((row) =>
+    Array.from(row.querySelectorAll(".formula")).some(
+      (el) => el.scrollWidth > el.clientWidth + 1,
+    ),
+  );
+  long.forEach((row) => row.classList.add("stackedRule"));
+}
+const rowsPerFrame = 2;
 function RuleTable({
   groups,
   l,
@@ -132,22 +149,16 @@ function RuleTable({
   caption: string;
 }) {
   const ref = useRef<HTMLTableElement>(null);
+  const lists = Array.from(groups.values());
+  const shown = useGradual(lists.flat().length, rowsPerFrame);
+  const parts = firstOf(lists, shown);
   useLayoutEffect(() => {
     const table = ref.current!;
     let width = -1;
     function fit() {
       if (!table.isConnected || !table.clientWidth) return;
       width = table.clientWidth;
-      const rows = Array.from(
-        table.querySelectorAll<HTMLTableRowElement>(".ruleLine"),
-      ).filter((row) => row.cells.length === 2);
-      rows.forEach((row) => row.classList.remove("stackedRule"));
-      const long = rows.filter((row) =>
-        Array.from(row.querySelectorAll(".formula")).some(
-          (el) => el.scrollWidth > el.clientWidth + 1,
-        ),
-      );
-      long.forEach((row) => row.classList.add("stackedRule"));
+      stackLong(table);
     }
     const observer = new ResizeObserver(() => {
       if (table.clientWidth !== width) fit();
@@ -160,9 +171,10 @@ function RuleTable({
       document.fonts.removeEventListener("loadingdone", fit);
     };
   }, [groups]);
-  const hasPairs = Array.from(groups.values()).some((rows) =>
-    rows.some((e) => equationPair(e.math)),
-  );
+  useLayoutEffect(() => {
+    if (shown > rowsPerFrame) stackLong(ref.current!, shown - rowsPerFrame);
+  }, [shown]);
+  const hasPairs = lists.some((rows) => rows.some((e) => equationPair(e.math)));
   return (
     <div className="lessonReference ruleTable">
       <table ref={ref}>
@@ -175,25 +187,29 @@ function RuleTable({
             </tr>
           </thead>
         )}
-        {Array.from(groups, ([title, entries]) => (
-          <tbody key={title}>
-            {(title !== l("formula") || groups.size > 1) && (
-              <tr>
-                <th scope="rowgroup" colSpan={2}>
-                  {title}
-                </th>
-              </tr>
-            )}
-            {entries.map((entry, i) => (
-              <TableRow
-                key={entry.id}
-                entry={entry}
-                last={entries[i - 1]}
-                l={l}
-              />
-            ))}
-          </tbody>
-        ))}
+        {Array.from(
+          groups.keys(),
+          (title, k) =>
+            parts[k].length > 0 && (
+              <tbody key={title}>
+                {(title !== l("formula") || groups.size > 1) && (
+                  <tr>
+                    <th scope="rowgroup" colSpan={2}>
+                      {title}
+                    </th>
+                  </tr>
+                )}
+                {parts[k].map((entry, i) => (
+                  <TableRow
+                    key={entry.id}
+                    entry={entry}
+                    last={parts[k][i - 1]}
+                    l={l}
+                  />
+                ))}
+              </tbody>
+            ),
+        )}
       </table>
     </div>
   );

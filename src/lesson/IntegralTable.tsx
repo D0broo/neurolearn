@@ -3,6 +3,7 @@ import type { Entry } from "../encyclopedia/catalog";
 import { records } from "../encyclopedia/records";
 
 import { Formula } from "./Formula";
+import { firstOf, useGradual } from "../app/gradual";
 
 const labels = {
   uk: [
@@ -88,6 +89,8 @@ export function IntegralTable({
     const [math, condition] = e.math.split(",\\quad ");
     return { math, condition: e.condition ?? condition };
   });
+  const lists = [...sections, extra];
+  const shown = useGradual(lists.flat().length, 2);
   return (
     <div className="lessonReference integralReference">
       <table>
@@ -98,33 +101,35 @@ export function IntegralTable({
             <th scope="col">{text[2]}</th>
           </tr>
         </thead>
-        {[...sections, extra].map((rows, i) => (
-          <tbody key={i}>
-            <tr>
-              <th colSpan={2} scope="rowgroup">
-                {text[i + 3]}
-              </th>
-            </tr>
-            {rows.map(({ math, condition }) => {
-              const [left, right] = math.split("=");
-              return (
-                <tr key={math}>
-                  <td>
-                    <Formula value={left} />
-                  </td>
-                  <td>
-                    <Formula value={right} />
-                    {condition && (
-                      <div className="integralCondition">
-                        <Formula value={condition} />
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        ))}
+        {firstOf<(typeof lists)[number][number]>(lists, shown).map(
+          (rows, i) => (
+            <tbody key={i}>
+              <tr>
+                <th colSpan={2} scope="rowgroup">
+                  {text[i + 3]}
+                </th>
+              </tr>
+              {rows.map(({ math, condition }) => {
+                const [left, right] = math.split("=");
+                return (
+                  <tr key={math}>
+                    <td>
+                      <Formula value={left} />
+                    </td>
+                    <td>
+                      <Formula value={right} />
+                      {condition && (
+                        <div className="integralCondition">
+                          <Formula value={condition} />
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          ),
+        )}
       </table>
       <details>
         <summary>{text[7]}</summary>

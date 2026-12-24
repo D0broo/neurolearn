@@ -1,3 +1,4 @@
+import { inFrames } from "../app/idle";
 import { spriteSheet, type Voxel } from "./voxels";
 
 // A single soft sprite is reused by all illuminated branch tips.
@@ -37,6 +38,7 @@ function sprite(
   );
 }
 
+const probe = document.createElement("canvas").getContext("2d")!;
 // The depth-sorted image is independent of pointer state and pulse time.
 export function neuronBase(
   cubes: Voxel[],
@@ -52,13 +54,29 @@ export function neuronBase(
   let cursor = 0;
   function bake(limit = cubes.length) {
     const stop = Math.min(cursor + limit, cubes.length);
+    if (cursor === stop) return true;
     while (cursor < stop) {
       const v = cubes[cursor++];
       sprite(still, v.shade, v.x, v.y, v.s * 1.29);
     }
+    // The browser only records these strokes and paints them all on first use.
+    // Reading one pixel paints this batch now.
+    probe.canvas.width = 1;
+    probe.drawImage(base, 0, 0, 1, 1, 0, 0, 1, 1);
     return cursor === cubes.length;
   }
   return { base, bake };
+}
+
+export function whenBaked(
+  { bake }: ReturnType<typeof neuronBase>,
+  done: () => void,
+) {
+  return inFrames(() => {
+    if (!bake(300)) return true;
+    done();
+    return false;
+  });
 }
 
 export function neuronSurface(
@@ -67,12 +85,10 @@ export function neuronSurface(
   w: number,
   h: number,
   density: number,
-  layer = neuronBase(cubes, w, h, density),
+  { base }: ReturnType<typeof neuronBase>,
 ) {
   const c = el.getContext("2d")!,
     light = glowSprite();
-  const { base, bake } = layer;
-  bake();
   el.width = base.width;
   el.height = base.height;
   c.scale(density, density);

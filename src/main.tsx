@@ -29,7 +29,12 @@ function App() {
   useEffect(listen, []);
   useEffect(() => {
     if (saveData()) return;
-    const timer = setTimeout(() => void loadTexts().catch(() => {}), 2500);
+    const timer = setTimeout(() => {
+      void loadTexts().catch(() => {});
+      for (const font of document.fonts)
+        if (/KaTeX_(Main|Math|Size)/.test(font.family))
+          void font.load().catch(() => {});
+    }, 2500);
     return () => clearTimeout(timer);
   }, []);
   const { state, url, school } = useApp(),

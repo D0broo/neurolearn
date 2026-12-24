@@ -5,6 +5,7 @@ import { examples, practiceSteps } from "../school/course";
 import { Sources } from "../sources/Links";
 import { LiquidKey, LiquidSurface } from "../app/LiquidKey";
 import { viewReady } from "../app/ready";
+import { useGradual } from "../app/gradual";
 import "../app/lessons";
 import { KeyIcon } from "../app/KeyIcon";
 import { openPart, type Launch } from "./Impulse";
@@ -57,6 +58,10 @@ function More({ label, children }: { label: string; children: ReactNode }) {
       {children}
     </details>
   );
+}
+// Practice formulas appear one per frame, in order.
+function LaterFormula({ frames, value }: { frames: number; value: string }) {
+  return useGradual(frames + 1, 1) > frames && <Formula value={value} />;
 }
 function Diagram() {
   const t = useText();
@@ -674,7 +679,7 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
                             ? t(l.goal)
                             : t("Вычисли предел|Обчисли границю")}
                       </p>
-                      <Formula value={f} />
+                      <LaterFormula frames={j} value={f} />
                       {l.school && (
                         <PracticeCheck
                           unit={l.school}
