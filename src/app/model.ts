@@ -95,7 +95,7 @@ function route() {
       ? "ENCYCLOPEDIA"
       : path === "/lab" || path === "/school/lab"
         ? "LABORATORY"
-        : path === "/map"
+        : path === "/map" || path === "/school/map"
           ? "KNOWLEDGE_MAP"
           : path === "/" || path === "/school"
             ? "BRAIN_OVERVIEW"
@@ -176,16 +176,17 @@ export function go(path: string) {
   sync();
 }
 export function openMap() {
-  const { topic, url, path } = useApp.getState();
-  if (path === "/map") return;
+  const { topic, url, path, school, state } = useApp.getState();
+  if (state === "KNOWLEDGE_MAP") return;
   history.pushState(
     { from: path },
     "",
-    "/map" + (topic ? "?topic=" + url.split("/").at(-1) : ""),
+    (school ? "/school/map" : "/map") +
+      (topic ? "?topic=" + url.split("/")[school ? 3 : 2] : ""),
   );
   sync();
 }
 export function leaveMap() {
   if (history.state?.from) history.back();
-  else go("/");
+  else go(useApp.getState().school ? "/school" : "/");
 }

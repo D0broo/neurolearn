@@ -415,14 +415,8 @@ export function Graph() {
               {t("Карта уроков|Карта уроків")}
               <button
                 className="allTopics"
-                onClick={
-                  url.startsWith("/school/") ? () => openPanel("menu") : openMap
-                }
-                title={
-                  url.startsWith("/school/")
-                    ? t("Все темы|Усі теми")
-                    : t("Отдалить до карты знаний|Віддалити до карти знань")
-                }
+                onClick={openMap}
+                title={t("Отдалить до карты знаний|Віддалити до карти знань")}
               >
                 <ZoomOut />
                 {t("Все темы|Усі теми")}

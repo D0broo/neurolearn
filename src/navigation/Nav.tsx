@@ -94,7 +94,7 @@ function NavigationLinks({ mobile = false }: { mobile?: boolean }) {
           {mobile && <span>{t("Лаборатория|Лабораторія")}</span>}
         </LiquidKey>
       )}
-      {!school && path !== "/map" && (
+      {!path.endsWith("/map") && (
         <LiquidKey
           className="navbtn networkKey"
           title={t("Карта знаний|Карта знань")}
@@ -171,7 +171,7 @@ export function Header() {
         : t(
             path.endsWith("/lab")
               ? "Лаборатория|Лабораторія"
-              : path === "/map"
+              : path.endsWith("/map")
                 ? "Карта знаний|Карта знань"
                 : lesson?.title ||
                   topic?.title ||
@@ -184,7 +184,7 @@ export function Header() {
       ? "Школа"
       : path === "/lab" || path === "/encyclopedia"
         ? "На главную|На головну"
-        : path === "/map"
+        : path.endsWith("/map")
           ? "Назад"
           : lesson
             ? "К карте уроков|До карти уроків"
@@ -243,7 +243,7 @@ export function Header() {
               aria-label={t("Назад")}
               title={t(parent)}
               onClick={() =>
-                path === "/map"
+                path.endsWith("/map")
                   ? leaveMap()
                   : go(
                       school && topic && !lesson
