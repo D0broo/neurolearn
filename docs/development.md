@@ -71,7 +71,7 @@ The sixth spatial model uses a dedicated [quadric surface viewer](../src/lesson/
 
 The [edition mapping](../src/sources/books.ts) converts original references to translated PDF pages. Each translated answer key is split every six sheets. Use the printed page for references to Dubovyk–Yuryk.
 
-[The reader](../src/sources) loads the PDF.js worker and selected book on demand. It renders one sheet at a time and supports selection where a text layer exists. When upgrading PDF.js, refresh [the decoders and their licenses](../public/pdf-codecs) from `node_modules/pdfjs-dist/wasm`. [Library tests](../tests/library.spec.ts) cover the reader.
+[The reader](../src/sources) loads the PDF.js worker and selected book on demand. It renders one sheet at a time and supports selection where a text layer exists. Static hosting ignores `Range` requests, so [the build](../vite.config.ts) also writes each PDF to `dist/assets/books/` in 128 KB parts, and [the reader](../src/sources/parts.ts) fetches only the parts a sheet needs. The development server loads whole books, so check this path with `npm run build` and `npx vite preview`. When upgrading PDF.js, refresh [the decoders and their licenses](../public/pdf-codecs) from `node_modules/pdfjs-dist/wasm`. [Library tests](../tests/library.spec.ts) cover the reader.
 
 ## Deployment
 

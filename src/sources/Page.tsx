@@ -10,6 +10,7 @@ import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { useText } from "../app/model";
 import type { Language } from "../i18n/language";
 import { volume, type BookId } from "./books";
+import { bookParts, partSize } from "./parts";
 
 GlobalWorkerOptions.workerSrc = worker;
 
@@ -39,12 +40,18 @@ export default function Page({
   }, []);
   useEffect(() => {
     let live = true;
+    const { url } = volume(book, page, lang);
     const request = getDocument({
-      url: volume(book, page, lang).url,
+      url,
+      range: bookParts(url, () => {
+        status("failed");
+        void request.destroy();
+      }),
+      rangeChunkSize: partSize,
       useSystemFonts: true,
       wasmUrl: new URL("/pdf-codecs/", location.origin).href,
       useWorkerFetch: true,
-      // On hosts with range requests, fetch what a sheet needs, not a whole 16 MB book.
+      // Fetch what a sheet needs, not a whole 16 MB book.
       disableAutoFetch: true,
       disableStream: true,
     });
