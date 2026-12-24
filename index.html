@@ -20,6 +20,55 @@
     />
     <link rel="stylesheet" href="/src/styles/boot.css" />
     <title>NeuroLearn</title>
+    <script>
+      // Right after a deploy a server may still answer a request for a new file
+      // with this page, and the browser would keep that answer for a year.
+      // Wait for the real files, replace the wrong answers and start again.
+      let repairing;
+      function repair() {
+        return (repairing ??= mend()
+          .catch(() => false)
+          .finally(() => (repairing = null)));
+      }
+      async function mend() {
+        const own = (url) => url.startsWith(location.origin + "/assets/");
+        const entry = document.querySelector("script[type=module]").src;
+        const files = new Set(
+          [
+            entry,
+            ...Array.from(document.querySelectorAll("link"), (el) => el.href),
+            ...performance.getEntriesByType("resource").map((e) => e.name),
+          ].filter((url) => own(url) && /\.(js|css)$/.test(url)),
+        );
+        const broken = async (cache) => {
+          const checks = Array.from(files, async (url) => {
+            const answer = await fetch(url, { cache });
+            const type = answer.headers.get("content-type") ?? "";
+            if (answer.ok && !type.includes("html")) files.delete(url);
+          });
+          await Promise.all(checks);
+          return files.size > 0;
+        };
+        if (!(await broken("force-cache"))) return false;
+        for (let i = 0; i < 30; i++) {
+          const page = await (await fetch("/", { cache: "no-store" })).text();
+          const newer = !page.includes(new URL(entry).pathname);
+          if (!(await broken("reload")) || newer) {
+            location.reload();
+            return true;
+          }
+          await new Promise((done) => setTimeout(done, 2000));
+        }
+        return false;
+      }
+      window.addEventListener(
+        "error",
+        (e) => {
+          if (e.target !== window && document.getElementById("boot")) repair();
+        },
+        true,
+      );
+    </script>
   </head>
   <body>
     <div id="boot">

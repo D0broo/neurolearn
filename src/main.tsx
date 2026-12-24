@@ -83,4 +83,9 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!, {
+  onUncaughtError(error) {
+    reportError(error);
+    void repair();
+  },
+}).render(<App />);
