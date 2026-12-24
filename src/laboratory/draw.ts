@@ -322,35 +322,47 @@ export function draw3(
   type Tile = { p: Mat; z: number; shade: number; edge: boolean };
   const faces: Tile[] = [],
     contour: Mat[] = [];
-  const sun = [-0.42, -0.38, 0.8];
+  // This runs for every point on every move of a slider, so the vectors are
+  // written out. A point holds its screen position and its offset from origin.
+  const [right, down, near] = frame,
+    [r0, r1, r2] = rotation;
   for (const patch of mesh.patches) {
-    const world = patch.points.map((row) =>
-      row.map((p) => add(origin, transform(rotation, p))),
+    const pts = patch.points.map((row) =>
+      row.map(([a, b, d]) => {
+        const x = r0[0] * a + r0[1] * b + r0[2] * d,
+          y = r1[0] * a + r1[1] * b + r1[2] * d,
+          z = r2[0] * a + r2[1] * b + r2[2] * d;
+        return [
+          w / 2 + unit * (right[0] * x + right[1] * y + right[2] * z),
+          h * 0.51 + unit * (down[0] * x + down[1] * y + down[2] * z),
+          near[0] * x + near[1] * y + near[2] * z,
+          x,
+          y,
+          z,
+        ];
+      }),
     );
-    const pts = world.map((row) => row.map(project));
     for (let i = 1; i < pts.length; i++)
       for (let j = 1; j < pts[i].length; j++) {
         const p = [pts[i - 1][j - 1], pts[i - 1][j], pts[i][j], pts[i][j - 1]];
-        const v = [
-          world[i - 1][j - 1],
-          world[i - 1][j],
-          world[i][j],
-          world[i][j - 1],
-        ];
-        const a = add(v[2], v[0], -1),
-          b = add(v[3], v[1], -1);
-        const normal = [
-          a[1] * b[2] - a[2] * b[1],
-          a[2] * b[0] - a[0] * b[2],
-          a[0] * b[1] - a[1] * b[0],
-        ];
-        const mag = Math.hypot(...normal) || 1;
-        const dir = dot(frame[2], normal) / mag;
+        const [p0, p1, p2, p3] = p;
+        const ax = p2[3] - p0[3],
+          ay = p2[4] - p0[4],
+          az = p2[5] - p0[5],
+          bx = p3[3] - p1[3],
+          by = p3[4] - p1[4],
+          bz = p3[5] - p1[5];
+        const nx = ay * bz - az * by,
+          ny = az * bx - ax * bz,
+          nz = ax * by - ay * bx;
+        const mag = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+        const dir = (near[0] * nx + near[1] * ny + near[2] * nz) / mag;
+        const sun = -0.42 * nx - 0.38 * ny + 0.8 * nz;
         const intensity =
           0.37 +
-          ((0.31 * dot(sun, normal)) / mag) * (dir < 0 ? -1 : 1) +
+          ((0.31 * sun) / mag) * (dir < 0 ? -1 : 1) +
           0.3 * (1 - Math.abs(dir)) +
-          (0.19 * (v[0][2] - origin[2])) / span;
+          (0.19 * p0[5]) / span;
         faces.push({
           p,
           z: (p[0][2] + p[2][2]) / 2,
@@ -360,11 +372,17 @@ export function draw3(
         if (section) {
           const hits: Mat = [];
           for (let e = 0; e < 4; e++) {
-            const next = (e + 1) % 4,
-              x = v[e][axis] - cut,
-              y = v[next][axis] - cut;
-            if (x < 0 !== y < 0)
-              hits.push(add(p[e], add(p[next], p[e], -1), x / (x - y)));
+            const from = p[e],
+              to = p[(e + 1) % 4],
+              x = from[3 + axis] + origin[axis] - cut,
+              y = to[3 + axis] + origin[axis] - cut;
+            if (x < 0 !== y < 0) {
+              const k = x / (x - y);
+              hits.push([
+                from[0] + (to[0] - from[0]) * k,
+                from[1] + (to[1] - from[1]) * k,
+              ]);
+            }
           }
           if (hits.length >= 2) contour.push(hits);
         }
