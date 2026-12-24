@@ -1,4 +1,11 @@
-import { Fragment, useMemo, useState, useEffect, useRef } from "react";
+import {
+  Fragment,
+  useDeferredValue,
+  useMemo,
+  useState,
+  useEffect,
+  useRef,
+} from "react";
 import {
   List,
   BookOpenText,
@@ -410,6 +417,8 @@ export default function Encyclopedia() {
   const sheet = key === "formula" && !listMode;
   // On a first visit the article waits for the first rows.
   const detail = !!current && ((!small && !sheet) || current.id === selected);
+  // Making the list inert restyles all its formulas, so the menu opens first.
+  const covered = useDeferredValue(menu);
   const viewLabel = sheetText[lang][sheet ? 4 : 0];
   const list = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
@@ -632,7 +641,7 @@ export default function Encyclopedia() {
             </div>
           ))}
         </nav>
-        <div className="refIndex" inert={compact && menu}>
+        <div className="refIndex" inert={compact && covered}>
           {storageError && <div role="alert">{l("warning")}</div>}
           <div className="refLabel">
             <span>{l(key)}</span>
