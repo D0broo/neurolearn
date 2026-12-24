@@ -15,6 +15,7 @@ import {
 } from "../sources/books";
 import { read } from "../app/model";
 import { LiquidKey } from "../app/LiquidKey";
+import { whenIdle } from "../app/idle";
 import { KeyIcon } from "../app/KeyIcon";
 import {
   ChevronRight,
@@ -400,20 +401,22 @@ const clean = (s: string) =>
     .replaceAll("δ", "delta")
     .replaceAll("tg", "tan")
     .replace(/frac|left|right|[\s\\{}_^/()]/g, "");
-const buildIndex = (t: (value: string) => string) =>
-  sections
+type Text = (value: string) => string;
+const buildIndex = (t: Text) => {
+  const rows = sections
     .flatMap((s) => [
-      { path: s.path, title: s.title, body: "" },
+      { path: s.path, title: s.title, body: () => "" },
       ...s.entries.flatMap(([p, title]) => [
-        { path: p, title, body: t(topics[p]?.title || "") },
+        { path: p, title, body: () => t(topics[p]?.title || "") },
         ...(topics[p]?.lessons ?? []).map((l) => ({
           path: p + "/" + l.id,
           title: l.title,
-          body: JSON.stringify(l, (_, value) =>
-            typeof value === "string" && /[а-яёіїєґ]/i.test(value)
-              ? value + " " + t(value)
-              : value,
-          ),
+          body: () =>
+            JSON.stringify(l, (_, value) =>
+              typeof value === "string" && /[а-яёіїєґ]/i.test(value)
+                ? value + " " + t(value)
+                : value,
+            ),
         })),
       ]),
     ])
@@ -422,18 +425,31 @@ const buildIndex = (t: (value: string) => string) =>
         books[id].chapters.map((ch) => ({
           path: "pdf:" + id + ":" + ch.page,
           title: ch.title,
-          body: t(books[id].title),
+          body: () => t(books[id].title),
         })),
       ),
-    )
-    .map(({ path, title, body }) => ({
-      path,
-      title,
-      names: (t(title) + "|" + title)
-        .split("|")
-        .map((part) => clean(part.replace(/^\d+(?:\.\d+)*\s*·\s*/, ""))),
-      tokens: clean(t(title) + " " + title + " " + body),
-    }));
+    );
+  const index: {
+    path: string;
+    title: string;
+    names: string[];
+    tokens: string;
+  }[] = [];
+  // Adds a few rows and tells whether any are left.
+  function extend(count = Infinity) {
+    for (const { path, title, body } of rows.splice(0, count))
+      index.push({
+        path,
+        title,
+        names: (t(title) + "|" + title)
+          .split("|")
+          .map((part) => clean(part.replace(/^\d+(?:\.\d+)*\s*·\s*/, ""))),
+        tokens: clean(t(title) + " " + title + " " + body()),
+      });
+    return rows.length > 0;
+  }
+  return { index, extend };
+};
 function follow(path: string) {
   if (path.startsWith("pdf:")) {
     const [, id, page] = path.split(":");
@@ -501,18 +517,21 @@ const Result = memo(function Result({
 });
 // The index covers every lesson. Build it once per language.
 let indexed:
-  | { t: unknown; full: boolean; index: ReturnType<typeof buildIndex> }
-  | undefined;
-const searchIndex = (t: ReturnType<typeof useText>, full: boolean) => {
+  ({ t: Text; full: boolean } & ReturnType<typeof buildIndex>) | undefined;
+const searchIndex = (t: Text, full: boolean) => {
   if (indexed?.t !== t || indexed.full !== full)
-    indexed = { t, full, index: buildIndex(t) };
-  return indexed.index;
+    indexed = { t, full, ...buildIndex(t) };
+  return indexed;
 };
 let texts = false;
 export const loadTexts = () =>
   import("../app/lessons").then(() => {
     texts = true;
   });
+export const warmSearch = () =>
+  loadTexts().then(() =>
+    whenIdle(() => searchIndex(useApp.getState().text, true).extend(4)),
+  );
 function SearchPanel() {
   const t = useText();
   const [full, setFull] = useState(texts);
@@ -527,7 +546,8 @@ function SearchPanel() {
   const [cursor, point] = useState(0);
   const list = useRef<HTMLDivElement>(null);
   const current = useApp((s) => s.url);
-  const index = searchIndex(t, full);
+  const { index, extend } = searchIndex(t, full);
+  extend();
   const results = useMemo(() => {
     const term = clean(q);
     const matches = index
