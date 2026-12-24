@@ -11,6 +11,8 @@ import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { useText } from "../app/model";
 import type { Language } from "../i18n/language";
 import { saveData } from "../app/idle";
+import { quietMotion } from "../app/preferences";
+import { BookWait } from "./BookWait";
 import { edition, volume, type BookId } from "./books";
 import { bookParts, partSize } from "./parts";
 
@@ -45,6 +47,19 @@ async function prepareFile(url: string, index: number) {
   }
 }
 
+// The old sheet turns over like a page and shows the new one under it.
+function turn(leaf: HTMLElement, sheet: Element, back: boolean) {
+  leaf.replaceChildren(sheet);
+  sheet.animate(
+    [
+      { transform: "perspective(2400px) rotateY(0)" },
+      { transform: `perspective(2400px) rotateY(${back ? 95 : -95}deg)` },
+    ],
+    { duration: 520, easing: "cubic-bezier(0.5, 0, 0.6, 1)" },
+  ).onfinish = () => sheet.remove();
+  leaf.dataset.back = String(back);
+}
+
 export default function Page({
   book,
   lang,
@@ -58,7 +73,8 @@ export default function Page({
 }) {
   const t = useText();
   const frame = useRef<HTMLDivElement>(null),
-    paper = useRef<HTMLDivElement>(null);
+    paper = useRef<HTMLDivElement>(null),
+    leaf = useRef<HTMLDivElement>(null);
   const ahead = useRef(0);
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
   const [width, setWidth] = useState(0),
@@ -142,8 +158,12 @@ export default function Page({
       root.style.width = cssWidth + "px";
       root.style.height = viewport.height + "px";
       root.style.setProperty("--total-scale-factor", String(viewport.scale));
+      const old = root.querySelector("canvas"),
+        from = Number(root.dataset.page);
       root.replaceChildren(canvas);
       root.dataset.page = String(page);
+      if (old && from !== page && !quietMotion())
+        turn(leaf.current!, old, page < from);
       status("ready");
       if (book !== "problems" || lang !== "uk") {
         const container = document.createElement("div");
@@ -186,17 +206,11 @@ export default function Page({
       aria-label={t("Страница книги|Сторінка книги")}
       aria-busy={state === "loading"}
     >
-      <div
-        ref={paper}
-        className="pdfPaper"
-        lang={lang}
-        hidden={state === "failed"}
-      />
-      {state === "loading" && (
-        <small className="pdfWait" role="status">
-          {t("Загрузка|Завантаження")} · {page}
-        </small>
-      )}
+      <div className="pdfSheet" hidden={state === "failed"}>
+        <div ref={paper} className="pdfPaper" lang={lang} />
+        <div ref={leaf} className="pdfLeaf" aria-hidden />
+      </div>
+      {state === "loading" && <BookWait page={page} />}
       {book === "calculus" && page === 76 && state === "ready" && (
         <small className="pdfWait">
           {t("Пустая страница в оригинале|Порожня сторінка в оригіналі")}

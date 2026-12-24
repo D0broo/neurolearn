@@ -161,3 +161,27 @@ test("A translated problem book navigates individual sheets", async ({
   );
   await expect(page.locator(".pageTools input")).toHaveAttribute("max", "480");
 });
+test("a slow page shows the flipping book and then turns over", async ({
+  page,
+}) => {
+  await page.goto("/analysis/limits");
+  await page.locator(".materialKey").first().click();
+  const sheet = (n: number) =>
+    page.locator('.pdfPaper[data-page="' + n + '"] canvas');
+  await expect(sheet(12)).toBeVisible({ timeout: 20000 });
+  let go = () => {};
+  const wait = new Promise<void>((resolve) => (go = resolve));
+  await page.route(/\/assets\/books\/|\.pdf/, async (route) => {
+    await wait;
+    await route.continue();
+  });
+  const field = page.locator(".pageTools input");
+  await field.fill("33");
+  await field.press("Enter");
+  await expect(page.locator(".bookWait")).toHaveText("Загрузка · 33");
+  await expect(page.locator(".flipBook")).toBeVisible();
+  go();
+  await expect(sheet(33)).toBeVisible({ timeout: 20000 });
+  await expect(page.locator(".bookWait")).toHaveCount(0);
+  await expect(page.locator(".pdfLeaf canvas")).toHaveCount(0);
+});
