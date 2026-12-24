@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   getDocument,
   GlobalWorkerOptions,
+  PDFWorker,
   TextLayer,
   type PDFDocumentProxy,
   type RenderTask,
@@ -9,10 +10,40 @@ import {
 import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { useText } from "../app/model";
 import type { Language } from "../i18n/language";
-import { volume, type BookId } from "./books";
+import { saveData } from "../app/idle";
+import { edition, volume, type BookId } from "./books";
 import { bookParts, partSize } from "./parts";
 
 GlobalWorkerOptions.workerSrc = worker;
+// Long textbooks are split into files. One worker reads them all.
+let shared: PDFWorker | undefined;
+const open = (url: string, fail: () => void) =>
+  getDocument({
+    url,
+    worker: (shared ??= new PDFWorker()),
+    range: bookParts(url, fail),
+    rangeChunkSize: partSize,
+    useSystemFonts: true,
+    wasmUrl: new URL("/pdf-codecs/", location.origin).href,
+    useWorkerFetch: true,
+    // Fetch what a sheet needs, not a whole 16 MB book.
+    disableAutoFetch: true,
+    disableStream: true,
+  });
+async function prepare(pdf: PDFDocumentProxy, index: number) {
+  const sheet = await pdf.getPage(index);
+  await sheet.getOperatorList();
+  sheet.cleanup();
+}
+// Leave the first sheet of the next file in the browser cache.
+async function prepareFile(url: string, index: number) {
+  const request = open(url, () => void request.destroy());
+  try {
+    await prepare(await request.promise, index);
+  } finally {
+    await request.destroy();
+  }
+}
 
 export default function Page({
   book,
@@ -42,20 +73,10 @@ export default function Page({
   useEffect(() => {
     let live = true;
     const { url } = volume(book, page, lang);
-    const request = getDocument({
-      url,
-      range: bookParts(url, () => {
-        // The next sheet loads in the background. Keep a sheet that is already shown.
-        status((now) => (now === "ready" ? now : "failed"));
-        void request.destroy();
-      }),
-      rangeChunkSize: partSize,
-      useSystemFonts: true,
-      wasmUrl: new URL("/pdf-codecs/", location.origin).href,
-      useWorkerFetch: true,
-      // Fetch what a sheet needs, not a whole 16 MB book.
-      disableAutoFetch: true,
-      disableStream: true,
+    const request = open(url, () => {
+      // The next sheet loads in the background. Keep a sheet that is already shown.
+      status((now) => (now === "ready" ? now : "failed"));
+      void request.destroy();
     });
     request.promise.then(
       (pdf) => {
@@ -80,16 +101,18 @@ export default function Page({
       layer: TextLayer | undefined;
     const root = paper.current!;
     status("loading");
-    async function prepare(pdf: PDFDocumentProxy, next: number) {
-      const { connection } = navigator as {
-        connection?: { saveData: boolean };
-      };
-      if (connection?.saveData || next > pdf.numPages || ahead.current === next)
+    async function prepareNext(pdf: PDFDocumentProxy) {
+      const next = page + 1;
+      if (
+        saveData() ||
+        next > edition(book, lang).pages ||
+        ahead.current === next
+      )
         return;
       ahead.current = next;
-      const sheet = await pdf.getPage(next);
-      await sheet.getOperatorList();
-      sheet.cleanup();
+      const { url, index } = volume(book, next, lang);
+      if (url === volume(book, page, lang).url) await prepare(pdf, index);
+      else await prepareFile(url, index);
     }
     async function render(pdf: PDFDocumentProxy) {
       const sheet = await pdf.getPage(volume(book, page, lang).index);
@@ -143,7 +166,7 @@ export default function Page({
           await new Promise(requestAnimationFrame);
         }
       }
-      if (live) void prepare(pdf, sheet.pageNumber + 1).catch(() => {});
+      if (live) void prepareNext(pdf).catch(() => {});
     }
     void render(doc).catch(() => {
       if (live) status("failed");
