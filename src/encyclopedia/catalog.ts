@@ -87,7 +87,14 @@ const symbols: Record<string, string> = {
   "⊥": "perp",
   "→": "to",
 };
+// Titles and labels repeat in hundreds of entries and on every search.
+const normal = new Map<string, string>();
 export function normalize(raw: string) {
+  let value = normal.get(raw);
+  if (value === undefined) normal.set(raw, (value = simplify(raw)));
+  return value;
+}
+function simplify(raw: string) {
   const s = Array.from(raw, (c) => symbols[c] ?? c)
     .join("")
     .toLowerCase()
@@ -203,7 +210,7 @@ export function catalog(topics: Course, t: Text, l: Label, only?: Lesson) {
       group,
       t,
     );
-    const terms = [
+    const words = [
       title,
       l(r.kind),
       t(lesson.title),
@@ -221,9 +228,8 @@ export function catalog(topics: Course, t: Text, l: Label, only?: Lesson) {
       keyAlias(r.lesson),
       r.example ?? "",
       description,
-    ]
-      .map(normalize)
-      .join(" ");
+    ];
+    let terms: string | undefined;
     list.push({
       ...r,
       source,
@@ -236,7 +242,10 @@ export function catalog(topics: Course, t: Text, l: Label, only?: Lesson) {
       description,
       expression,
       location,
-      terms,
+      // Only the search needs them.
+      get terms() {
+        return (terms ??= words.map(normalize).join(" "));
+      },
       school: !!lesson.school,
     });
   }
