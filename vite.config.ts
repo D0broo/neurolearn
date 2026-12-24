@@ -37,8 +37,27 @@ function bookParts(size: number): Plugin {
   };
 }
 
+// The first page needs only the names of the lessons. app/lessons.ts loads the texts.
+const outline: Plugin = {
+  name: "lesson-outline",
+  enforce: "pre",
+  transform(code, id) {
+    if (!id.endsWith("topic.json?outline")) return;
+    const { title, description, lessons } = JSON.parse(code);
+    const keys = ["id", "title", "lecture", "source", "refs"];
+    const topic = {
+      title,
+      description,
+      lessons: lessons.map((lesson: Record<string, unknown>) =>
+        Object.fromEntries(keys.map((key) => [key, lesson[key]])),
+      ),
+    };
+    return { code: "export default " + JSON.stringify(topic), map: null };
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), tailwind(), bookParts(2 ** 17)],
+  plugins: [outline, react(), tailwind(), bookParts(2 ** 17)],
   build: {
     rolldownOptions: {
       output: {

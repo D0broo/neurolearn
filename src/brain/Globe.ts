@@ -1,10 +1,36 @@
 import { pixelCap, usePrefs } from "../app/preferences";
 import { useApp } from "../app/model";
 import * as T from "three";
-import { shell } from "./Shell";
-import { globeContext } from "./globeCanvas";
+import { prepareShell, shell } from "./Shell";
+import { globeCanvas, globeContext } from "./globeCanvas";
 import { veins } from "./Puzzle";
 import { smooth, clamp } from "../app/motion";
+
+// One renderer serves every visit. A new one would query the device and
+// compile the same shaders again.
+let shared: T.WebGLRenderer | undefined;
+function sharedRenderer() {
+  const context = globeContext();
+  if (!context) return null;
+  return (shared ??= new T.WebGLRenderer({
+    canvas: globeCanvas(),
+    context,
+    alpha: true,
+    antialias: true,
+  }));
+}
+// Build the sphere in short steps while the previous screen is still open.
+export function prepareGlobe() {
+  if (prepareShell()) return true;
+  if (shared) return false;
+  const renderer = sharedRenderer();
+  if (!renderer) return false;
+  const { group, dispose } = shell([], [], true);
+  const scene = new T.Scene();
+  scene.add(group);
+  void renderer.compileAsync(scene, new T.PerspectiveCamera()).then(dispose);
+  return false;
+}
 
 export function createGlobe(
   canvas: HTMLCanvasElement,
@@ -18,10 +44,7 @@ export function createGlobe(
   const camera = new T.PerspectiveCamera(34, 1, 0.1, 16);
   camera.position.z = 4.18;
   camera.updateMatrixWorld();
-  const context = globeContext();
-  const renderer = context
-    ? new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true })
-    : null;
+  const renderer = sharedRenderer();
   const draw2d = renderer ? null : canvas.getContext("2d");
   const { group, tiles, clock, dispose } = shell(glyphs, enabled, !!renderer);
   scene.add(group);
@@ -32,8 +55,10 @@ export function createGlobe(
     disposed = false;
   let rect: DOMRect | undefined;
   let interactiveUntil = 0;
+  let compiled = !renderer;
   function requestDraw() {
-    if (!handle && !paused && !disposed) handle = requestAnimationFrame(frame);
+    if (!handle && compiled && !paused && !disposed)
+      handle = requestAnimationFrame(frame);
   }
   function interact() {
     interactiveUntil = performance.now() + 580;
@@ -458,10 +483,18 @@ export function createGlobe(
       fallback(draw2d);
     }
   }
+  // Let the driver compile in parallel instead of stalling the first frame.
+  const ready = renderer
+    ? renderer.compileAsync(scene, camera).then(() => {
+        compiled = true;
+        requestDraw();
+      })
+    : Promise.resolve();
   document.addEventListener("visibilitychange", syncVisibility);
   window.addEventListener("scroll", invalidateRect, true);
   window.addEventListener("resize", invalidateRect);
   return {
+    ready,
     reset,
     highlight,
     bounds,
@@ -486,7 +519,6 @@ export function createGlobe(
       canvas.removeEventListener("pointerleave", leave);
       dispose();
       renderer?.resetState();
-      renderer?.dispose();
     },
   };
 }

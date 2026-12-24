@@ -176,6 +176,20 @@ function surface(col: number, row: number) {
   const id = (row + 2) * columns + col;
   return (surfaces[id] ??= build(col, row));
 }
+let merged: T.BufferGeometry | undefined;
+const mergedSurface = () =>
+  (merged ??= mergeGeometries(surfaces.map((s) => s.geometry)));
+
+// Build one tile per call so the topic sphere is ready before it is opened.
+export function prepareShell() {
+  const id = surfaces.length;
+  if (id < 5 * columns) {
+    indexSurface(surface(id % columns, Math.floor(id / columns) - 2).geometry);
+    return true;
+  }
+  mergedSurface();
+  return false;
+}
 
 const vertexShader = `
 attribute float level,piece;
@@ -242,6 +256,20 @@ void main(){
   gl_FragColor=vec4(base,1.);
 }`;
 
+// The compiled programs live as long as these materials.
+const coreMaterial = new T.MeshBasicMaterial({ color: 0x194565 });
+const skin = new T.ShaderMaterial({
+  vertexShader,
+  fragmentShader,
+  side: T.DoubleSide,
+  uniforms: {
+    motif: { value: null },
+    poses: { value: null },
+    marksByTile: { value: null },
+    time: { value: 0 },
+  } as Record<string, T.IUniform>,
+});
+
 export function shell(glyphs: string[], enabled: boolean[], webgl: boolean) {
   const slots =
     glyphs.length === 4
@@ -269,10 +297,7 @@ export function shell(glyphs: string[], enabled: boolean[], webgl: boolean) {
             [1, -1],
           ];
   const group = new T.Group();
-  const core = new T.Mesh(
-    new T.SphereGeometry(0.861, 48, 36),
-    new T.MeshBasicMaterial({ color: 0x194565 }),
-  );
+  const core = new T.Mesh(new T.SphereGeometry(0.861, 48, 36), coreMaterial);
   group.add(core);
   const clock = { value: 0 };
   const selection = new T.MeshBasicMaterial({ side: T.DoubleSide });
@@ -301,31 +326,21 @@ export function shell(glyphs: string[], enabled: boolean[], webgl: boolean) {
     }
   // Picking keeps the individual BVHs. The GPU receives one indexed shell
   // and follows the same local matrices, including the lifted tile.
-  let batch: T.Mesh<T.BufferGeometry, T.ShaderMaterial> | undefined;
+  let motif: T.Texture | undefined;
   if (webgl) {
-    const geometry = mergeGeometries(tiles.map((t) => t.mesh.geometry));
-    const material = new T.ShaderMaterial({
-      vertexShader,
-      fragmentShader,
-      side: T.DoubleSide,
-      uniforms: {
-        motif: { value: atlas(glyphs) },
-        poses: { value: tiles.map((t) => t.mesh.matrix) },
-        marksByTile: { value: tiles.map((t) => t.state) },
-        time: clock,
-      },
-    });
-    batch = new T.Mesh(geometry, material);
+    motif = atlas(glyphs);
+    skin.uniforms.motif.value = motif;
+    skin.uniforms.poses.value = tiles.map((t) => t.mesh.matrix);
+    skin.uniforms.marksByTile.value = tiles.map((t) => t.state);
+    skin.uniforms.time = clock;
+    const batch = new T.Mesh(mergedSurface(), skin);
     batch.frustumCulled = false;
     group.add(batch);
   }
   function dispose() {
     core.geometry.dispose();
-    core.material.dispose();
     selection.dispose();
-    batch?.material.uniforms.motif.value.dispose();
-    batch?.material.dispose();
-    batch?.geometry.dispose();
+    motif?.dispose();
   }
   return { group, tiles, clock, dispose };
 }

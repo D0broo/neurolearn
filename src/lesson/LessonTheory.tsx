@@ -1,6 +1,7 @@
 import { memo, useMemo, Fragment, useLayoutEffect, useRef } from "react";
 import { BookOpenText, ChevronDown } from "lucide-react";
 import { topics, useApp, type Lesson } from "../app/model";
+import "../app/lessons";
 import { catalog, type Entry } from "../encyclopedia/catalog";
 import { labels } from "../encyclopedia/labels";
 import { reading } from "../school/readings";

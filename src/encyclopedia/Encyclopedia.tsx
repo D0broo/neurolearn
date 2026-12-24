@@ -1,4 +1,11 @@
-import { Fragment, useMemo, useState, useEffect, useRef } from "react";
+import {
+  Fragment,
+  startTransition,
+  useMemo,
+  useState,
+  useEffect,
+  useRef,
+} from "react";
 import {
   List,
   BookOpenText,
@@ -47,7 +54,9 @@ import {
   type Table,
 } from "./tables";
 import { topics, go, useApp } from "../app/model";
+import "../app/lessons";
 import { useMedia } from "../app/useMedia";
+import { whenIdle } from "../app/idle";
 import { viewReady } from "../app/ready";
 import { LiquidKey } from "../app/LiquidKey";
 import { Formula } from "../lesson/Formula";
@@ -269,11 +278,26 @@ function Detail({
     </div>
   );
 }
+const firstRows = 12;
+type Translate = (value: string) => string;
+let built: { t: Translate; all: Entry[] } | undefined;
+function entriesFor(t: Translate, l: (key: Word) => string) {
+  if (built?.t === t) return built.all;
+  const all = catalog(topics, t, l);
+  built = { t, all };
+  // Prepare the search words between frames, before the first letter is typed.
+  let i = 0;
+  whenIdle(() => {
+    for (const end = i + 20; i < end; i++) void all[i]?.terms;
+    return i < all.length;
+  });
+  return all;
+}
 export default function Encyclopedia() {
   const lang = useApp((s) => s.lang),
     t = useApp((s) => s.text);
   const l = useMemo(() => labels(lang), [lang]);
-  const all = useMemo(() => catalog(topics, t, l), [t, l]);
+  const all = useMemo(() => entriesFor(t, l), [t, l]);
   const [initial] = useState(() => new URLSearchParams(location.search));
   const [q, setQuery] = useState(initial.get("q") ?? "");
   const [key, setFilter] = useState<Filter>(
@@ -282,7 +306,7 @@ export default function Encyclopedia() {
   const [selected, select] = useState(initial.get("id") ?? "");
   const [stars, update] = useState(saved);
   const [storageError, warn] = useState(false);
-  const [limit, more] = useState(32);
+  const [limit, more] = useState(firstRows);
   const small = useMedia("(max-width: 930px)");
   const compact = useMedia("(max-width: 680px)");
   const [menu, openMenu] = useState(false);
@@ -428,7 +452,8 @@ export default function Encyclopedia() {
   }, [selected, q, key, group, unit, listMode]);
   useEffect(() => {
     if (list.current) list.current.scrollTop = 0;
-    more(32);
+    // The first screen appears at once and the rest of the rows follow.
+    startTransition(() => more(32));
   }, [key, q, group, unit, sheet]);
   useEffect(() => {
     if (!initial.has("id")) return;
@@ -448,11 +473,11 @@ export default function Encyclopedia() {
     setFilter(k);
     groupBy("");
     filterUnit("");
-    setQuery("");
-    select("");
+    query("");
   }
   function query(s: string) {
     setQuery(s);
+    more(firstRows);
     select("");
   }
   function star(e: Entry) {

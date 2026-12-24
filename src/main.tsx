@@ -1,11 +1,12 @@
 import { LiquidKey } from "./app/LiquidKey";
 import { useEffect, lazy, Suspense } from "react";
 import { viewReady } from "./app/ready";
+import { saveData } from "./app/idle";
 import { Selection } from "./app/Selection";
 import { Drift } from "./app/Drift";
 import { Atmosphere } from "./app/Atmosphere";
 import { createRoot } from "react-dom/client";
-import { Header, Drawer } from "./navigation/Nav";
+import { Header, Drawer, loadTexts } from "./navigation/Nav";
 import { Graph } from "./graph/Graph";
 import { Atlas } from "./brain/Atlas";
 import { go, useApp, useText } from "./app/model";
@@ -26,6 +27,11 @@ const Laboratory = lazy(() => import("./laboratory/Laboratory"));
 const Knowledge = lazy(() => import("./knowledge/Knowledge"));
 function App() {
   useEffect(listen, []);
+  useEffect(() => {
+    if (saveData()) return;
+    const timer = setTimeout(() => void loadTexts().catch(() => {}), 2500);
+    return () => clearTimeout(timer);
+  }, []);
   const { state, url, school } = useApp(),
     t = useText();
   useEffect(() => {

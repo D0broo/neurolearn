@@ -139,6 +139,8 @@ export function Drift() {
       }
       mx = e.clientX;
       my = e.clientY;
+      // Touch screens never get here, so they never allocate the canvas.
+      if (!w) setup();
       life = effects / 75;
       if (e.type === "pointerdown") {
         held = true;
@@ -156,9 +158,8 @@ export function Drift() {
       cancelAnimationFrame(frame);
       frame = 0;
       rings.length = 0;
-      setup();
+      if (w) setup();
     }
-    setup();
     window.addEventListener("resize", cancel);
     window.addEventListener("blur", cancel);
     window.addEventListener("pointermove", wake, { passive: true });

@@ -45,8 +45,9 @@ export type Lesson = {
   answer: string;
   practice: [string, string, string, string][];
 };
-type Topic = { title: string; description: string; lessons: Lesson[] };
+export type Topic = { title: string; description: string; lessons: Lesson[] };
 const files = import.meta.glob<Topic>("../../content/*/*/topic.json", {
+  query: "?outline",
   eager: true,
   import: "default",
 });

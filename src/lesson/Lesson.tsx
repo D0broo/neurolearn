@@ -1,9 +1,11 @@
 import { useQuietMotion } from "../app/preferences";
+import { saveData } from "../app/idle";
 import { PracticeCheck, PracticeMeter } from "../school/PracticeCheck";
 import { examples, practiceSteps } from "../school/course";
 import { Sources } from "../sources/Links";
 import { LiquidKey, LiquidSurface } from "../app/LiquidKey";
 import { viewReady } from "../app/ready";
+import "../app/lessons";
 import { KeyIcon } from "../app/KeyIcon";
 import { openPart, type Launch } from "./Impulse";
 import { Neuron } from "../graph/Neuron";
@@ -32,7 +34,8 @@ import { lazy, Suspense } from "react";
 import { BookExample } from "../school/BookStudy";
 import { Formula } from "./Formula";
 
-const LessonTheory = lazy(() => import("./LessonTheory"));
+const loadTheory = () => import("./LessonTheory");
+const LessonTheory = lazy(loadTheory);
 function Copy({ lines }: { lines: string[] }) {
   const t = useText();
   return lines.map((x, i) =>
@@ -359,6 +362,16 @@ export function Reader({ turn }: { turn: (path: string) => void }) {
   const [active, mark] = useState(-1);
   const quiet = useQuietMotion();
   const [visited, visit] = useState<number[]>([]);
+  // Load what the first opened part needs: its code and the formula fonts.
+  useEffect(() => {
+    if (saveData()) return;
+    const timer = setTimeout(() => {
+      void document.fonts.load("1em KaTeX_Main");
+      void document.fonts.load("italic 1em KaTeX_Math");
+      void loadTheory().catch(() => {});
+    }, 600);
+    return () => clearTimeout(timer);
+  }, []);
   const [solved, markSolved] = useState<number[]>([]);
   const panel = useApp((state) => state.panel);
   const open = active >= 0;

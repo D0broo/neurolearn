@@ -103,7 +103,6 @@ body:has(.knowledge) .drift {
   outline: 1px dotted var(--focus);
   outline-offset: -2px;
 }
-.netFrame[data-moving] *,
 .netFrame[data-moving] {
   cursor: grabbing;
 }

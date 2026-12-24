@@ -117,7 +117,9 @@ function latex(t: Node, prec = 0): string {
   const str =
     op === "^"
       ? "{" + latex(a, 5) + "}^{" + latex(b) + "}"
-      : latex(a, p) + (op === "*" ? "\\cdot " : op) + latex(b, p + 1);
+      : latex(a, p) +
+        (op === "*" ? "\\cdot " : op) +
+        latex(b, b.op === "neg" ? 3 : p + 1);
   return prec > p ? "\\left(" + str + "\\right)" : str;
 }
 export const fields = ["x²", "y²", "z²", "xy", "xz", "yz", "x", "y", "z", ""];

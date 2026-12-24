@@ -181,8 +181,9 @@ test("all tools support both languages, presets, compact displays and full scree
   await p.locator(".burgerKey").click();
   await p.locator(".localeToggle:visible").last().click();
   await p.locator(".localeMenu:visible button[lang=" + ("uk") + "]").click();
-  await p.keyboard.press("Escape");
+  // Until the language loads, Escape closes only its list.
   await expect(p.locator(".benchHead h1")).toHaveText("Лабораторія");
+  await p.keyboard.press("Escape");
   for (const tab of [0, 1, 2, 3, 4]) {
     await p.locator(".benchTabs button").nth(tab).click();
     for (let i = 0; i < presets[tab].length; i++) {

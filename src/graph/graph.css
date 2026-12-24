@@ -109,6 +109,8 @@
   text-align: center;
   border-radius: 50%;
   color: var(--ink);
+  /* An inherited decoration restyles every cell whenever the field tilts. */
+  text-decoration: none;
 }
 /* The visible dendrites extend beyond the small link around the nucleus. */
 @media (hover: hover) and (pointer: fine) {
