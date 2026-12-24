@@ -8,6 +8,7 @@ import { schoolRules } from "./schoolRules";
 import { universityRules } from "./universityRules";
 import { trigonometry } from "./trigonometry";
 import type { Lesson } from "../app/model";
+import "../app/lessons";
 import {
   records,
   type Illustration,

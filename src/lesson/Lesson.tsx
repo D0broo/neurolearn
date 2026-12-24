@@ -5,6 +5,7 @@ import { examples, practiceSteps } from "../school/course";
 import { Sources } from "../sources/Links";
 import { LiquidKey, LiquidSurface } from "../app/LiquidKey";
 import { viewReady } from "../app/ready";
+import "../app/lessons";
 import { KeyIcon } from "../app/KeyIcon";
 import { openPart, type Launch } from "./Impulse";
 import { Neuron } from "../graph/Neuron";

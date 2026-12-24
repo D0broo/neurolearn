@@ -500,16 +500,34 @@ const Result = memo(function Result({
   );
 });
 // The index covers every lesson. Build it once per language.
-let indexed: { t: unknown; index: ReturnType<typeof buildIndex> } | undefined;
-const searchIndex = (t: ReturnType<typeof useText>) =>
-  (indexed?.t === t ? indexed : (indexed = { t, index: buildIndex(t) })).index;
+let indexed:
+  | { t: unknown; full: boolean; index: ReturnType<typeof buildIndex> }
+  | undefined;
+const searchIndex = (t: ReturnType<typeof useText>, full: boolean) => {
+  if (indexed?.t !== t || indexed.full !== full)
+    indexed = { t, full, index: buildIndex(t) };
+  return indexed.index;
+};
+let texts = false;
+export const loadTexts = () =>
+  import("../app/lessons").then(() => {
+    texts = true;
+  });
 function SearchPanel() {
   const t = useText();
+  const [full, setFull] = useState(texts);
+  useEffect(() => {
+    if (!full)
+      loadTexts().then(
+        () => setFull(true),
+        () => {},
+      );
+  }, [full]);
   const [q, set] = useState("");
   const [cursor, point] = useState(0);
   const list = useRef<HTMLDivElement>(null);
   const current = useApp((s) => s.url);
-  const index = searchIndex(t);
+  const index = searchIndex(t, full);
   const results = useMemo(() => {
     const term = clean(q);
     const matches = index
