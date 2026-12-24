@@ -82,9 +82,6 @@ function conduct(
 }
 export type Launch = { before: DOMRect; origin?: Point };
 export function openPart(root: HTMLElement, part: number, start: Launch) {
-  const study = root.querySelector<HTMLElement>(".study")!;
-  // Lay out the long tables below the fold after the flight.
-  study.dataset.opening = "";
   const source = root.querySelector<HTMLCanvasElement>(".anatomy")!;
   const pin = root.querySelector<HTMLElement>(".pin" + part)!;
   const title = root.querySelector<HTMLElement>("#part" + part)!;
@@ -173,7 +170,6 @@ export function openPart(root: HTMLElement, part: number, start: Launch) {
     onComplete: () => {
       source.style.removeProperty("opacity");
       canvas.remove();
-      delete study.dataset.opening;
     },
   });
   source.style.opacity = "0";
@@ -181,7 +177,7 @@ export function openPart(root: HTMLElement, part: number, start: Launch) {
   timeline
     .to(phase, { t: 1, duration, ease: "none", onUpdate: draw }, 0)
     .from(
-      study,
+      root.querySelector(".study"),
       { opacity: 0, duration: 0.24, clearProps: "opacity" },
       arrival - 0.085,
     )
@@ -218,6 +214,5 @@ export function openPart(root: HTMLElement, part: number, start: Launch) {
     timeline.revert();
     source.style.removeProperty("opacity");
     canvas.remove();
-    delete study.dataset.opening;
   };
 }

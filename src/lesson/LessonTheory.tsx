@@ -1,6 +1,7 @@
 import { memo, useMemo, Fragment, useLayoutEffect, useRef } from "react";
 import { BookOpenText, ChevronDown } from "lucide-react";
 import { topics, useApp, type Lesson } from "../app/model";
+import "../app/lessons";
 import { catalog, type Entry } from "../encyclopedia/catalog";
 import { labels } from "../encyclopedia/labels";
 import { reading } from "../school/readings";
@@ -151,18 +152,12 @@ function RuleTable({
     const observer = new ResizeObserver(() => {
       if (table.clientWidth !== width) fit();
     });
-    // The first report comes when the table is near the screen. Before that,
-    // measuring would lay out the skipped rows.
-    function refit() {
-      width = -1;
-      observer.unobserve(table);
-      observer.observe(table);
-    }
-    refit();
-    document.fonts.addEventListener("loadingdone", refit);
+    observer.observe(table);
+    fit();
+    document.fonts.addEventListener("loadingdone", fit);
     return () => {
       observer.disconnect();
-      document.fonts.removeEventListener("loadingdone", refit);
+      document.fonts.removeEventListener("loadingdone", fit);
     };
   }, [groups]);
   const hasPairs = Array.from(groups.values()).some((rows) =>

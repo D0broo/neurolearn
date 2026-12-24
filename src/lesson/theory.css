@@ -93,9 +93,6 @@
 
 .lessonReference {
   container-type: inline-size;
-  /* Lay out a long table only when the reader scrolls near it. */
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto 600px;
 }
 .lessonReference table {
   width: 100%;

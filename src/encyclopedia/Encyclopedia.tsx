@@ -54,6 +54,7 @@ import {
   type Table,
 } from "./tables";
 import { topics, go, useApp } from "../app/model";
+import "../app/lessons";
 import { useMedia } from "../app/useMedia";
 import { whenIdle } from "../app/idle";
 import { viewReady } from "../app/ready";

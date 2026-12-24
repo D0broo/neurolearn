@@ -997,13 +997,6 @@ body #root .reader .chapterNav .liquidSkin {
   justify-content: center;
   font-size: 15px;
 }
-.reader .practice {
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto 160px;
-}
-.study[data-opening] :is(.practice ~ .practice ~ .practice, .lessonReference) {
-  content-visibility: hidden;
-}
 .reader .practice > small {
   line-height: 1.5;
   overflow-wrap: anywhere;
