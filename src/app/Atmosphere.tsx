@@ -2,9 +2,10 @@ import { usePrefs, detail, pixelCap, quietMotion } from "./preferences";
 import { useEffect, useRef } from "react";
 import { useApp } from "./model";
 
-// Follow the display, but go easy on touch screens and on slow computers.
+// Follow the display, but go easy on touch screens, on slow computers
+// and in the first seconds, while the page is still loading.
 const coarse = matchMedia("(pointer: coarse)");
-let easyUntil = 0;
+let easyUntil = 5000;
 
 export function Atmosphere() {
   const { night, quality, effects } = usePrefs();
@@ -190,7 +191,7 @@ export function Atmosphere() {
     }
     function tick(now: number) {
       frame = requestAnimationFrame(tick);
-      gap += (Math.min(50, now - seen) - gap) * 0.05;
+      if (now > easyUntil) gap += (Math.min(40, now - seen) - gap) * 0.02;
       seen = now;
       if (gap > 22) {
         easyUntil = now + 60000;
