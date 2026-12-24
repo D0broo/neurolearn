@@ -2,7 +2,7 @@ import { usePrefs, pixelCap } from "../app/preferences";
 import { useApp } from "../app/model";
 import { useLayoutEffect, useRef } from "react";
 import { smooth } from "../app/motion";
-import { neuronSurface } from "./surface";
+import { neuronBase, neuronSurface, whenBaked } from "./surface";
 import { mapCell, type Voxel } from "./voxels";
 
 export type WaveListeners = Map<number, (progress: number) => void>;
@@ -37,6 +37,17 @@ function particle(v: Voxel): Displacement {
   };
 }
 
+const layers = new Map<string, ReturnType<typeof neuronBase>>();
+function mapLayer(index: number, density: number) {
+  const key = index + ":" + density;
+  const layer =
+    layers.get(key) ?? neuronBase(mapCell(index), size, size, density);
+  layers.delete(key);
+  layers.set(key, layer);
+  if (layers.size > 12) layers.delete(layers.keys().next().value!);
+  return layer;
+}
+
 export function MapNeuron({
   index,
   waves,
@@ -56,17 +67,20 @@ export function MapNeuron({
       pixelCap[quality],
       Math.max(1, (el.clientWidth * devicePixelRatio) / size),
     );
+    const layer = mapLayer(index, density);
     const { c, paint, restore, aura } = neuronSurface(
       el,
       cubes,
       size,
       size,
       density,
+      layer,
     );
     const bins: Voxel[][] = [];
     for (const v of cubes) (bins[Math.floor(v.phase * 64)] ??= []).push(v);
     const trail = new Map<Voxel, Displacement>();
     let progress = 0,
+      ready = false,
       visible = false,
       frame = 0,
       last = 0;
@@ -95,6 +109,7 @@ export function MapNeuron({
     }
 
     function draw() {
+      if (!ready) return;
       restore();
       if (trail.size) {
         // Repaint only the affected patch, preserving the depth order and
@@ -313,7 +328,10 @@ export function MapNeuron({
       refresh();
     });
     observer.observe(el);
-    draw();
+    const stopBaking = whenBaked(layer, () => {
+      ready = true;
+      draw();
+    });
     reduced.addEventListener("change", refresh);
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("scroll", invalidate, true);
@@ -323,6 +341,7 @@ export function MapNeuron({
     host.addEventListener("pointerleave", leave);
     host.addEventListener("pointercancel", leave);
     return () => {
+      stopBaking();
       unwatch();
       waves.delete(index);
       observer.disconnect();

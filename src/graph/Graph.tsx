@@ -300,13 +300,17 @@ export function Graph() {
       (item) => url + "/" + item.id === path,
     );
     const direction = dest > selected ? 1 : -1;
+    const cancelWarm = warmNeurons([dest], true);
     gust.current = {
       target: path,
       direction,
       stop: chapterFlight(
         sheet.current!,
         direction,
-        () => go(path),
+        () => {
+          cancelWarm?.();
+          go(path);
+        },
         () => {
           gust.current = null;
         },

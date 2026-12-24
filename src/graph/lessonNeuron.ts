@@ -43,13 +43,14 @@ export function lessonNeuron(index: number) {
 }
 
 // Paint small batches between frames. Opening early only finishes the remainder.
-export function warmNeurons(indices: number[]) {
+// An urgent job takes a share of every frame instead of waiting for idle time.
+export function warmNeurons(indices: number[], urgent = false) {
   let job = 0,
     frame = 0,
     next = 0;
   if (!indices.length) return;
   function schedule() {
-    if (typeof window.requestIdleCallback === "function")
+    if (!urgent && typeof window.requestIdleCallback === "function")
       job = window.requestIdleCallback(work);
     else frame = requestAnimationFrame(() => work());
   }
