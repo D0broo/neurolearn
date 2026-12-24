@@ -1,12 +1,13 @@
 import { LiquidKey } from "./app/LiquidKey";
 import { useEffect, lazy, Suspense } from "react";
 import { viewReady } from "./app/ready";
-import { saveData } from "./app/idle";
+import { saveData, whenIdle } from "./app/idle";
+import { mapCell } from "./graph/voxels";
 import { Selection } from "./app/Selection";
 import { Drift } from "./app/Drift";
 import { Atmosphere } from "./app/Atmosphere";
 import { createRoot } from "react-dom/client";
-import { Header, Drawer, loadTexts } from "./navigation/Nav";
+import { Header, Drawer, warmSearch } from "./navigation/Nav";
 import { Graph } from "./graph/Graph";
 import { Atlas } from "./brain/Atlas";
 import { go, useApp, useText } from "./app/model";
@@ -30,7 +31,12 @@ function App() {
   useEffect(() => {
     if (saveData()) return;
     const timer = setTimeout(() => {
-      void loadTexts().catch(() => {});
+      void warmSearch().catch(() => {});
+      let cell = 0;
+      whenIdle(() => {
+        mapCell(cell++);
+        return cell < 8;
+      });
       for (const font of document.fonts)
         if (/KaTeX_(Main|Math|Size)/.test(font.family))
           void font.load().catch(() => {});
