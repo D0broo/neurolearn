@@ -235,10 +235,15 @@ export function Stage({
   const space =
     s.tab === 0 || s.tab === 4 || (s.tab === 2 && g.matrix.length === 3);
   const camera = s.view;
-  const view = (next: Partial<typeof camera>) =>
-    update({ view: { ...camera, ...next } });
+  // Several moves can arrive before the next render, and each one counts.
+  const live = useRef(camera);
+  live.current = camera;
+  const view = (next: Partial<typeof camera>) => {
+    live.current = { ...live.current, ...next };
+    update({ view: live.current });
+  };
   const zoom = (factor: number) =>
-    view({ zoom: clamp(camera.zoom * factor, 0.25, 6) });
+    view({ zoom: clamp(live.current.zoom * factor, 0.25, 6) });
   const touch = useRef(new Map<number, { x: number; y: number }>());
   const pointer = useRef({ x: 0, y: 0, mode: "", dist: 0 });
   const controls = useRef({ zoom });
@@ -325,11 +330,11 @@ export function Stage({
     p.y = y;
     if (p.mode === "orbit")
       view({
-        yaw: camera.yaw - dx * 0.009,
-        pitch: clamp(camera.pitch + dy * 0.008, -1.5, 1.5),
+        yaw: live.current.yaw - dx * 0.009,
+        pitch: clamp(live.current.pitch + dy * 0.008, -1.5, 1.5),
       });
     else if (p.mode === "move")
-      view({ dx: camera.dx + dx, dy: camera.dy + dy });
+      view({ dx: live.current.dx + dx, dy: live.current.dy + dy });
     else {
       const u = plane(rect.w, rect.h, s, g, f.fn.f).x(x);
       update({

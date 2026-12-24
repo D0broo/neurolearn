@@ -513,6 +513,12 @@ function spacing(pixels: number) {
   const unit = 10 ** Math.floor(Math.log10(t));
   return unit * ([1, 2, 5, 10].find((n) => n * unit >= t) ?? 10);
 }
+// The curves do not depend on the moving point, so their values are kept
+// while the formula and the horizontal view stay the same.
+let kept: { key: unknown[]; values: Map<string, number[]> } = {
+  key: [],
+  values: new Map(),
+};
 export function draw2(
   c: C,
   w: number,
@@ -524,6 +530,15 @@ export function draw2(
 ) {
   const { X, Y, sx, sy, point: p, x } = plane(w, h, s, g, f.fn.f);
   const { f: fn, series } = f.fn;
+  const key = [fn, X, sx, w];
+  if (key.some((v, i) => v !== kept.key[i])) kept = { key, values: new Map() };
+  const keep = (name: string, make: () => number[]) => {
+    const values = kept.values.get(name) ?? make();
+    kept.values.set(name, values);
+    return values;
+  };
+  const columns = (func: (x: number) => number) =>
+    Array.from({ length: Math.floor(w) + 1 }, (_, i) => func(x(i)));
   const tint = ink(night);
   const link = night ? "#6bbaff" : "#1857a2",
     cyan = night ? "#68ece4" : "#038189",
@@ -627,12 +642,14 @@ export function draw2(
     color: string,
     width = 2,
     dashed = false,
+    name = "",
   ) => {
+    const values = name ? keep(name, () => columns(func)) : columns(func);
     if (dashed) c.setLineDash([7, 6]);
     c.beginPath();
     let previous = Infinity;
     for (let i = 0; i <= w; i += 1) {
-      const r = Y - sy * func(x(i));
+      const r = Y - sy * values[i];
       if (!Number.isFinite(r) || Math.abs(r) > 10 * h) {
         previous = Infinity;
         continue;
@@ -732,9 +749,21 @@ export function draw2(
       c.setLineDash([]);
     }
     if (layers[0])
-      line((u) => series(u, 1)[1], night ? "#69e7c7" : colors[0], 2, true);
+      line(
+        (u) => series(u, 1)[1],
+        night ? "#69e7c7" : colors[0],
+        2,
+        true,
+        "slope",
+      );
     if (layers[1])
-      line((u) => 2 * series(u)[2], night ? "#be93ff" : colors[1], 2, true);
+      line(
+        (u) => 2 * series(u)[2],
+        night ? "#be93ff" : colors[1],
+        2,
+        true,
+        "bend",
+      );
     if (layers[2] && isFinite(f.t[1]))
       line((u) => f.t[0] + (u - s.x) * f.t[1], orange, 2);
     if (layers[6])
@@ -746,26 +775,30 @@ export function draw2(
       );
     if (layers[4]) {
       let last = -Infinity;
-      for (let i = 0; i < w; i += 4) {
-        let a = x(i),
-          b = x(i + 4),
-          da = series(a, 1)[1],
-          db = series(b, 1)[1];
-        if (!(da * db <= 0) || da === db) continue;
-        for (let n = 0; n < 22; n++) {
-          const t = (a + b) / 2;
-          if (da * series(t, 1)[1] > 0) a = t;
-          else b = t;
+      const extrema = keep("extrema", () => {
+        const found: number[] = [];
+        for (let i = 0; i < w; i += 4) {
+          let a = x(i),
+            b = x(i + 4),
+            da = series(a, 1)[1],
+            db = series(b, 1)[1];
+          if (!(da * db <= 0) || da === db) continue;
+          for (let n = 0; n < 22; n++) {
+            const t = (a + b) / 2;
+            if (da * series(t, 1)[1] > 0) a = t;
+            else b = t;
+          }
+          if (
+            !(Math.abs(series(b, 1)[1]) > 0.001) &&
+            !(series(b - 0.001, 1)[1] * series(b + 0.001, 1)[1] >= 0)
+          )
+            found.push(b);
         }
+        return found;
+      });
+      for (const b of extrema) {
         const q = p(b, fn(b));
-        if (
-          !isFinite(q[1]) ||
-          q[1] < 0 ||
-          q[1] > h ||
-          Math.abs(series(b, 1)[1]) > 0.001 ||
-          q[0] - last < 44 ||
-          series(b - 0.001, 1)[1] * series(b + 0.001, 1)[1] >= 0
-        )
+        if (!isFinite(q[1]) || q[1] < 0 || q[1] > h || q[0] - last < 44)
           continue;
         last = q[0];
         dotAt(c, q, colors[4], 4.8);
@@ -788,7 +821,7 @@ export function draw2(
       }
     }
   }
-  line(fn, link, 3.2);
+  line(fn, link, 3.2, false, "curve");
   if (!rect && isFinite(f.t[0])) {
     const q = p(s.x, f.t[0]);
     c.setLineDash([4, 4]);
