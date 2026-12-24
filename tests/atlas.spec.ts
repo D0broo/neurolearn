@@ -48,7 +48,7 @@ test.describe("mobile", () => {
     await p.goto("/");
     await expect(p.locator("#boot")).toHaveCount(0, { timeout: 12000 });
     await expect(p.locator(".sculpture img")).toBeVisible();
-    await expect(p.locator(".sculpture canvas")).toHaveCount(0);
+    await expect(p.locator(".sculpture canvas:not(.touchSignals)")).toHaveCount(0);
     await p.locator(".touchBrain button").first().tap();
     await p.locator(".piece:enabled").nth(1).tap();
     await expect(p.locator(".cell")).toHaveCount(7);

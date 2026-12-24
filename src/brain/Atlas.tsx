@@ -7,7 +7,7 @@ import { KeyIcon } from "../app/KeyIcon";
 import { Topics } from "./Topics";
 import { globeContext } from "./globeCanvas";
 import { ingress } from "./ingress";
-import { Wiring } from "./Puzzle";
+import { TouchSignals } from "./TouchSignals";
 import {
   Component,
   lazy,
@@ -131,30 +131,7 @@ export function Atlas() {
           <img alt="" src="/frost.webp" crossOrigin="anonymous" />
           {(!live || !ready) && !section && (
             <div className="touchBrain" aria-hidden>
-              <svg
-                className="touchSignals"
-                viewBox="0 0 600 300"
-                preserveAspectRatio="none"
-              >
-                <rect
-                  x="0"
-                  y="195"
-                  width="600"
-                  height="105"
-                  fill="#039896"
-                  opacity=".25"
-                />
-                <path
-                  d="M0 195H600"
-                  stroke="#046a74"
-                  strokeWidth="2"
-                  opacity=".55"
-                />
-                <Wiring index={0} />
-                <g transform="translate(300 0)">
-                  <Wiring index={1} />
-                </g>
-              </svg>
+              <TouchSignals school={!!school} />
               {areas.map((s, i) => (
                 <button
                   key={s.path}

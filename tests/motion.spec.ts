@@ -95,9 +95,8 @@ test("touch fallback uses moving paths and reduced motion skips both transitions
   await expect(page.locator("#boot")).toHaveCount(0, { timeout: 12000 });
   const motion = () =>
     page
-      .locator(".touchSignals .wiring > g")
-      .first()
-      .evaluate((p) => getComputedStyle(p).transform);
+      .locator(".touchSignals")
+      .evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   const first = await motion();
   await expect.poll(motion).not.toBe(first);
   await page.emulateMedia({ reducedMotion: "reduce" });

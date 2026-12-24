@@ -244,7 +244,6 @@ dialog.settings {
 :root[data-motion="off"]
   :is(
     .discharge,
-    .spark,
     .traceAxon,
     .selectionFx,
     .air,

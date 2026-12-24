@@ -39,9 +39,6 @@ body #root .modeBar .liquidKey[aria-pressed="false"] {
   top: 49.5%;
   width: min(61vw, 83svh);
 }
-.atlas[data-school] .touchSignals > :is(rect, path) {
-  display: none;
-}
 .atlas[data-school] .touchBrain button {
   height: 100%;
   width: 50%;

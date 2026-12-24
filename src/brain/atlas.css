@@ -271,29 +271,6 @@
     filter: none;
   }
 }
-.wiring .trace {
-  stroke: currentColor;
-  stroke-width: 1;
-  opacity: 0.55;
-}
-.spark {
-  animation: travel 2.8s linear infinite;
-  stroke: #f4ffff;
-  stroke-dasharray: 9 105;
-  stroke-width: 2;
-  filter: drop-shadow(0 0 3px #0fcaff);
-}
-.spark.fork {
-  stroke-width: 1.5;
-}
-@keyframes travel {
-  from {
-    stroke-dashoffset: 14;
-  }
-  to {
-    stroke-dashoffset: -100;
-  }
-}
 .touchSignals {
   position: absolute;
   width: 100%;
@@ -302,38 +279,7 @@
   mask-image: url(/frost.webp);
   mask-size: 139% 156%;
   mask-position: 50% 56%;
-  color: #035498;
 }
-.touchSignals .trace {
-  stroke-width: 2.9;
-  opacity: 0.72;
-}
-.touchSignals .spark {
-  stroke: #b5ffff;
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-dasharray: 6 108;
-  filter: drop-shadow(0 0 3px #00d5ff) drop-shadow(0 0 6px #0073e1);
-  animation-duration: 2.34s;
-}
-.touchSignals .wiring rect {
-  stroke: #e5ffff;
-  stroke-width: 2;
-  filter: drop-shadow(0 0 5px #07c0ff);
-}
-.wiring > g {
-  transform-origin: 150px 150px;
-  animation: branchWave ease-in-out infinite alternate;
-}
-@keyframes branchWave {
-  from {
-    transform: rotate(-6deg) scale(0.96, 1.03);
-  }
-  to {
-    transform: rotate(7deg) scale(1.04, 0.95);
-  }
-}
-
 .brainView {
   position: absolute;
   inset: 0;
