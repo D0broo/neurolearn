@@ -10,5 +10,25 @@ export function whenIdle(step: () => boolean) {
   };
   next(loop);
 }
+
+// Share the next frames between several long jobs, a few milliseconds in each.
+// A step returns false when its job is done.
+const jobs = new Set<() => boolean>();
+let frame = 0;
+function work() {
+  const end = performance.now() + 8;
+  for (const step of jobs) {
+    if (!step()) jobs.delete(step);
+    if (performance.now() > end) break;
+  }
+  frame = jobs.size ? requestAnimationFrame(work) : 0;
+}
+export function inFrames(step: () => boolean) {
+  jobs.add(step);
+  frame ||= requestAnimationFrame(work);
+  return () => {
+    jobs.delete(step);
+  };
+}
 export const saveData = () =>
   !!(navigator as { connection?: { saveData: boolean } }).connection?.saveData;

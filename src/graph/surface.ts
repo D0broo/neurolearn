@@ -1,3 +1,4 @@
+import { inFrames } from "../app/idle";
 import { spriteSheet, type Voxel } from "./voxels";
 
 // A single soft sprite is reused by all illuminated branch tips.
@@ -67,32 +68,15 @@ export function neuronBase(
   return { base, bake };
 }
 
-// Finish images a few milliseconds per frame, one neuron after another.
-const waiting = new Set<() => boolean>();
-let frame = 0;
-function work() {
-  frame = 0;
-  const end = performance.now() + 8;
-  for (const step of waiting) {
-    if (step()) waiting.delete(step);
-    if (performance.now() > end) break;
-  }
-  if (waiting.size) frame = requestAnimationFrame(work);
-}
 export function whenBaked(
   { bake }: ReturnType<typeof neuronBase>,
   done: () => void,
 ) {
-  const step = () => {
-    if (!bake(300)) return false;
+  return inFrames(() => {
+    if (!bake(300)) return true;
     done();
-    return true;
-  };
-  waiting.add(step);
-  frame ||= requestAnimationFrame(work);
-  return () => {
-    waiting.delete(step);
-  };
+    return false;
+  });
 }
 
 export function neuronSurface(
