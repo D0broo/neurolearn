@@ -172,51 +172,50 @@ export function openPart(root: HTMLElement, part: number, start: Launch) {
       canvas.remove();
     },
   });
+  source.style.opacity = "0";
+  draw();
+  timeline.to(phase, { t: 1, duration, ease: "none", onUpdate: draw }, 0);
+  // GSAP lays out the page for every element it animates. The browser's own
+  // animations need no measuring.
+  const appear = (
+    el: Element | null,
+    delay: number,
+    seconds: number,
+    y = 0,
+    easing = "cubic-bezier(0.165, 0.84, 0.44, 1)",
+  ) =>
+    el?.animate([{ opacity: 0, translate: `0 ${y}px` }, {}], {
+      delay: delay * 1000,
+      duration: seconds * 1000,
+      easing,
+      fill: "backwards",
+    });
   const parts = [
     title,
     ...Array.from(title.parentElement!.children).slice(1),
     root.querySelector(".advance"),
   ];
-  const pins = opening ? root.querySelectorAll(".pin,.expandBio") : [];
-  // GSAP reads a transform right before it writes one. Read them all first, so
-  // the page is laid out once and not for every part.
-  for (const el of [...parts, ...pins]) if (el) gsap.getProperty(el, "y");
-  source.style.opacity = "0";
-  draw();
-  timeline
-    .to(phase, { t: 1, duration, ease: "none", onUpdate: draw }, 0)
-    .from(
+  const animations = [
+    appear(
       root.querySelector(".study"),
-      { opacity: 0, duration: 0.24, clearProps: "opacity" },
       arrival - 0.085,
-    )
-    .from(
-      parts,
-      {
-        opacity: 0,
-        y: 19,
-        duration: 0.38,
-        ease: "power3.out",
-        stagger: { amount: 0.17 },
-        clearProps: "opacity,transform",
-      },
-      arrival,
+      0.24,
+      0,
+      "cubic-bezier(0.5, 1, 0.89, 1)",
+    ),
+    ...parts.map((el, i) =>
+      appear(el, arrival + (0.17 * i) / (parts.length - 1), 0.38, 19),
+    ),
+  ];
+  if (opening)
+    animations.push(
+      ...Array.from(root.querySelectorAll(".pin,.expandBio"), (el, i) =>
+        appear(el, 0.31 + 0.042 * i, 0.26, 10, "cubic-bezier(0.5, 1, 0.89, 1)"),
+      ),
     );
-  if (opening) {
-    timeline.from(
-      pins,
-      {
-        opacity: 0,
-        y: 10,
-        duration: 0.26,
-        stagger: 0.042,
-        clearProps: "opacity,transform",
-      },
-      0.31,
-    );
-  }
   return () => {
     timeline.revert();
+    for (const animation of animations) animation?.cancel();
     source.style.removeProperty("opacity");
     canvas.remove();
   };
