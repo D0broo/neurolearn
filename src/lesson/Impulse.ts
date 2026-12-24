@@ -172,6 +172,15 @@ export function openPart(root: HTMLElement, part: number, start: Launch) {
       canvas.remove();
     },
   });
+  const parts = [
+    title,
+    ...Array.from(title.parentElement!.children).slice(1),
+    root.querySelector(".advance"),
+  ];
+  const pins = opening ? root.querySelectorAll(".pin,.expandBio") : [];
+  // GSAP reads a transform right before it writes one. Read them all first, so
+  // the page is laid out once and not for every part.
+  for (const el of [...parts, ...pins]) if (el) gsap.getProperty(el, "y");
   source.style.opacity = "0";
   draw();
   timeline
@@ -182,11 +191,7 @@ export function openPart(root: HTMLElement, part: number, start: Launch) {
       arrival - 0.085,
     )
     .from(
-      [
-        title,
-        ...Array.from(title.parentElement!.children).slice(1),
-        root.querySelector(".advance"),
-      ],
+      parts,
       {
         opacity: 0,
         y: 19,
@@ -199,7 +204,7 @@ export function openPart(root: HTMLElement, part: number, start: Launch) {
     );
   if (opening) {
     timeline.from(
-      root.querySelectorAll(".pin,.expandBio"),
+      pins,
       {
         opacity: 0,
         y: 10,

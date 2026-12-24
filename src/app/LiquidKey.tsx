@@ -6,6 +6,13 @@ import {
   type ComponentPropsWithRef,
 } from "react";
 
+// Measure every key before any of them draws. Taking turns would make the
+// browser lay out the page again for each key.
+const keys = new WeakMap<Element, () => () => void>();
+const sizes = new ResizeObserver((entries) => {
+  for (const draw of entries.map(({ target }) => keys.get(target)?.()))
+    draw?.();
+});
 const clamp = (v: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(hi, v));
 
@@ -258,13 +265,12 @@ export function LiquidSurface() {
       edge.clear();
       draw();
     }
-    const size = new ResizeObserver(() => {
+    keys.set(host, () => {
       w = host.clientWidth;
       h = host.clientHeight;
-      if (!w || !h) reset();
-      else draw();
+      return w && h ? draw : reset;
     });
-    size.observe(host);
+    sizes.observe(host);
     const controller = new AbortController();
     const options = { signal: controller.signal };
     key.addEventListener("pointerenter", move, options);
@@ -284,7 +290,7 @@ export function LiquidSurface() {
     return () => {
       unsubscribe();
       controller.abort();
-      size.disconnect();
+      sizes.unobserve(host);
       cancelAnimationFrame(frame);
     };
   }, []);
