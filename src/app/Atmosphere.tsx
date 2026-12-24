@@ -2,6 +2,10 @@ import { usePrefs, detail, pixelCap, quietMotion } from "./preferences";
 import { useEffect, useRef } from "react";
 import { useApp } from "./model";
 
+// Follow the display, but go easy on touch screens and on slow computers.
+const coarse = matchMedia("(pointer: coarse)");
+let easyUntil = 0;
+
 export function Atmosphere() {
   const { night, quality, effects } = usePrefs();
   const field = useRef<HTMLCanvasElement>(null);
@@ -30,6 +34,9 @@ export function Atmosphere() {
       energy = 0;
     const strength = effects / 75,
       speed = detail[quality];
+    const calm = (white ? 46 : 33) / Math.sqrt(speed);
+    let seen = 0,
+      gap = 16;
     const particles = Array.from(
       {
         length: Math.round((white ? 85 : 240) * speed * (0.6 + 0.4 * strength)),
@@ -68,15 +75,16 @@ export function Atmosphere() {
       }
       c.strokeStyle = flow;
     }
-    function draw() {
+    function draw(step = 1) {
       c.clearRect(0, 0, w, h);
       for (let i = 0; i <= 112; i++) {
         const q = i / 112;
         crestOffsets[i] = Math.sin(q * 33 + 0.38 * time) * 0.008 + valleys[i];
       }
-      energy *= 0.92;
-      windX *= 0.85;
-      windY *= 0.85;
+      energy *= 0.92 ** step;
+      windX *= 0.85 ** step;
+      windY *= 0.85 ** step;
+      const damping = 0.84 ** step;
       for (let j = 0; j < lines; j++) {
         const depth = j / lines;
         c.lineWidth = j % 6 === 0 ? 1.36 : 0.72;
@@ -141,17 +149,19 @@ export function Atmosphere() {
           d = Math.hypot(dx, dy) || 1;
         const impulse = Math.max(0, 1 - d / 175) ** 2 * energy * strength * p.z;
         p.vx =
-          (p.vx -
-            p.dx * 0.033 +
-            impulse * ((dx / d) * 8 + windX * 0.19 - (dy / d) * 3)) *
-          0.84;
+          (p.vx +
+            step *
+              (impulse * ((dx / d) * 8 + windX * 0.19 - (dy / d) * 3) -
+                p.dx * 0.033)) *
+          damping;
         p.vy =
-          (p.vy -
-            p.dy * 0.033 +
-            impulse * ((dy / d) * 8 + windY * 0.19 + (dx / d) * 3)) *
-          0.84;
-        p.dx += p.vx;
-        p.dy += p.vy;
+          (p.vy +
+            step *
+              (impulse * ((dy / d) * 8 + windY * 0.19 + (dx / d) * 3) -
+                p.dy * 0.033)) *
+          damping;
+        p.dx += p.vx * step;
+        p.dy += p.vy * step;
         const px = u + p.dx,
           py = v + p.dy;
         const size = (white ? 3.8 : 5.2) * p.z * p.z + 0.8;
@@ -180,15 +190,24 @@ export function Atmosphere() {
     }
     function tick(now: number) {
       frame = requestAnimationFrame(tick);
-      if (now - prev < (white ? 46 : 33) / Math.sqrt(speed)) return;
+      gap += (Math.min(50, now - seen) - gap) * 0.05;
+      seen = now;
+      if (gap > 22) {
+        easyUntil = now + 60000;
+        gap = 16;
+      }
+      const easy = now < easyUntil || quality === "eco" || coarse.matches;
+      if (now - prev < (easy ? calm : 10)) return;
+      const step = Math.min(1, (now - prev) / calm);
       time += Math.min(0.08, (now - prev) / 1000) * (0.45 + 0.55 * strength);
       prev = now;
       if (Math.abs(aimX - x) + Math.abs(aimY - y) > 0.001) {
-        x += (aimX - x) * 0.075;
-        y += (aimY - y) * 0.075;
+        const follow = 1 - 0.925 ** step;
+        x += (aimX - x) * follow;
+        y += (aimY - y) * follow;
         terrain.style.translate = `${(-x * 17).toFixed(2)}px ${(-y * 10).toFixed(2)}px`;
       }
-      draw();
+      draw(step);
     }
     function move(e: PointerEvent) {
       if (
