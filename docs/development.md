@@ -79,4 +79,4 @@ The [edition mapping](../src/sources/books.ts) converts original references to t
 
 `cortex.glb` uses meshopt compression and 14-bit integer positions. [Cortex](../src/brain/Cortex.tsx) restores model units and computes normals after loading.
 
-Publish the contents of `dist/`. Serve real assets directly and fall back to `index.html` for application routes. Verify a direct visit and reload at [a nested lesson](https://neurolearn.maluta896.workers.dev/analysis/limits/function) and [a 3D model](https://neurolearn.maluta896.workers.dev/algebra/curves/surfaces#3d). The GitHub repository is connected to Cloudflare Workers Builds on `main`.
+Publish the contents of `dist/`. Serve real assets directly and fall back to `index.html` for application routes. Verify a direct visit and reload at [a nested lesson](https://neurolearn.maluta896.workers.dev/analysis/limits/function) and [a 3D model](https://neurolearn.maluta896.workers.dev/algebra/curves/surfaces#3d). The GitHub repository is connected to Cloudflare Workers Builds on `main`. [wrangler.jsonc](../wrangler.jsonc) gives production and branch previews the same settings.
