@@ -1,3 +1,4 @@
+import { shade } from "../../app/shade";
 import { geometry, occluded, type Model, type Point } from "./quadrics";
 
 type Screen = { x: number; y: number; depth: number; z: number };
@@ -205,14 +206,11 @@ function render(
     const shine = light ** 9;
     const c = clamp((height * 0.8 - p.y) / height, 0, 1);
     const lum = light * 0.65 + c * 0.35;
-    const col =
-      "rgb(" +
-      Math.round(10 + 26 * lum + 58 * shine + 83 * rim) +
-      "," +
-      Math.round(44 + 102 * lum + 54 * shine + 77 * rim) +
-      "," +
-      Math.round(82 + 126 * lum + 40 * shine + 60 * rim) +
-      ")";
+    const col = shade(
+      10 + 26 * lum + 58 * shine + 83 * rim,
+      44 + 102 * lum + 54 * shine + 77 * rim,
+      82 + 126 * lum + 40 * shine + 60 * rim,
+    );
     ctx.beginPath();
     ctx.moveTo(p.x, p.y);
     ctx.lineTo(q.x, q.y);

@@ -17,6 +17,7 @@ import {
   type Curves,
 } from "./experiments";
 import { fmt, clamp } from "./expression";
+import { shadeHsl } from "../app/shade";
 
 type C = CanvasRenderingContext2D;
 function path(
@@ -371,16 +372,12 @@ export function draw3(
   }
   faces.sort((a, b) => a.z - b.z);
   for (const { p, shade: l, edge, z } of faces) {
-    const color =
-      "hsla(" +
-      (212 - 29 * l) +
-      ", " +
-      (76 + 16 * l) +
-      "%, " +
-      (20 + 49 * l + (night ? 5 : 0)) +
-      "%, " +
-      (z > 0 ? 0.87 : 0.76) +
-      ")";
+    const color = shadeHsl(
+      212 - 29 * l,
+      0.76 + 0.16 * l,
+      (night ? 0.25 : 0.2) + 0.49 * l,
+      z > 0 ? 0.87 : 0.76,
+    );
     path(
       c,
       p,
