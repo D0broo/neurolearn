@@ -6,7 +6,8 @@ import { viewReady } from "../app/ready";
 import { KeyIcon } from "../app/KeyIcon";
 import { Topics } from "./Topics";
 import { globeContext } from "./globeCanvas";
-import { ingress } from "./ingress";
+import { ingress, prepareIngress } from "./ingress";
+import { saveData, whenIdle } from "../app/idle";
 import { TouchSignals } from "./TouchSignals";
 import {
   Component,
@@ -77,6 +78,17 @@ export function Atlas() {
     };
   }, [path]);
   const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (section || saveData()) return;
+    const timer = setTimeout(() => {
+      if (!quietMotion()) prepareIngress();
+      void import("./Globe").then(
+        ({ prepareGlobe }) => whenIdle(prepareGlobe),
+        () => {},
+      );
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [section]);
   useEffect(() => {
     const m = matchMedia("(prefers-reduced-motion: reduce), (hover:none)");
     const update = () => {

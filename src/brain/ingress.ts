@@ -3,33 +3,23 @@ import { usePrefs } from "../app/preferences";
 import gsap from "gsap";
 import { layer, smooth } from "../app/motion";
 
-export function ingress(
-  root: HTMLElement,
-  side: number,
-  done: () => void,
-  hitX?: number,
-  hitY?: number,
+function pulse(
+  c: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  ox: number,
+  oy: number,
+  width: number,
 ) {
-  const brain = root.querySelector<HTMLElement>(".brainView")!;
-  const rect = brain.getBoundingClientRect();
-  const { canvas, c, w, h } = layer("hemispherePulse");
-  const ox =
-    hitX ?? rect.x + rect.width * (side === 2 ? 0.5 : side ? 0.665 : 0.335);
-  const oy = hitY ?? rect.y + rect.height * (side === 2 ? 0.665 : 0.49);
-  const dx = ox - rect.left,
-    dy = oy - rect.top;
-  const clock = { t: 0 };
   const lens = cameraPass(c, w, h);
-  const { night, effects } = usePrefs.getState(),
-    power = effects / 75;
-  function draw() {
-    const t = clock.t;
+  const { night } = usePrefs.getState();
+  return (t: number) => {
     c.clearRect(0, 0, w, h);
     const focus = smooth(0.06, 0.89, t);
     const x = ox + (w / 2 - ox) * focus,
       y = oy + (h * 0.54 - oy) * focus;
     lens(x, y, t);
-    const radius = rect.width * (0.023 + 0.27 * t + 0.6 * t * t * t);
+    const radius = width * (0.023 + 0.27 * t + 0.6 * t * t * t);
     const glow = c.createRadialGradient(x, y, 0, x, y, radius * 1.4);
     glow.addColorStop(0, "#e5fcff");
     glow.addColorStop(0.28, "#44cbff6b");
@@ -56,7 +46,38 @@ export function ingress(
     c.globalAlpha = smooth(0.49, 1, t) * 0.84;
     c.fillStyle = night ? "#08182d" : "#e3effb";
     c.fillRect(0, 0, w, h);
-  }
+  };
+}
+
+// The first use of each drawing operation makes the GPU build a pipeline.
+// Draw a detached frame early so that does not happen during the flight.
+export function prepareIngress() {
+  const { canvas, c, w, h } = layer("hemispherePulse");
+  canvas.remove();
+  const draw = pulse(c, w, h, w / 2, h / 2, w / 2);
+  draw(0.2);
+  draw(0.8);
+  void createImageBitmap(canvas).then((frame) => frame.close());
+}
+
+export function ingress(
+  root: HTMLElement,
+  side: number,
+  done: () => void,
+  hitX?: number,
+  hitY?: number,
+) {
+  const brain = root.querySelector<HTMLElement>(".brainView")!;
+  const rect = brain.getBoundingClientRect();
+  const { canvas, c, w, h } = layer("hemispherePulse");
+  const ox =
+    hitX ?? rect.x + rect.width * (side === 2 ? 0.5 : side ? 0.665 : 0.335);
+  const oy = hitY ?? rect.y + rect.height * (side === 2 ? 0.665 : 0.49);
+  const dx = ox - rect.left,
+    dy = oy - rect.top;
+  const clock = { t: 0 };
+  const draw = pulse(c, w, h, ox, oy, rect.width);
+  const power = usePrefs.getState().effects / 75;
   const seq = gsap
     .timeline({ onComplete: done })
     .to(root.querySelector(".atlasUi"), { opacity: 0, y: 15, duration: 0.2 }, 0)
@@ -74,7 +95,11 @@ export function ingress(
       0,
     )
     .to(brain, { opacity: 0, duration: 0.32 }, 0.53)
-    .to(clock, { t: 1, duration: 0.88, ease: "none", onUpdate: draw }, 0);
+    .to(
+      clock,
+      { t: 1, duration: 0.88, ease: "none", onUpdate: () => draw(clock.t) },
+      0,
+    );
   return () => {
     seq.revert();
     canvas.remove();

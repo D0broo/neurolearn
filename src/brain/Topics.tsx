@@ -109,7 +109,10 @@ export function Topics() {
           setActive,
           dive,
         );
-        mark(true);
+        return stage.current.ready;
+      })
+      .then(() => {
+        if (!cancelled) mark(true);
       })
       .catch((error) => console.error(error))
       .finally(() => {
