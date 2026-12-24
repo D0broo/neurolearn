@@ -148,6 +148,10 @@
   font-size: 0.86em;
   font-weight: 400;
 }
+/* Fading the highlight repaints the whole list and lags behind the mouse. */
+.refShell :is(button, a, summary) {
+  transition: none;
+}
 .refRail button:hover,
 .refTools button:hover,
 .refStar:hover,
