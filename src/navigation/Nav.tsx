@@ -2,7 +2,7 @@ import { BookOpenText } from "lucide-react";
 import { encyclopediaTitle } from "../encyclopedia/title";
 import { ModeBar, CourseMenu } from "../school/School";
 import { LanguagePicker } from "./LanguagePicker";
-import { useLayoutEffect, useMemo } from "react";
+import { memo, useLayoutEffect, useMemo } from "react";
 import { Settings } from "../app/Settings";
 import { useMedia } from "../app/useMedia";
 import { openMap, leaveMap } from "../app/model";
@@ -440,13 +440,76 @@ function follow(path: string) {
     read(id as BookId, Number(page));
   } else go(path);
 }
+type Found = { title: string; path: string; depth: number; disabled: boolean };
+const Result = memo(function Result({
+  result: r,
+  index,
+  focused,
+  point,
+}: {
+  result: Found;
+  index: number;
+  focused: boolean;
+  point: (index: number) => void;
+}) {
+  const t = useText();
+  return (
+    <button
+      className="entry"
+      data-focus={focused}
+      disabled={r.disabled}
+      onClick={() => follow(r.path)}
+      onPointerMove={() => {
+        if (!r.disabled) point(index);
+      }}
+    >
+      {r.depth === 4 ? (
+        <BookOpen />
+      ) : r.depth === 3 ? (
+        <Waypoints />
+      ) : (
+        <Layers3 />
+      )}
+      <span>
+        {t(r.title)}
+        {r.depth === 1 && (
+          <em className="bookMatch">
+            {t(books[r.path.split(":")[1] as BookId].title)}
+          </em>
+        )}
+      </span>
+      <small>
+        {r.depth === 1
+          ? "PDF"
+          : r.disabled
+            ? t("Позже|Згодом")
+            : r.depth === 4
+              ? t("Урок")
+              : r.depth === 3
+                ? t("Тема")
+                : t("Раздел|Розділ")}
+      </small>
+      {r.disabled ? (
+        <LockKeyhole />
+      ) : focused ? (
+        <CornerDownLeft />
+      ) : (
+        <ArrowUpRight />
+      )}
+    </button>
+  );
+});
+// The index covers every lesson. Build it once per language.
+let indexed: { t: unknown; index: ReturnType<typeof buildIndex> } | undefined;
+const searchIndex = (t: ReturnType<typeof useText>) =>
+  (indexed?.t === t ? indexed : (indexed = { t, index: buildIndex(t) })).index;
 function SearchPanel() {
   const t = useText();
   const [q, set] = useState("");
   const [cursor, point] = useState(0);
   const list = useRef<HTMLDivElement>(null);
   const current = useApp((s) => s.url);
-  const index = useMemo(() => buildIndex(t), [t]);
+  const index = searchIndex(t);
   const results = useMemo(() => {
     const term = clean(q);
     const matches = index
@@ -560,50 +623,13 @@ function SearchPanel() {
       </div>
       <div className="results" ref={list}>
         {results.map((r, i) => (
-          <button
+          <Result
             key={r.path}
-            className="entry"
-            data-focus={!r.disabled && cursor === i}
-            disabled={r.disabled}
-            onClick={() => follow(r.path)}
-            onPointerMove={() => {
-              if (!r.disabled) point(i);
-            }}
-          >
-            {r.depth === 4 ? (
-              <BookOpen />
-            ) : r.depth === 3 ? (
-              <Waypoints />
-            ) : (
-              <Layers3 />
-            )}
-            <span>
-              {t(r.title)}
-              {r.depth === 1 && (
-                <em className="bookMatch">
-                  {t(books[r.path.split(":")[1] as BookId].title)}
-                </em>
-              )}
-            </span>
-            <small>
-              {r.depth === 1
-                ? "PDF"
-                : r.disabled
-                  ? t("Позже|Згодом")
-                  : r.depth === 4
-                    ? t("Урок")
-                    : r.depth === 3
-                      ? t("Тема")
-                      : t("Раздел|Розділ")}
-            </small>
-            {r.disabled ? (
-              <LockKeyhole />
-            ) : cursor === i ? (
-              <CornerDownLeft />
-            ) : (
-              <ArrowUpRight />
-            )}
-          </button>
+            result={r}
+            index={i}
+            focused={!r.disabled && cursor === i}
+            point={point}
+          />
         ))}
         {!results.length && (
           <p className="nothing">{t("Ничего не найдено|Нічого не знайдено")}</p>
