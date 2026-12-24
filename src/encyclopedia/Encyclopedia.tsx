@@ -705,6 +705,7 @@ export default function Encyclopedia() {
                 onClick={() => {
                   select("");
                   setListMode(!listMode);
+                  show(firstScreen);
                 }}
               >
                 {sheet ? <List /> : <BookOpenText />}
