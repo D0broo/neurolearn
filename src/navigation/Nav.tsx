@@ -2,7 +2,7 @@ import { BookOpenText } from "lucide-react";
 import { encyclopediaTitle } from "../encyclopedia/title";
 import { ModeBar, CourseMenu } from "../school/School";
 import { LanguagePicker } from "./LanguagePicker";
-import { memo, useLayoutEffect, useMemo } from "react";
+import { memo, useDeferredValue, useLayoutEffect, useMemo } from "react";
 import { Settings } from "../app/Settings";
 import { useMedia } from "../app/useMedia";
 import { openMap, leaveMap } from "../app/model";
@@ -579,6 +579,8 @@ function SearchPanel() {
     }
     return matches;
   }, [q, current, index, t]);
+  // The visible rows appear at once and the rest follow.
+  const settled = useDeferredValue(results, []) === results;
   const usable = results.filter((x) => !x.disabled).length;
   function move(delta: number) {
     if (!usable) return;
@@ -640,7 +642,7 @@ function SearchPanel() {
         </small>
       </div>
       <div className="results" ref={list}>
-        {results.map((r, i) => (
+        {results.slice(0, settled ? undefined : 12).map((r, i) => (
           <Result
             key={r.path}
             result={r}

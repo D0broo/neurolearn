@@ -470,8 +470,6 @@ dialog[open] {
 .results .entry {
   padding: 14px;
   min-height: 49px;
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto 49px;
 }
 .results .entry > svg:first-child {
   width: 16px;
