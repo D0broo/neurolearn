@@ -27,9 +27,14 @@ export function bookParts(url: string, fail: () => void) {
     transport.onDataRange(begin, new Uint8Array(await data.arrayBuffer()));
   }
   transport.requestDataRange = (begin, end) => {
-    load(begin, end).catch(() => {
-      if (!stop.signal.aborted) fail();
-    });
+    load(begin, end)
+      .catch(async () => {
+        await new Promise((r) => setTimeout(r, 1500));
+        await load(begin, end);
+      })
+      .catch(() => {
+        if (!stop.signal.aborted) fail();
+      });
   };
   transport.abort = () => stop.abort();
   return transport;
