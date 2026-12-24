@@ -203,7 +203,6 @@ export function catalog(topics: Course, t: Text, l: Label, only?: Lesson) {
     if (seen.has(signature)) return;
     seen.add(signature);
 
-    const expression = normalize(r.math);
     const location = placement(
       lesson,
       path.slice(0, path.lastIndexOf("/")),
@@ -229,7 +228,7 @@ export function catalog(topics: Course, t: Text, l: Label, only?: Lesson) {
       r.example ?? "",
       description,
     ];
-    let terms: string | undefined;
+    let expression: string | undefined, terms: string | undefined;
     list.push({
       ...r,
       source,
@@ -240,9 +239,11 @@ export function catalog(topics: Course, t: Text, l: Label, only?: Lesson) {
       group,
       path,
       description,
-      expression,
       location,
-      // Only the search needs them.
+      // Only the search needs these two.
+      get expression() {
+        return (expression ??= normalize(r.math));
+      },
       get terms() {
         return (terms ??= words.map(normalize).join(" "));
       },

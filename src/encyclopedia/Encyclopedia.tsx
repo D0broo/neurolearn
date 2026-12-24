@@ -1,11 +1,4 @@
-import {
-  Fragment,
-  startTransition,
-  useMemo,
-  useState,
-  useEffect,
-  useRef,
-} from "react";
+import { Fragment, useMemo, useState, useEffect, useRef } from "react";
 import {
   List,
   BookOpenText,
@@ -278,7 +271,8 @@ function Detail({
     </div>
   );
 }
-const firstRows = 12;
+const firstRows = 32,
+  firstScreen = 8;
 type Translate = (value: string) => string;
 let built: { t: Translate; all: Entry[] } | undefined;
 function entriesFor(t: Translate, l: (key: Word) => string) {
@@ -288,7 +282,8 @@ function entriesFor(t: Translate, l: (key: Word) => string) {
   // Prepare the search words between frames, before the first letter is typed.
   let i = 0;
   whenIdle(() => {
-    for (const end = i + 20; i < end; i++) void all[i]?.terms;
+    for (const end = i + 20; i < end; i++)
+      void (all[i]?.terms, all[i]?.expression);
     return i < all.length;
   });
   return all;
@@ -306,7 +301,8 @@ export default function Encyclopedia() {
   const [selected, select] = useState(initial.get("id") ?? "");
   const [stars, update] = useState(saved);
   const [storageError, warn] = useState(false);
-  const [limit, more] = useState(firstRows);
+  const [limit, more] = useState(firstRows),
+    [shown, show] = useState(1);
   const small = useMedia("(max-width: 930px)");
   const compact = useMedia("(max-width: 680px)");
   const [menu, openMenu] = useState(false);
@@ -389,6 +385,16 @@ export default function Encyclopedia() {
       ),
     [q, scope, key, group, unit, options],
   );
+  // Typesetting is slow, most of all for the first formulas of a visit,
+  // so a list grows by a few rows per frame.
+  const rows = Math.min(limit, results.length);
+  useEffect(() => {
+    if (shown >= rows) return;
+    const frame = requestAnimationFrame(() =>
+      show(shown + (shown < firstScreen ? 1 : 4)),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [shown, rows]);
   const scopeLabel = l(
     isTable(key) || key === "school" ? "allSections" : "topics",
   );
@@ -402,6 +408,7 @@ export default function Encyclopedia() {
   const current = results.find((e) => e.id === selected) ?? results[0];
   const [listMode, setListMode] = useState(initial.get("view") === "list");
   const sheet = key === "formula" && !listMode;
+  // On a first visit the article waits for the first rows.
   const detail = !!current && ((!small && !sheet) || current.id === selected);
   const viewLabel = sheetText[lang][sheet ? 4 : 0];
   const list = useRef<HTMLDivElement>(null);
@@ -452,14 +459,13 @@ export default function Encyclopedia() {
   }, [selected, q, key, group, unit, listMode]);
   useEffect(() => {
     if (list.current) list.current.scrollTop = 0;
-    // The first screen appears at once and the rest of the rows follow.
-    startTransition(() => more(32));
   }, [key, q, group, unit, sheet]);
   useEffect(() => {
     if (!initial.has("id")) return;
     const idx = results.findIndex((e) => e.id === initial.get("id"));
     if (idx >= 0) {
-      more(Math.max(idx + 1, 32));
+      more(Math.max(idx + 1, firstRows));
+      show(idx + 1);
       requestAnimationFrame(() =>
         list.current
           ?.querySelector("[aria-current=true]")
@@ -478,6 +484,7 @@ export default function Encyclopedia() {
   function query(s: string) {
     setQuery(s);
     more(firstRows);
+    show(firstScreen);
     select("");
   }
   function star(e: Entry) {
@@ -708,7 +715,7 @@ export default function Encyclopedia() {
               />
             ) : (
               <>
-                {results.slice(0, limit).map((e, i) => (
+                {results.slice(0, Math.min(shown, limit)).map((e, i) => (
                   <Fragment key={e.id}>
                     {(isTable(key) || key === "school") &&
                       !group &&
@@ -745,8 +752,11 @@ export default function Encyclopedia() {
                   </Fragment>
                 ))}
                 {results.length > limit && (
-                  <button className="refMore" onClick={() => more(limit + 32)}>
-                    {l("more")} +{Math.min(32, results.length - limit)}
+                  <button
+                    className="refMore"
+                    onClick={() => more(limit + firstRows)}
+                  >
+                    {l("more")} +{Math.min(firstRows, results.length - limit)}
                   </button>
                 )}
               </>
@@ -771,7 +781,7 @@ export default function Encyclopedia() {
             )}
           </div>
         </div>
-        {detail ? (
+        {detail && shown < Math.min(3, rows) ? null : detail ? (
           <Detail
             key={current.id}
             e={current}
