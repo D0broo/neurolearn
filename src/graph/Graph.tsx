@@ -42,6 +42,7 @@ function MapView({
   const lessons = topic!.lessons;
   const box = useRef<HTMLDivElement>(null);
   const vertical = useMedia("(max-width: 960px)") || lessons.length > 7;
+  const touch = useMedia("(hover: none)");
   const waves = useMemo<WaveListeners>(() => new Map(), []);
   const pauseMotion = useRef<((stop: boolean) => void) | null>(null);
   const [hover, setHover] = useState(-1);
@@ -50,14 +51,18 @@ function MapView({
     if (lesson || panel) return;
     // Skip cells the pointer just crosses on the way to its destination.
     let cancel: (() => void) | undefined;
+    // A finger gives no hint before the tap, so prepare the next lessons too.
+    const likely = [active, active + 1, active + 2].filter(
+      (i) => i === active || (touch && i < lessons.length),
+    );
     const timer = window.setTimeout(() => {
-      cancel = warmNeurons([active]);
+      cancel = warmNeurons(likely);
     }, 100);
     return () => {
       clearTimeout(timer);
       cancel?.();
     };
-  }, [active, lesson, quality, panel]);
+  }, [active, lesson, quality, panel, touch, lessons]);
   useLayoutEffect(() => {
     const el = box.current!;
     const [bg, fx] = Array.from(
