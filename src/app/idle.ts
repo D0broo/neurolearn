@@ -18,10 +18,11 @@ let frame = 0;
 function work() {
   frame = 0;
   const end = performance.now() + 8;
-  for (const step of jobs) {
-    if (!step()) jobs.delete(step);
-    if (performance.now() > end) break;
-  }
+  while (jobs.size && performance.now() < end)
+    for (const step of jobs) {
+      if (!step()) jobs.delete(step);
+      if (performance.now() > end) break;
+    }
   if (jobs.size) frame ||= requestAnimationFrame(work);
 }
 export function inFrames(step: () => boolean) {

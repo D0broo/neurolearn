@@ -59,10 +59,12 @@ export function neuronBase(
       const v = cubes[cursor++];
       sprite(still, v.shade, v.x, v.y, v.s * 1.29);
     }
-    // The browser only records these strokes and paints them all on first use.
-    // Reading one pixel paints this batch now.
-    probe.canvas.width = 1;
-    probe.drawImage(base, 0, 0, 1, 1, 0, 0, 1, 1);
+    // Chrome only records these strokes and paints them all on first use.
+    // Reading one pixel paints this batch now. Safari would copy the canvas.
+    if ("userAgentData" in navigator) {
+      probe.canvas.width = 1;
+      probe.drawImage(base, 0, 0, 1, 1, 0, 0, 1, 1);
+    }
     return cursor === cubes.length;
   }
   return { base, bake };
@@ -72,8 +74,10 @@ export function whenBaked(
   { bake }: ReturnType<typeof neuronBase>,
   done: () => void,
 ) {
+  // Nobody can press anything behind the loading screen, so finish at once.
+  const loading = document.getElementById("root")?.inert;
   return inFrames(() => {
-    if (!bake(300)) return true;
+    if (!bake(loading ? undefined : 300)) return true;
     done();
     return false;
   });
