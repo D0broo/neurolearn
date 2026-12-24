@@ -77,7 +77,9 @@ function unpack(mesh: T.Mesh) {
   const xyz = new Float32Array(packed.count * 3);
   const p = new T.Vector3();
   for (let i = 0; i < packed.count; i++)
-    p.fromBufferAttribute(packed, i).multiply(mesh.scale).toArray(xyz, i * 3);
+    p.fromBufferAttribute(packed, i)
+      .multiply(mesh.scale)
+      .toArray(xyz, i * 3);
   mesh.geometry.setAttribute("position", new T.BufferAttribute(xyz, 3));
   mesh.geometry.computeVertexNormals();
   mesh.geometry.computeBoundingBox();
@@ -287,8 +289,11 @@ export default function Cortex(props: Props) {
     <Canvas
       events={hoverEvents}
       frameloop="demand"
-      onCreated={({ raycaster }) => {
+      onCreated={({ raycaster, gl }) => {
         raycaster.firstHitOnly = true;
+        // Freeing the scene stalls the page, so let the next screen open first.
+        const free = gl.forceContextLoss;
+        gl.forceContextLoss = () => void setTimeout(free, 2500);
       }}
       camera={{ position: [-4.12, 1.94, 0.16], fov: 33 }}
       dpr={[1, pixelCap[quality]]}
