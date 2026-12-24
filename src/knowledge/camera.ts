@@ -17,10 +17,51 @@ export function makeCamera(
     raf = 0,
     dragged = false,
     flight = false;
-  let camera: Camera = { x: 0, y: 0, k: 1 };
+  let camera: Camera = { x: 0, y: 0, k: 1 },
+    target = camera;
   const fingers = new Map<number, XY>();
   let grip: HTMLElement | undefined;
+  const clusters = [...world.querySelectorAll<HTMLElement>(".cluster")].map(
+    (el) => ({ el, left: el.offsetLeft, top: el.offsetTop }),
+  );
+  const names = world.querySelectorAll<HTMLElement>(".netName");
   const output = frame.parentElement!.querySelector("output")!;
+  // Changing every lesson marker in one frame stalls the zoom. Change two
+  // topics per frame from the centre of the final view, and skip the
+  // transition where that view does not reach.
+  let queue: HTMLElement[] = [],
+    revealing = 0;
+  function reveal() {
+    const { x, y, k } = target,
+      s = k * base;
+    queue = clusters
+      .map(({ el, left, top }) => {
+        const dx = Math.abs(x + left * s - w / 2),
+          dy = Math.abs(y + top * s - h / 2);
+        return { el, d: Math.hypot(dx, dy), out: dx > w * 0.6 || dy > h * 0.6 };
+      })
+      .sort((a, b) => a.d - b.d)
+      .map(({ el, out }) => {
+        el.toggleAttribute("data-still", out);
+        return el;
+      });
+    cancelAnimationFrame(revealing);
+    revealSome(quietMotion() ? queue.length : 2);
+  }
+  function revealSome(count: number) {
+    if (!queue.length) {
+      for (const { el } of clusters) el.removeAttribute("data-still");
+      return;
+    }
+    const detail = world.dataset.detail;
+    for (const el of queue.splice(0, count)) {
+      el.dataset.detail = detail;
+      el.querySelectorAll<HTMLElement>(".satellite").forEach((lesson) => {
+        lesson.tabIndex = detail === "true" ? 0 : -1;
+      });
+    }
+    revealing = requestAnimationFrame(() => revealSome(2));
+  }
   const draw = (v: Camera) => {
     camera = v;
     const { x, y, k } = v,
@@ -31,15 +72,14 @@ export function makeCamera(
       tall ? 14 : 17,
       Math.max(tall ? 9 : 11, s * (tall ? 15 : 16)),
     );
-    world.style.setProperty("--label", font / s + "px");
-    world.style.setProperty("--unit", String(1 / s));
+    // On the world it would restyle every element of the map each frame.
+    for (const name of names)
+      name.style.setProperty("--label", font / s + "px");
     world.dataset.distant = String(k < 0.77);
-    const detail = k > 1.52;
-    if ((world.dataset.detail === "true") !== detail) {
-      world.dataset.detail = String(detail);
-      world.querySelectorAll<HTMLElement>(".satellite").forEach((el) => {
-        el.tabIndex = detail ? 0 : -1;
-      });
+    const detail = String(k > 1.52);
+    if ((world.dataset.detail ?? "false") !== detail) {
+      world.dataset.detail = detail;
+      reveal();
     }
     output.value = Math.round(k * 100) + "%";
   };
@@ -53,6 +93,7 @@ export function makeCamera(
       to.x = Math.min(w - m, Math.max(m - width * base * to.k, to.x));
       to.y = Math.min(h - m, Math.max(m - height * base * to.k, to.y));
     }
+    target = to;
     if (!ms || quietMotion()) {
       draw(to);
       done?.();
@@ -262,6 +303,8 @@ export function makeCamera(
     fly,
     dispose() {
       stop();
+      revealSome(queue.length);
+      cancelAnimationFrame(revealing);
       obs.disconnect();
       frame.removeEventListener("wheel", wheel);
       frame.removeEventListener("pointerdown", down);
