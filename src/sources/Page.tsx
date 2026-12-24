@@ -28,6 +28,7 @@ export default function Page({
   const t = useText();
   const frame = useRef<HTMLDivElement>(null),
     paper = useRef<HTMLDivElement>(null);
+  const ahead = useRef(0);
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
   const [width, setWidth] = useState(0),
     [state, status] = useState<"loading" | "ready" | "failed">("loading");
@@ -44,7 +45,8 @@ export default function Page({
     const request = getDocument({
       url,
       range: bookParts(url, () => {
-        status("failed");
+        // The next sheet loads in the background. Keep a sheet that is already shown.
+        status((now) => (now === "ready" ? now : "failed"));
         void request.destroy();
       }),
       rangeChunkSize: partSize,
@@ -78,6 +80,17 @@ export default function Page({
       layer: TextLayer | undefined;
     const root = paper.current!;
     status("loading");
+    async function prepare(pdf: PDFDocumentProxy, next: number) {
+      const { connection } = navigator as {
+        connection?: { saveData: boolean };
+      };
+      if (connection?.saveData || next > pdf.numPages || ahead.current === next)
+        return;
+      ahead.current = next;
+      const sheet = await pdf.getPage(next);
+      await sheet.getOperatorList();
+      sheet.cleanup();
+    }
     async function render(pdf: PDFDocumentProxy) {
       const sheet = await pdf.getPage(volume(book, page, lang).index);
       if (!live) return;
@@ -121,6 +134,7 @@ export default function Page({
         // A malformed text layer must never hide the original page image.
         await layer.render().catch(() => container.remove());
       }
+      if (live) void prepare(pdf, sheet.pageNumber + 1).catch(() => {});
     }
     void render(doc).catch(() => {
       if (live) status("failed");
