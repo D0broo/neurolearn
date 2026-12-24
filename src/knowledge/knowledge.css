@@ -457,6 +457,38 @@ body:has(.knowledge) .drift {
     filter: blur(8px);
   }
 }
+.netWarm {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  animation: netWarm 3s linear both;
+}
+/* Two layers, because a single one takes another path on the GPU. */
+.netWarm::before,
+.netWarm::after {
+  content: "";
+  position: absolute;
+  inset: 0 3px 3px 0;
+  background: var(--halo);
+  will-change: transform;
+}
+.netWarm::after {
+  inset: 3px 0 0 3px;
+}
+@keyframes netWarm {
+  from {
+    opacity: 0.01;
+    filter: blur(0);
+  }
+  65% {
+    filter: blur(1.2px);
+  }
+  to {
+    opacity: 0.01;
+    filter: blur(8px);
+  }
+}
 .knowledge[data-paused="true"] .netWorld *,
 .knowledge[data-paused="true"] .soma:after,
 .knowledge[data-paused="true"] .soma:before {
